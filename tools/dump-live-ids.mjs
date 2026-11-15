@@ -3,7 +3,7 @@
 //
 //   node tools/dump-live-ids.mjs        → tests/fixtures/live-ids.json
 //
-// Opens the old pages (index.html, grammatik.html, wortregen.html) from this
+// Opens the old pages (legacy/index.html, legacy/grammatik.html, legacy/wortregen.html) from this
 // checkout on the local server in WebKit, with a fresh, empty browser profile
 // (so no editor overrides and no family sync), blocks every request that does
 // not go to the local server, and reads from the running pages:
@@ -22,7 +22,7 @@ import { startServer } from './serve.mjs';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const OUT = join(ROOT, 'tests', 'fixtures', 'live-ids.json');
 
-const source = execFileSync('git', ['log', '-1', '--format=%h', '--', 'index.html', 'grammatik.html', 'wortregen.html'],
+const source = execFileSync('git', ['log', '-1', '--format=%h', '--', 'legacy/index.html', 'legacy/grammatik.html', 'legacy/wortregen.html'],
   { cwd: ROOT }).toString().trim();
 
 const { server, url } = await startServer({ port: 0 });
@@ -43,7 +43,7 @@ try {
   const context = await browser.newContext();
 
   const index = await context.newPage();
-  await open(index, 'index.html');
+  await open(index, 'legacy/index.html');
   const quiz = await index.evaluate(() => {
     const out = {};
     for (const [key, m] of Object.entries(EDITOR_MODULES)) {
@@ -59,7 +59,7 @@ try {
   });
 
   const gram = await context.newPage();
-  await open(gram, 'grammatik.html');
+  await open(gram, 'legacy/grammatik.html');
   const trainer = await gram.evaluate(() => ({
     nouns: NOUNS.map(n => n.de),
     badges: BADGES.map(b => b.id),
@@ -68,7 +68,7 @@ try {
   }));
 
   const wr = await context.newPage();
-  await open(wr, 'wortregen.html');
+  await open(wr, 'legacy/wortregen.html');
   const wordrain = await wr.evaluate(() => WORDS.map(w => w[0]));
 
   if (errors.length) throw new Error('page errors while loading the old app:\n' + errors.join('\n'));

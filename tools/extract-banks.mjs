@@ -3,7 +3,7 @@
 //   node tools/extract-banks.mjs            writes content/ and assets/figures/
 //   node tools/extract-banks.mjs --force    overwrites existing files
 //
-// Opens index.html and grammatik.html from this checkout in WebKit (empty
+// Opens legacy/index.html and legacy/grammatik.html from this checkout in WebKit (empty
 // profile, outside requests blocked), reads the question banks exactly as the
 // running app holds them — with the ids the app assigned — and writes:
 //   content/<module>/module.json + one <topic>.json per topic   (4 quiz modules)
@@ -176,7 +176,7 @@ try {
     const u = new URL(r.request().url());
     return (u.hostname === 'localhost' || u.hostname === '127.0.0.1') ? r.continue() : r.abort();
   });
-  await page.goto(url + 'index.html'); await page.waitForTimeout(800);
+  await page.goto(url + 'legacy/index.html'); await page.waitForTimeout(800);
   quiz = await page.evaluate(() => {
     const out = {};
     for (const [key, m] of Object.entries(EDITOR_MODULES)) {
@@ -187,7 +187,7 @@ try {
     }
     return { modules: out, TOPICS, CYCLE_STEPS };
   });
-  await page.goto(url + 'grammatik.html'); await page.waitForTimeout(800);
+  await page.goto(url + 'legacy/grammatik.html'); await page.waitForTimeout(800);
   gram = await page.evaluate(() => JSON.parse(JSON.stringify({
     NOUNS, TEMPLATES_AKK, TEMPLATES_DAT, PATH_AKK, PATH_DAT, PATH_NOMEN, WORTBAU_POOL, CAT_LABELS,
   })));

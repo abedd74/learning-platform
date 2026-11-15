@@ -25,10 +25,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
-// The old single-file pages still contain the names. They are replaced at the
-// switch (DESIGN §10) and then moved to legacy/ and removed; until then they
-// are exempt from the word list (structural rules still apply to them).
-export const LEGACY_EXEMPT = new Set(['index.html', 'grammatik.html', 'wortregen.html']);
+// The old single-file pages still contain the names. Since the switch they
+// are kept aside in legacy/ (DESIGN §10) until the clean-up removes them;
+// until then they are exempt from the word list (structural rules still
+// apply to them). The pages at the root are the new shell and two forwarders:
+// they are scanned like every other file.
+export const LEGACY_EXEMPT = new Set(['legacy/index.html', 'legacy/grammatik.html', 'legacy/wortregen.html']);
 
 // Files allowed to contain the public Firebase web config.
 const FIREBASE_CONFIG_FILES = new Set(['sync.js', 'app/core/sync.js', 'legacy/sync.js']);

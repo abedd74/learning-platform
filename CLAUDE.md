@@ -37,7 +37,7 @@ The children's progress lives in `localStorage` on each device and is mirrored t
 
 See `docs/DESIGN.md` §2. In short: `index.html` (shell), `app/core` (storage, sync, srs, planner, profiles, audio, errors, time), `app/engines` (quiz, ella, wordrain, mapquiz), `app/ui`, `content/` (JSON per topic + schemas), `assets/`, `tools/`, `tests/`, `docs/`.
 
-Until the switch, the live app is the old single-file pages (`index.html`, `grammatik.html`, `wortregen.html`, `sync.js`). Do not edit them except for an agreed hotfix; they are replaced at the switch and then moved to `legacy/`.
+Since the switch the live app is the shell `index.html` with `app/` and `content/`. `grammatik.html` and `wortregen.html` at the root only forward old links into the app. The old single-file pages are kept aside, unchanged, in `legacy/` (`index.html`, `grammatik.html`, `wortregen.html`, `sync.js`): do not edit them, and do not remove them before the agreed clean-up — every device reads `legacy/index.html` once, on its first start of the new app, to take over each child's class and picture. `next/` is the preview shell (its own data namespace, family sync off): a place to try a change on a device before it goes live.
 
 ## 5. Adding a topic from worksheet photos
 

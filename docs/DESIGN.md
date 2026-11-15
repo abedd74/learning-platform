@@ -49,7 +49,8 @@ GitHub Pages (static)                      iPad / iPhone Safari
 index.html                shell: <title>, one <script type=module src=app/boot.js>
 grammatik.html            forwarders: keep the ?profil= parameter and open the
 wortregen.html            right module in the shell (so old bookmarks keep working)
-next/index.html           staging shell (section 10); removed after the switch
+next/index.html           staging shell (section 10); kept after the switch as the preview
+legacy/                   the old single-file pages and their sync.js, unchanged, until the clean-up
 app/
   boot.js                 fetches version.json (no-store), imports main.js?v=<version>
   main.js                 wires core + engines + ui, starts the router
@@ -269,6 +270,7 @@ The same engine takes Europe, rivers or districts later: one more pack, no code.
 - **Staging:** `next/index.html` is the shell with `window.LP_NAMESPACE = 'next_'` and sync **off**. `storage.js` prefixes every key with the namespace, so the staging app never touches the live keys and never syncs (the old app's rules are anchored, so `next_…` keys are ignored by it). A button in staging, "Daten von diesem Gerät kopieren", copies the live keys into the namespace once (and again on demand). Andrea and the girls try the new app at `…/learning-platform/next/` with real data; nothing can break the live app or the cloud.
 - Pushing the staging folder publishes it (the live `index.html` is untouched) → needs Andrea's yes like every push.
 - **Switch** (one commit, after green checks, the smoke test, the iPad test and Andrea's yes): root `index.html` becomes the shell (namespace empty, sync on); `grammatik.html` and `wortregen.html` become forwarders; the old three files and the old `sync.js` move to `legacy/` (kept for one release, removed in a later commit); `next/` removed. First open on a device: nothing to migrate — the keys are the same; `family_profiles` is created from the detected `<P>` on the first device (confirmed by Andrea), then synced.
+- **As built (2026-11-15):** the switch is one commit — root `index.html` is the shell, `grammatik.html` and `wortregen.html` forward to `./#/ella` and `./#/game/wordrain` with the link's `?profil=` / `?familie=` kept, the four old files are in `legacy/` byte for byte. Differences from the plan above: `next/` stays (the preview, also for later changes); profiles are not confirmed by hand — they are found from the data and completed from `legacy/index.html` (class, picture), so that file must stay reachable until every device has started the new app once; the shell carries no home-screen-app line. A device can still open the old app at `legacy/index.html` (same data): the parachute for one device.
 - **Rollback:** revert the switch commit and push; the old app returns and finds its data untouched (v2 only adds keys).
 - Before the switch: Andrea exports a backup on one device (also used for 5.4 and the merge fixtures); the first snapshot is taken by the new app right after the switch.
 

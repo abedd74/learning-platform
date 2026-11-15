@@ -1,7 +1,8 @@
-// Smoke test in WebKit (Safari's engine): the staging app boots, a profile
-// is created, sessions of every kind run to the results, the trainer, the
-// game and the parents' screens open — with no page errors and the expected
-// storage keys written. Run with `npm run smoke` (needs `npx playwright
+// Smoke test in WebKit (Safari's engine): the app boots at the main address,
+// a profile is created, sessions of every kind run to the results, the
+// trainer, the game and the parents' screens open — with no page errors and
+// the expected storage keys written. Then the old addresses (the forwarders)
+// and the preview shell with its own namespace. Run with `npm run smoke` (needs `npx playwright
 // install webkit`).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,7 +47,7 @@ async function playSession(max = 24) {
 }
 
 test('boots, creates a profile, shows the home screen', async () => {
-  await page.goto(url + 'next/index.html', { waitUntil: 'networkidle' });
+  await page.goto(url + 'index.html', { waitUntil: 'networkidle' });
   assert.ok(await page.$('.avatar.new'), 'welcome screen');
   await page.click('.avatar.new');
   await page.fill('#profile-name', 'Testkind');
@@ -106,13 +107,46 @@ test('Wort-Regen starts and ends', async () => {
   assert.deepEqual(errors, []);
 });
 
-test('the parents\' screens open; the expected keys exist in the namespace', async () => {
+test('the parents\' screens open; the expected keys exist under their real names', async () => {
   await page.evaluate(() => { location.hash = '#/eltern'; });
   await wait(500);
   for (let i = 0; i < 5; i++) { await (await page.$$('.tabs button'))[i].click(); await wait(400); assert.ok(await page.$('.card'), `tab ${i}`); }
-  const keys = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('next_')));
-  for (const k of ['next_family_profiles', 'next_app_profile', 'next_wq_srs_Testkind', 'next_wq_stats_Testkind', 'next_gram_srs_Testkind', 'next_plan_days_Testkind', 'next_wq_Testkind']) assert.ok(keys.includes(k), k);
+  const keys = await page.evaluate(() => Object.keys(localStorage));
+  for (const k of ['family_profiles', 'app_profile', 'wq_srs_Testkind', 'wq_stats_Testkind', 'gram_srs_Testkind', 'plan_days_Testkind', 'wq_Testkind']) assert.ok(keys.includes(k), k);
   assert.ok(!keys.some(k => /family_sync_id/.test(k)), 'no family code');
-  assert.ok(!Object.keys(await page.evaluate(() => ({ ...localStorage }))).some(k => !k.startsWith('next_')), 'nothing outside the namespace');
+  assert.ok(!keys.some(k => k.startsWith('next_')), 'the real app writes nothing into the preview\'s namespace');
+  assert.deepEqual(errors, []);
+});
+
+test('the old addresses lead into the app: Ella with the child named in the link, the game after the picker', async () => {
+  // grammatik.html?profil=… was how the old start page opened the trainer
+  await page.goto(url + 'grammatik.html?profil=Testkind', { waitUntil: 'networkidle' });
+  await wait(800);
+  assert.deepEqual(await page.evaluate(() => [location.pathname, location.search, location.hash]), ['/', '', '#/ella'], 'the app\'s address, the name taken out of it, the trainer open');
+  assert.ok(await page.$('.topbar'), 'the trainer\'s screen');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('app_profile'))), 'Testkind');
+  // wortregen.html without a name: the picker first (more than one profile), then the game — not the home screen
+  await page.goto(url + 'wortregen.html', { waitUntil: 'networkidle' });
+  await wait(800);
+  assert.equal(await page.evaluate(() => location.hash), '#/game/wordrain');
+  assert.ok(await page.$('.avatar.new'), 'who is playing?');
+  await page.locator('.avatar', { hasText: 'Testkind' }).click();
+  await wait(600);
+  assert.equal(await page.evaluate(() => location.hash), '#/game/wordrain');
+  assert.ok(!(await page.$('.avatar.new')), 'the game, no longer the picker');
+  assert.deepEqual(errors, []);
+});
+
+test('the preview shell still works beside the real app, on a copy in its own namespace', async () => {
+  const live = () => page.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('next_')).sort().map(k => [k, localStorage.getItem(k)]));
+  const before = await live();
+  await page.goto(url + 'next/index.html', { waitUntil: 'networkidle' });
+  await wait(800);
+  assert.ok(await page.$('.avatar, .today'), 'the preview is up: the picker or the home screen');
+  assert.deepEqual(await page.evaluate(() => [localStorage.getItem('next_family_profiles') === localStorage.getItem('family_profiles'), JSON.parse(localStorage.getItem('next_app_profile'))]), [true, 'Testkind'], 'the family\'s profiles come along with the copy');
+  const keys = await page.evaluate(() => Object.keys(localStorage));
+  for (const k of ['next_app_staging', 'next_family_profiles', 'next_wq_srs_Testkind']) assert.ok(keys.includes(k), k);
+  assert.ok(!keys.some(k => /family_sync_id/.test(k)), 'no family code, also not copied');
+  assert.deepEqual(await live(), before, 'the real app\'s data is untouched by the preview');
   assert.deepEqual(errors, []);
 });

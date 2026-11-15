@@ -49,13 +49,14 @@ export async function start({ version = 'dev' } = {}) {
   const audio = createAudio({ store, clipUrl: name => new URL(`../audio/${name}.mp3`, import.meta.url).href });
   // Preview only: once per device its learning data is copied into the preview's own namespace
   // (never the family code), so the preview shows the real profiles with all their history.
-  // The preview then starts as the real app will on the day of the switch: profiles someone
-  // made by hand while trying the preview are dropped and found again from the data.
+  // Where the real app already keeps the family's profiles, the copy brings them along. Where
+  // it does not (a device still on the old app's data), profiles someone made by hand in the
+  // preview are dropped and found again from the data — as the real app does on its first start.
   // Nothing to copy yet (no data in this browser): it is tried again on the next start.
   if (namespace && !(store.get(K.appStaging(), null) || {}).copied) {
     try {
       const n = store.copyFromLive();
-      if (n) { store.removeRaw(K.familyProfiles()); store.set(K.appStaging(), { ...(store.get(K.appStaging(), null) || {}), copied: todayOf(), n }); }
+      if (n) { if (!store.sameAsLive(K.familyProfiles(), store.getRaw(K.familyProfiles()))) store.removeRaw(K.familyProfiles()); store.set(K.appStaging(), { ...(store.get(K.appStaging(), null) || {}), copied: todayOf(), n }); }
     } catch (err) { errors.record(err); }
   }
   seedLegacySettings(store);
@@ -63,7 +64,7 @@ export async function start({ version = 'dev' } = {}) {
   const adopt = () => { try { return adoptLegacyProfiles(store).length; } catch (err) { errors.record(err); return 0; } };
   adopt();
   // The old app kept each child's class and picture in its page. While that page is still there
-  // (at its old place, or under legacy/ after the switch) the found profiles are completed from
+  // (under legacy/ since the switch) the found profiles are completed from
   // it, once — so both children are set up as before with nobody typing anything.
   // A device does this take-over once (app_migrated): then also a child the old app knew but
   // who has no data on this device gets her profile — the old app showed both on every device.
@@ -73,7 +74,7 @@ export async function start({ version = 'dev' } = {}) {
     if (completing) return completing;
     if (tookOver() && !listProfiles(store).some(p => p.updatedAt === PROVISIONAL)) return Promise.resolve(0);
     completing = (async () => {
-      for (const path of ['../index.html', '../legacy/index.html']) {   // before the switch, after it
+      for (const path of ['../legacy/index.html', '../index.html']) {   // where the old page is kept since the switch; where it was before
         try {
           const res = await fetch(new URL(path, import.meta.url), { cache: 'no-cache' });
           if (!res.ok) continue;

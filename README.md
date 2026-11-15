@@ -12,7 +12,7 @@ Progress is stored on each device (`localStorage`) and, optionally, mirrored bet
 
 ## Status
 
-The app is being rebuilt so that content, engine and games are separate and checked automatically. The live app is unchanged until the switch; see [docs/DESIGN.md](docs/DESIGN.md) for the plan and [docs/STOCKTAKE.md](docs/STOCKTAKE.md) for the state before the rebuild.
+The app was rebuilt so that content, engine and games are separate and checked automatically: `index.html` is a small shell, the app is in `app/`, the questions and words in `content/`. The old single-file pages are kept aside in `legacy/` until the clean-up. See [docs/DESIGN.md](docs/DESIGN.md) for the design and [docs/STOCKTAKE.md](docs/STOCKTAKE.md) for the state before the rebuild.
 
 ## Run it locally
 
