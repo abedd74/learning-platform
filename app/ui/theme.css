@@ -105,6 +105,9 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* iPad and iPhone give every button a wide inner margin of their own (one letter-width left and right). In a small
+   round button that pushes the sign out of the middle, so no button starts with one; each kind sets its own. */
+button { padding: 0; margin: 0; }
 :focus-visible { outline: var(--ring) solid var(--accent); outline-offset: 2px; }
 img, svg { max-width: 100%; }
 [hidden] { display: none !important; }

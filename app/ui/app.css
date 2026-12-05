@@ -63,7 +63,8 @@ html:not(.it-on) .it { display: none !important; }
 .form input[type=text], .form select { min-height: var(--tap); border-radius: var(--radius-s); border: 2px solid var(--line); padding: 0 16px; font-size: 20px; background: var(--card); }
 .form input[type=text]:focus { border-color: var(--accent); outline: none; }
 .avatar-pick { display: flex; flex-wrap: wrap; gap: 8px; }
-.avatar-pick button { width: 56px; height: 56px; border-radius: 50%; border: var(--ring) solid transparent; background: var(--card-tint); font-size: 30px; cursor: pointer; }
+.avatar-pick button { width: 56px; height: 56px; flex: none; padding: 0; border-radius: 50%; border: var(--ring) solid transparent; background: var(--card-tint); font-size: 30px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .avatar-pick button.on { border-color: var(--accent); background: var(--card); }
 .check { display: flex; gap: 10px; align-items: center; font-weight: 700; color: var(--ink); }
 .check input { width: 24px; height: 24px; accent-color: var(--accent); }
@@ -212,7 +213,7 @@ pre.log { white-space: pre-wrap; word-break: break-word; font-size: 12px; backgr
 
 /* ── Deutsch mit Ella ───────────────────────────────────────────────── */
 .zoo-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-.zoo-chip { width: 52px; height: 52px; border-radius: 14px; border: 0; background: var(--card-tint); font-size: 28px; display: grid; place-items: center; cursor: pointer; }
+.zoo-chip { width: 52px; height: 52px; padding: 0; border-radius: 14px; border: 0; background: var(--card-tint); font-size: 28px; line-height: 1; display: grid; place-items: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .zoo-chip.locked { opacity: .5; font-size: 20px; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .badge { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; border-radius: var(--radius-s); background: var(--card-tint); text-align: center; }
