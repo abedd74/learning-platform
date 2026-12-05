@@ -276,7 +276,9 @@ export async function start({ version = 'dev' } = {}) {
     if (!started) return;
     const [name] = router.current.path;
     const onPicker = !['home', 'module', 'ella', 'game', 'session', 'results', 'eltern'].includes(name);
-    if (name === 'home' || name === 'module' || (onPicker && !root.querySelector('.form'))) router.navigate(router.current.path, router.current.params, { replace: true });
+    // the parents' overview is a read-only page of numbers: it follows the data too (the other tabs hold forms and lists in use)
+    const onOverview = name === 'eltern' && (ctx.elternTab || 'overview') === 'overview';
+    if (name === 'home' || name === 'module' || onOverview || (onPicker && !root.querySelector('.form'))) router.navigate(router.current.path, router.current.params, { replace: true });
   };
   window.addEventListener('familysync-pulled', () => {
     // progress that arrived for a child this family has no profile for yet

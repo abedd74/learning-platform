@@ -17,6 +17,7 @@ const TABS = [['overview', 'Überblick'], ['words', 'Wörter'], ['backup', 'Sich
 
 export async function renderEltern(root, ctx, tab = 'overview') {
   const { store, i18n, sync, errors } = ctx;
+  ctx.elternTab = tab;   // main.js draws the overview again when synced data arrives
   const profiles = listProfiles(store);
   let child = ctx.elternChild && profiles.some(p => p.key === ctx.elternChild) ? ctx.elternChild : profiles[0]?.key || null;
 

@@ -181,13 +181,18 @@ html:not(.it-on) .it { display: none !important; }
 .score .inner { width: 150px; height: 150px; border-radius: 50%; background: var(--card); display: grid; place-content: center; }
 .score .n { font-family: var(--font-display); font-size: 54px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .score .of { font-weight: 800; color: var(--muted); }
-.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
-.fact { background: var(--card); border-radius: var(--radius-s); box-shadow: var(--shadow); padding: 14px; display: grid; gap: 4px; }
+/* the parents' numbers: the tiles share the width they have (a long label wraps, it never widens the page); two in a row on a phone */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
+@media (max-width: 560px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fact { background: var(--card); border-radius: var(--radius-s); box-shadow: var(--shadow); padding: 14px; display: grid; gap: 4px; min-width: 0; }
 .fact .v { font-family: var(--font-display); font-weight: 700; font-size: 28px; font-variant-numeric: tabular-nums; }
 .fact .l { font-size: 13px; font-weight: 800; color: var(--muted); }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
 /* ── eltern (dense) ─────────────────────────────────────────────────── */
+/* a table wider than a phone scrolls inside its card instead of pushing the whole page sideways */
+.card:has(> .table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 560px) { .card:has(> .table) { padding: 14px 10px; } .table { font-size: 14px; } .table th, .table td { padding: 8px 6px; } }
 .table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .table th { font-size: 12px; text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--muted); }
