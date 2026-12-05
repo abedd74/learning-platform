@@ -240,7 +240,8 @@ export function validateAll(contentDir = join(ROOT, 'content'), assetsDir = join
         else ids.set(q.id, where);
         checkQuestion(q, where, err, warn, { module: mod, assetsDir });
         if (q.prompt && !hasItalian(q)) noItalian++;
-        const key = [q.type, q.prompt?.de, q.answer?.statement?.de, q.answer?.prefix?.de, q.answer?.suffix?.de].join('|').toLowerCase().replace(/\s+/g, ' ');
+        // the picture is part of the question: one prompt over sixteen different maps is sixteen questions
+        const key = [q.type, q.prompt?.de, q.answer?.statement?.de, q.answer?.prefix?.de, q.answer?.suffix?.de, q.media?.figure].join('|').toLowerCase().replace(/\s+/g, ' ');
         if (prompts.has(key)) warn(`${where}: same question as ${prompts.get(key)}`);
         else prompts.set(key, q.id);
       });

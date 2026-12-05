@@ -23,7 +23,7 @@ import { renderResults } from './ui/screens/results.js';
 import { createEllaModule } from './engines/ella/index.js';
 import { createWordRain } from './engines/wordrain/index.js';
 
-const TINTS = { whales: 'var(--m-whales)', nouns: 'var(--m-ella)', states: 'var(--m-states)', water: 'var(--m-archive)', book: 'var(--m-archive)', magnetism: 'var(--m-archive)' };
+const TINTS = { whales: 'var(--m-whales)', nouns: 'var(--m-ella)', states: 'var(--m-states)', germany: 'var(--m-states)', water: 'var(--m-archive)', book: 'var(--m-archive)', magnetism: 'var(--m-archive)' };
 
 export async function start({ version = 'dev' } = {}) {
   const root = document.getElementById('app') || document.body.appendChild(el('div', { id: 'app' }));

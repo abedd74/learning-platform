@@ -130,7 +130,8 @@ html:not(.it-on) .it { display: none !important; }
 .question .word { font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1.1; }
 .question .em { font-size: 64px; line-height: 1; }
 .question figure { margin: 0; width: 100%; max-width: 520px; }
-.question figure svg { width: 100%; height: auto; display: block; }
+/* a picture never takes more than about a third of the screen's height: the answers stay in sight under a tall one (a map) */
+.question figure svg { width: 100%; height: auto; max-height: 36vh; display: block; }
 .question .statement { font-size: 20px; font-weight: 700; background: var(--card-tint); border-radius: var(--radius-s); padding: 12px 16px; }
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-m); }
 .answers-2 { grid-template-columns: 1fr 1fr; } .answers-3 { grid-template-columns: repeat(3, 1fr); }
