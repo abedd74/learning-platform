@@ -1,0 +1,708 @@
+{
+  "items": [
+    {
+      "id": "de_schreiben-baden-wurttemberg-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Baden-Württemberg.",
+        "it": "Scrivi il capoluogo di Baden-Württemberg."
+      },
+      "explain": {
+        "de": "Stuttgart",
+        "it": "Stuttgart"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Baden-Württemberg ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Stuttgart"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-baden-wurttemberg-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Baden-Württemberg",
+        "it": "Baden-Württemberg"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Stuttgart ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Baden-Württemberg"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf den Bindestrich und die Umlaute!",
+        "it": "Attenzione al trattino e alle dieresi (ä, ö, ü)!"
+      }
+    },
+    {
+      "id": "de_schreiben-bayern-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Bayern.",
+        "it": "Scrivi il capoluogo di Bayern."
+      },
+      "explain": {
+        "de": "München",
+        "it": "München"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Bayern ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "München"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-bayern-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Bayern",
+        "it": "Bayern"
+      },
+      "answer": {
+        "prefix": {
+          "de": "München ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Bayern"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_schreiben-brandenburg-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Brandenburg.",
+        "it": "Scrivi il capoluogo di Brandenburg."
+      },
+      "explain": {
+        "de": "Potsdam",
+        "it": "Potsdam"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Brandenburg ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Potsdam"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-brandenburg-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Brandenburg",
+        "it": "Brandenburg"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Potsdam ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Brandenburg"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_schreiben-hessen-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Hessen.",
+        "it": "Scrivi il capoluogo di Hessen."
+      },
+      "explain": {
+        "de": "Wiesbaden",
+        "it": "Wiesbaden"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Hessen ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Wiesbaden"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-hessen-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Hessen",
+        "it": "Hessen"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Wiesbaden ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Hessen"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_schreiben-mecklenburg-vorpommern-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Mecklenburg-Vorpommern.",
+        "it": "Scrivi il capoluogo di Mecklenburg-Vorpommern."
+      },
+      "explain": {
+        "de": "Schwerin",
+        "it": "Schwerin"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Mecklenburg-Vorpommern ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Schwerin"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-mecklenburg-vorpommern-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Mecklenburg-Vorpommern",
+        "it": "Mecklenburg-Vorpommern"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Schwerin ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Mecklenburg-Vorpommern"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf den Bindestrich und die Umlaute!",
+        "it": "Attenzione al trattino e alle dieresi (ä, ö, ü)!"
+      }
+    },
+    {
+      "id": "de_schreiben-niedersachsen-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Niedersachsen.",
+        "it": "Scrivi il capoluogo di Niedersachsen."
+      },
+      "explain": {
+        "de": "Hannover",
+        "it": "Hannover"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Niedersachsen ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Hannover"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-niedersachsen-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Niedersachsen",
+        "it": "Niedersachsen"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Hannover ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Niedersachsen"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_schreiben-nordrhein-westfalen-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Nordrhein-Westfalen.",
+        "it": "Scrivi il capoluogo di Nordrhein-Westfalen."
+      },
+      "explain": {
+        "de": "Düsseldorf",
+        "it": "Düsseldorf"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Nordrhein-Westfalen ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Düsseldorf"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-nordrhein-westfalen-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Nordrhein-Westfalen",
+        "it": "Nordrhein-Westfalen"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Düsseldorf ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Nordrhein-Westfalen"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf den Bindestrich und die Umlaute!",
+        "it": "Attenzione al trattino e alle dieresi (ä, ö, ü)!"
+      }
+    },
+    {
+      "id": "de_schreiben-rheinland-pfalz-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Rheinland-Pfalz.",
+        "it": "Scrivi il capoluogo di Rheinland-Pfalz."
+      },
+      "explain": {
+        "de": "Mainz",
+        "it": "Mainz"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Rheinland-Pfalz ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Mainz"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-rheinland-pfalz-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Rheinland-Pfalz",
+        "it": "Rheinland-Pfalz"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Mainz ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Rheinland-Pfalz"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf den Bindestrich und die Umlaute!",
+        "it": "Attenzione al trattino e alle dieresi (ä, ö, ü)!"
+      }
+    },
+    {
+      "id": "de_schreiben-saarland-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Saarland.",
+        "it": "Scrivi il capoluogo di Saarland."
+      },
+      "explain": {
+        "de": "Saarbrücken",
+        "it": "Saarbrücken"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Saarland ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Saarbrücken"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-saarland-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Saarland",
+        "it": "Saarland"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Saarbrücken ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Saarland"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_schreiben-sachsen-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Sachsen.",
+        "it": "Scrivi il capoluogo di Sachsen."
+      },
+      "explain": {
+        "de": "Dresden",
+        "it": "Dresden"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Sachsen ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Dresden"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-sachsen-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Sachsen",
+        "it": "Sachsen"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Dresden ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Sachsen"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_schreiben-sachsen-anhalt-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Sachsen-Anhalt.",
+        "it": "Scrivi il capoluogo di Sachsen-Anhalt."
+      },
+      "explain": {
+        "de": "Magdeburg",
+        "it": "Magdeburg"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Sachsen-Anhalt ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Magdeburg"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-sachsen-anhalt-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Sachsen-Anhalt",
+        "it": "Sachsen-Anhalt"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Magdeburg ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Sachsen-Anhalt"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf den Bindestrich und die Umlaute!",
+        "it": "Attenzione al trattino e alle dieresi (ä, ö, ü)!"
+      }
+    },
+    {
+      "id": "de_schreiben-schleswig-holstein-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Schleswig-Holstein.",
+        "it": "Scrivi il capoluogo di Schleswig-Holstein."
+      },
+      "explain": {
+        "de": "Kiel",
+        "it": "Kiel"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Schleswig-Holstein ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Kiel"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-schleswig-holstein-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Schleswig-Holstein",
+        "it": "Schleswig-Holstein"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Kiel ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Schleswig-Holstein"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf den Bindestrich und die Umlaute!",
+        "it": "Attenzione al trattino e alle dieresi (ä, ö, ü)!"
+      }
+    },
+    {
+      "id": "de_schreiben-thuringen-hst",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt von Thüringen.",
+        "it": "Scrivi il capoluogo di Thüringen."
+      },
+      "explain": {
+        "de": "Erfurt",
+        "it": "Erfurt"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Thüringen ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Erfurt"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Groß anfangen, Umlaute beachten.",
+        "it": "Iniziale maiuscola, attenzione alle dieresi."
+      }
+    },
+    {
+      "id": "de_schreiben-thuringen-land",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Thüringen",
+        "it": "Thüringen"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Erfurt ist die Hauptstadt von"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Thüringen"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf den Bindestrich und die Umlaute!",
+        "it": "Attenzione al trattino e alle dieresi (ä, ö, ü)!"
+      }
+    }
+  ]
+}

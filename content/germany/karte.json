@@ -1,0 +1,845 @@
+{
+  "items": [
+    {
+      "id": "de_karte-baden-wurttemberg-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Baden-Württemberg.",
+        "it": "È Baden-Württemberg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/baden-wuerttemberg.svg"
+      }
+    },
+    {
+      "id": "de_karte-bayern-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Bayern.",
+        "it": "È Bayern."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Sachsen"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/bayern.svg"
+      }
+    },
+    {
+      "id": "de_karte-berlin-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Berlin.",
+        "it": "È Berlin."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Hamburg"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/berlin.svg"
+      }
+    },
+    {
+      "id": "de_karte-brandenburg-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Brandenburg.",
+        "it": "È Brandenburg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Brandenburg"
+          },
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Sachsen"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/brandenburg.svg"
+      }
+    },
+    {
+      "id": "de_karte-bremen-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Bremen.",
+        "it": "È Bremen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Hamburg"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/bremen.svg"
+      }
+    },
+    {
+      "id": "de_karte-hamburg-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Hamburg.",
+        "it": "È Hamburg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Hamburg"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/hamburg.svg"
+      }
+    },
+    {
+      "id": "de_karte-hessen-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Hessen.",
+        "it": "È Hessen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/hessen.svg"
+      }
+    },
+    {
+      "id": "de_karte-mecklenburg-vorpommern-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Mecklenburg-Vorpommern.",
+        "it": "È Mecklenburg-Vorpommern."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Brandenburg"
+          },
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Schleswig-Holstein"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/mecklenburg-vorpommern.svg"
+      }
+    },
+    {
+      "id": "de_karte-niedersachsen-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Niedersachsen.",
+        "it": "È Niedersachsen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Nordrhein-Westfalen"
+          },
+          {
+            "de": "Sachsen-Anhalt"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/niedersachsen.svg"
+      }
+    },
+    {
+      "id": "de_karte-nordrhein-westfalen-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Nordrhein-Westfalen.",
+        "it": "È Nordrhein-Westfalen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Nordrhein-Westfalen"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/nordrhein-westfalen.svg"
+      }
+    },
+    {
+      "id": "de_karte-rheinland-pfalz-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Rheinland-Pfalz.",
+        "it": "È Rheinland-Pfalz."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/rheinland-pfalz.svg"
+      }
+    },
+    {
+      "id": "de_karte-saarland-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Saarland.",
+        "it": "È Saarland."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/saarland.svg"
+      }
+    },
+    {
+      "id": "de_karte-sachsen-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Sachsen.",
+        "it": "È Sachsen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Sachsen-Anhalt"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/sachsen.svg"
+      }
+    },
+    {
+      "id": "de_karte-sachsen-anhalt-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Sachsen-Anhalt.",
+        "it": "È Sachsen-Anhalt."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Sachsen-Anhalt"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/sachsen-anhalt.svg"
+      }
+    },
+    {
+      "id": "de_karte-schleswig-holstein-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Schleswig-Holstein.",
+        "it": "È Schleswig-Holstein."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Schleswig-Holstein"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/schleswig-holstein.svg"
+      }
+    },
+    {
+      "id": "de_karte-thuringen-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist auf der Karte markiert?",
+        "it": "Quale Land è segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Thüringen.",
+        "it": "È Thüringen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/thueringen.svg"
+      }
+    },
+    {
+      "id": "de_karte-baden-wurttemberg-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Baden-Württemberg, die Hauptstadt ist Stuttgart.",
+        "it": "È Baden-Württemberg, il capoluogo è Stuttgart."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "München"
+          },
+          {
+            "de": "Stuttgart"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/baden-wuerttemberg.svg"
+      }
+    },
+    {
+      "id": "de_karte-bayern-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Bayern, die Hauptstadt ist München.",
+        "it": "È Bayern, il capoluogo è München."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "München"
+          },
+          {
+            "de": "Stuttgart"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/bayern.svg"
+      }
+    },
+    {
+      "id": "de_karte-brandenburg-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Brandenburg, die Hauptstadt ist Potsdam.",
+        "it": "È Brandenburg, il capoluogo è Potsdam."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Potsdam"
+          },
+          {
+            "de": "Schwerin"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/brandenburg.svg"
+      }
+    },
+    {
+      "id": "de_karte-hessen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Hessen, die Hauptstadt ist Wiesbaden.",
+        "it": "È Hessen, il capoluogo è Wiesbaden."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Erfurt"
+          },
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/hessen.svg"
+      }
+    },
+    {
+      "id": "de_karte-mecklenburg-vorpommern-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Mecklenburg-Vorpommern, die Hauptstadt ist Schwerin.",
+        "it": "È Mecklenburg-Vorpommern, il capoluogo è Schwerin."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Kiel"
+          },
+          {
+            "de": "Potsdam"
+          },
+          {
+            "de": "Schwerin"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/mecklenburg-vorpommern.svg"
+      }
+    },
+    {
+      "id": "de_karte-niedersachsen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Niedersachsen, die Hauptstadt ist Hannover.",
+        "it": "È Niedersachsen, il capoluogo è Hannover."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Düsseldorf"
+          },
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Magdeburg"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/niedersachsen.svg"
+      }
+    },
+    {
+      "id": "de_karte-nordrhein-westfalen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Nordrhein-Westfalen, die Hauptstadt ist Düsseldorf.",
+        "it": "È Nordrhein-Westfalen, il capoluogo è Düsseldorf."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Düsseldorf"
+          },
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Mainz"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/nordrhein-westfalen.svg"
+      }
+    },
+    {
+      "id": "de_karte-rheinland-pfalz-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Rheinland-Pfalz, die Hauptstadt ist Mainz.",
+        "it": "È Rheinland-Pfalz, il capoluogo è Mainz."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Saarbrücken"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/rheinland-pfalz.svg"
+      }
+    },
+    {
+      "id": "de_karte-saarland-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Saarland, die Hauptstadt ist Saarbrücken.",
+        "it": "È Saarland, il capoluogo è Saarbrücken."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Saarbrücken"
+          },
+          {
+            "de": "Stuttgart"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/saarland.svg"
+      }
+    },
+    {
+      "id": "de_karte-sachsen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Sachsen, die Hauptstadt ist Dresden.",
+        "it": "È Sachsen, il capoluogo è Dresden."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Erfurt"
+          },
+          {
+            "de": "Magdeburg"
+          }
+        ],
+        "correct": 0
+      },
+      "media": {
+        "figure": "figures/states/sachsen.svg"
+      }
+    },
+    {
+      "id": "de_karte-sachsen-anhalt-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Sachsen-Anhalt, die Hauptstadt ist Magdeburg.",
+        "it": "È Sachsen-Anhalt, il capoluogo è Magdeburg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Magdeburg"
+          }
+        ],
+        "correct": 2
+      },
+      "media": {
+        "figure": "figures/states/sachsen-anhalt.svg"
+      }
+    },
+    {
+      "id": "de_karte-schleswig-holstein-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Schleswig-Holstein, die Hauptstadt ist Kiel.",
+        "it": "È Schleswig-Holstein, il capoluogo è Kiel."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Kiel"
+          },
+          {
+            "de": "Schwerin"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/schleswig-holstein.svg"
+      }
+    },
+    {
+      "id": "de_karte-thuringen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt des markierten Bundeslandes?",
+        "it": "Qual è il capoluogo del Land segnato sulla cartina?"
+      },
+      "explain": {
+        "de": "Das ist Thüringen, die Hauptstadt ist Erfurt.",
+        "it": "È Thüringen, il capoluogo è Erfurt."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Erfurt"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 1
+      },
+      "media": {
+        "figure": "figures/states/thueringen.svg"
+      }
+    }
+  ]
+}

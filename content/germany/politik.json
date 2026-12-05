@@ -1,0 +1,312 @@
+{
+  "items": [
+    {
+      "id": "de_allgemein-kanzler",
+      "type": "choice",
+      "prompt": {
+        "de": "Wer ist der Bundeskanzler von Deutschland?",
+        "it": "Chi è il cancelliere federale della Germania?"
+      },
+      "explain": {
+        "de": "Bundeskanzler ist Friedrich Merz.",
+        "it": "Il cancelliere è Friedrich Merz."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Olaf Scholz"
+          },
+          {
+            "de": "Friedrich Merz"
+          },
+          {
+            "de": "Angela Merkel"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_allgemein-kanzler-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe den Nachnamen.",
+        "it": "Scrivi il cognome."
+      },
+      "explain": {
+        "de": "Friedrich Merz.",
+        "it": "Friedrich Merz."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Der Bundeskanzler heißt Friedrich"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Merz"
+        ]
+      }
+    },
+    {
+      "id": "de_allgemein-bundestag-stadt",
+      "type": "choice",
+      "prompt": {
+        "de": "In welcher Stadt ist der Bundestag?",
+        "it": "In quale città si trova il Bundestag (il parlamento)?"
+      },
+      "explain": {
+        "de": "Der Bundestag ist in Berlin.",
+        "it": "Il Bundestag è a Berlino."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bonn"
+          },
+          {
+            "de": "Frankfurt"
+          },
+          {
+            "de": "Berlin"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_allgemein-wahl-jahre",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie oft wird der Bundestag normalerweise gewählt?",
+        "it": "Ogni quanto si elegge di solito il Bundestag?"
+      },
+      "explain": {
+        "de": "Alle vier Jahre.",
+        "it": "Ogni quattro anni."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "jedes Jahr"
+          },
+          {
+            "de": "alle vier Jahre"
+          },
+          {
+            "de": "alle zehn Jahre"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_politik-praesident",
+      "type": "choice",
+      "prompt": {
+        "de": "Wer ist der Bundespräsident?",
+        "it": "Chi è il presidente federale?"
+      },
+      "explain": {
+        "de": "Bundespräsident ist Frank-Walter Steinmeier.",
+        "it": "Il presidente federale è Frank-Walter Steinmeier."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Frank-Walter Steinmeier"
+          },
+          {
+            "de": "Friedrich Merz"
+          },
+          {
+            "de": "Olaf Scholz"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_politik-praesident-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe den Nachnamen.",
+        "it": "Scrivi il cognome."
+      },
+      "explain": {
+        "de": "Frank-Walter Steinmeier.",
+        "it": "Frank-Walter Steinmeier."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Der Bundespräsident heißt Frank-Walter"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Steinmeier"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Stein…",
+        "it": "Stein…"
+      }
+    },
+    {
+      "id": "de_politik-merz-amt",
+      "type": "choice",
+      "prompt": {
+        "de": "Friedrich Merz ist …",
+        "it": "Friedrich Merz è …"
+      },
+      "explain": {
+        "de": "Friedrich Merz ist der Bundeskanzler.",
+        "it": "Friedrich Merz è il cancelliere federale."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der Bundeskanzler"
+          },
+          {
+            "de": "der Bundespräsident"
+          },
+          {
+            "de": "der Bürgermeister von Berlin"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_politik-steinmeier-amt",
+      "type": "choice",
+      "prompt": {
+        "de": "Frank-Walter Steinmeier ist …",
+        "it": "Frank-Walter Steinmeier è …"
+      },
+      "explain": {
+        "de": "Frank-Walter Steinmeier ist der Bundespräsident.",
+        "it": "Frank-Walter Steinmeier è il presidente federale."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der Bundespräsident"
+          },
+          {
+            "de": "der Bundeskanzler"
+          },
+          {
+            "de": "ein Fußballtrainer"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_politik-naechste-wahl",
+      "type": "choice",
+      "prompt": {
+        "de": "Wann ist die nächste Bundestagswahl?",
+        "it": "Quando sono le prossime elezioni federali?"
+      },
+      "explain": {
+        "de": "Im Jahr 2029.",
+        "it": "Nel 2029."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "2027"
+          },
+          {
+            "de": "2029"
+          },
+          {
+            "de": "2035"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_politik-naechste-wahl-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze das Jahr.",
+        "it": "Completa l'anno."
+      },
+      "explain": {
+        "de": "2029.",
+        "it": "2029."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die nächste Bundestagswahl ist im Jahr"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "2029"
+        ]
+      }
+    },
+    {
+      "id": "de_politik-bellevue-amtssitz",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo hat der Bundespräsident seinen ersten Amtssitz?",
+        "it": "Dove ha la sua prima sede ufficiale il presidente federale?"
+      },
+      "explain": {
+        "de": "Im Schloss Bellevue in Berlin.",
+        "it": "Nel castello di Bellevue a Berlino."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Schloss Bellevue"
+          },
+          {
+            "de": "im Reichstag"
+          },
+          {
+            "de": "im Fernsehturm"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_politik-gesetze-wo",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo stimmen die Politiker über neue Gesetze ab?",
+        "it": "Dove votano i politici le nuove leggi?"
+      },
+      "explain": {
+        "de": "Im großen Plenarsaal im Reichstag.",
+        "it": "Nella grande aula (Plenarsaal) del Reichstag."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Plenarsaal im Reichstag"
+          },
+          {
+            "de": "im Schloss Bellevue"
+          },
+          {
+            "de": "im Brandenburger Tor"
+          }
+        ],
+        "correct": 0
+      }
+    }
+  ]
+}

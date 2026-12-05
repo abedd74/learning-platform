@@ -1,0 +1,768 @@
+{
+  "items": [
+    {
+      "id": "de_nachbarn-anzahl",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Nachbarländer hat Deutschland?",
+        "it": "Quanti paesi confinano con la Germania?"
+      },
+      "explain": {
+        "de": "Neun: Belgien, Dänemark, Frankreich, Luxemburg, Niederlande, Österreich, Polen, Schweiz, Tschechien.",
+        "it": "Nove: Belgio, Danimarca, Francia, Lussemburgo, Paesi Bassi, Austria, Polonia, Svizzera, Repubblica Ceca."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "fünf"
+          },
+          {
+            "de": "neun"
+          },
+          {
+            "de": "zwölf"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_nachbarn-vier-ankreuzen",
+      "type": "multi",
+      "prompt": {
+        "de": "Kreuze die vier Nachbarländer an.",
+        "it": "Segna i quattro paesi confinanti."
+      },
+      "explain": {
+        "de": "Nachbarn: Schweiz, Polen, Niederlande, Frankreich. Spanien, Ungarn, Italien und England nicht.",
+        "it": "Confinanti: Svizzera, Polonia, Paesi Bassi, Francia. Spagna, Ungheria, Italia e Inghilterra no."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Schweiz"
+          },
+          {
+            "de": "Spanien"
+          },
+          {
+            "de": "Polen"
+          },
+          {
+            "de": "Ungarn"
+          },
+          {
+            "de": "Italien"
+          },
+          {
+            "de": "Niederlande"
+          },
+          {
+            "de": "Frankreich"
+          },
+          {
+            "de": "England"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "id": "de_nachbarn-drei-ankreuzen",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche drei Länder sind Nachbarn von Deutschland?",
+        "it": "Quali tre paesi confinano con la Germania?"
+      },
+      "explain": {
+        "de": "Dänemark (Norden), Österreich (Süden), Tschechien (Osten).",
+        "it": "Danimarca (nord), Austria (sud), Repubblica Ceca (est)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dänemark"
+          },
+          {
+            "de": "Portugal"
+          },
+          {
+            "de": "Österreich"
+          },
+          {
+            "de": "Griechenland"
+          },
+          {
+            "de": "Tschechien"
+          },
+          {
+            "de": "Schweden"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_nachbarn-kein-nachbar-1",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Land ist KEIN Nachbarland von Deutschland?",
+        "it": "Quale paese NON confina con la Germania?"
+      },
+      "explain": {
+        "de": "Italien grenzt nicht an Deutschland — Österreich und die Schweiz liegen dazwischen.",
+        "it": "L'Italia non confina con la Germania: in mezzo ci sono Austria e Svizzera."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Belgien"
+          },
+          {
+            "de": "Italien"
+          },
+          {
+            "de": "Luxemburg"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_nachbarn-kein-nachbar-2",
+      "type": "choice",
+      "prompt": {
+        "de": "Eines dieser Länder grenzt nicht an Deutschland. Welches?",
+        "it": "Uno di questi paesi non confina con la Germania. Quale?"
+      },
+      "explain": {
+        "de": "Ungarn ist kein Nachbar.",
+        "it": "L'Ungheria non confina."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Ungarn"
+          },
+          {
+            "de": "Polen"
+          },
+          {
+            "de": "Dänemark"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_nachbarn-norden",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Nachbarland liegt im Norden von Deutschland?",
+        "it": "Quale paese confinante si trova a nord della Germania?"
+      },
+      "explain": {
+        "de": "Dänemark liegt im Norden.",
+        "it": "La Danimarca è a nord."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dänemark"
+          },
+          {
+            "de": "Österreich"
+          },
+          {
+            "de": "Frankreich"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_nachbarn-spanien",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Falsch: Zwischen Deutschland und Spanien liegt Frankreich.",
+        "it": "Falso: tra Germania e Spagna c'è la Francia."
+      },
+      "answer": {
+        "statement": {
+          "de": "Spanien ist ein Nachbarland von Deutschland.",
+          "it": "La Spagna confina con la Germania."
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "de_nachbarn-oesterreich",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig: Österreich liegt im Süden.",
+        "it": "Vero: l'Austria è a sud."
+      },
+      "answer": {
+        "statement": {
+          "de": "Österreich ist ein Nachbarland von Deutschland.",
+          "it": "L'Austria confina con la Germania."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_nachbarn-deutsche-flagge",
+      "type": "choice",
+      "prompt": {
+        "de": "Welche Farben hat die deutsche Flagge (von oben nach unten)?",
+        "it": "Quali colori ha la bandiera tedesca (dall'alto in basso)?"
+      },
+      "explain": {
+        "de": "Schwarz, Rot, Gold.",
+        "it": "Nero, rosso, oro."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "schwarz, rot, gold"
+          },
+          {
+            "de": "rot, weiß, rot"
+          },
+          {
+            "de": "blau, weiß, rot"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_nachbarn-danemark-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Dänemark, von Deutschland aus gesehen?",
+        "it": "Dove si trova Dänemark, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Dänemark liegt im Norden.",
+        "it": "Dänemark è a nord."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_nachbarn-niederlande-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Niederlande, von Deutschland aus gesehen?",
+        "it": "Dove si trova Niederlande, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Niederlande liegt im Westen.",
+        "it": "Niederlande è a ovest."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 3
+      }
+    },
+    {
+      "id": "de_nachbarn-belgien-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Belgien, von Deutschland aus gesehen?",
+        "it": "Dove si trova Belgien, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Belgien liegt im Westen.",
+        "it": "Belgien è a ovest."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 3
+      }
+    },
+    {
+      "id": "de_nachbarn-luxemburg-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Luxemburg, von Deutschland aus gesehen?",
+        "it": "Dove si trova Luxemburg, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Luxemburg liegt im Westen.",
+        "it": "Luxemburg è a ovest."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 3
+      }
+    },
+    {
+      "id": "de_nachbarn-frankreich-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Frankreich, von Deutschland aus gesehen?",
+        "it": "Dove si trova Frankreich, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Frankreich liegt im Westen.",
+        "it": "Frankreich è a ovest."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 3
+      }
+    },
+    {
+      "id": "de_nachbarn-schweiz-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Schweiz, von Deutschland aus gesehen?",
+        "it": "Dove si trova Schweiz, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Schweiz liegt im Süden.",
+        "it": "Schweiz è a sud."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_nachbarn-osterreich-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Österreich, von Deutschland aus gesehen?",
+        "it": "Dove si trova Österreich, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Österreich liegt im Süden.",
+        "it": "Österreich è a sud."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_nachbarn-tschechien-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Tschechien, von Deutschland aus gesehen?",
+        "it": "Dove si trova Tschechien, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Tschechien liegt im Osten.",
+        "it": "Tschechien è a est."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_nachbarn-polen-richtung",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Polen, von Deutschland aus gesehen?",
+        "it": "Dove si trova Polen, vista dalla Germania?"
+      },
+      "explain": {
+        "de": "Polen liegt im Osten.",
+        "it": "Polen è a est."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_nachbarn-sueden-zwei",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche zwei Nachbarländer liegen im Süden?",
+        "it": "Quali due paesi confinanti sono a sud?"
+      },
+      "explain": {
+        "de": "Die Schweiz und Österreich.",
+        "it": "Svizzera e Austria."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Schweiz"
+          },
+          {
+            "de": "Polen"
+          },
+          {
+            "de": "Österreich"
+          },
+          {
+            "de": "Dänemark"
+          },
+          {
+            "de": "Belgien"
+          }
+        ],
+        "correct": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "de_nachbarn-osten-zwei",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche zwei Nachbarländer liegen im Osten?",
+        "it": "Quali due paesi confinanti sono a est?"
+      },
+      "explain": {
+        "de": "Tschechien und Polen.",
+        "it": "Repubblica Ceca e Polonia."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Frankreich"
+          },
+          {
+            "de": "Tschechien"
+          },
+          {
+            "de": "Niederlande"
+          },
+          {
+            "de": "Polen"
+          },
+          {
+            "de": "Schweiz"
+          }
+        ],
+        "correct": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "de_nachbarn-westen-vier",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche vier Nachbarländer liegen im Westen?",
+        "it": "Quali quattro paesi confinanti sono a ovest?"
+      },
+      "explain": {
+        "de": "Niederlande, Belgien, Luxemburg und Frankreich.",
+        "it": "Paesi Bassi, Belgio, Lussemburgo e Francia."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niederlande"
+          },
+          {
+            "de": "Österreich"
+          },
+          {
+            "de": "Belgien"
+          },
+          {
+            "de": "Polen"
+          },
+          {
+            "de": "Luxemburg"
+          },
+          {
+            "de": "Frankreich"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "de_nachbarn-danemark-schreiben",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Nachbarland richtig.",
+        "it": "Scrivi giusto il paese confinante."
+      },
+      "explain": {
+        "de": "Dänemark",
+        "it": "Dänemark"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Im Norden liegt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Dänemark"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf ä, ö und den Schluss: Niederlande mit -e.",
+        "it": "Attenzione a ä, ö e alla fine: Niederlande con -e."
+      }
+    },
+    {
+      "id": "de_nachbarn-niederlande-schreiben",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Nachbarland richtig.",
+        "it": "Scrivi giusto il paese confinante."
+      },
+      "explain": {
+        "de": "Niederlande",
+        "it": "Niederlande"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Ganz oben im Westen liegen die"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Niederlande"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf ä, ö und den Schluss: Niederlande mit -e.",
+        "it": "Attenzione a ä, ö e alla fine: Niederlande con -e."
+      }
+    },
+    {
+      "id": "de_nachbarn-tschechien-schreiben",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Nachbarland richtig.",
+        "it": "Scrivi giusto il paese confinante."
+      },
+      "explain": {
+        "de": "Tschechien",
+        "it": "Tschechien"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Im Osten, unter Polen, liegt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Tschechien"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf ä, ö und den Schluss: Niederlande mit -e.",
+        "it": "Attenzione a ä, ö e alla fine: Niederlande con -e."
+      }
+    },
+    {
+      "id": "de_nachbarn-osterreich-schreiben",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Nachbarland richtig.",
+        "it": "Scrivi giusto il paese confinante."
+      },
+      "explain": {
+        "de": "Österreich",
+        "it": "Österreich"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Im Südosten, neben der Schweiz, liegt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Österreich"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf ä, ö und den Schluss: Niederlande mit -e.",
+        "it": "Attenzione a ä, ö e alla fine: Niederlande con -e."
+      }
+    },
+    {
+      "id": "de_nachbarn-luxemburg-schreiben",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Nachbarland richtig.",
+        "it": "Scrivi giusto il paese confinante."
+      },
+      "explain": {
+        "de": "Luxemburg",
+        "it": "Luxemburg"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Zwischen Belgien und Frankreich liegt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Luxemburg"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Achte auf ä, ö und den Schluss: Niederlande mit -e.",
+        "it": "Attenzione a ä, ö e alla fine: Niederlande con -e."
+      }
+    }
+  ]
+}

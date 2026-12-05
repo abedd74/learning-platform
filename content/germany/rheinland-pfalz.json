@@ -1,0 +1,559 @@
+{
+  "items": [
+    {
+      "id": "de_wappen-rheinland-pfalz",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland hat einen Löwen, ein Rad und ein Kreuz im Wappen?",
+        "it": "Quale Land ha nello stemma un leone, una ruota e una croce?"
+      },
+      "explain": {
+        "de": "Rheinland-Pfalz: einen Löwen, ein Rad und ein Kreuz.",
+        "it": "Rheinland-Pfalz: un leone, una ruota e una croce."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_wappen-rp-zeichen",
+      "type": "choice",
+      "prompt": {
+        "de": "Was ist im Wappen von Rheinland-Pfalz?",
+        "it": "Che cosa c'è nello stemma della Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Löwe, Rad und Kreuz.",
+        "it": "Un leone, una ruota e una croce."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "ein Löwe, ein Rad und ein Kreuz"
+          },
+          {
+            "de": "ein weißes Pferd"
+          },
+          {
+            "de": "drei schwarze Löwen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-lage",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt Rheinland-Pfalz?",
+        "it": "Dove si trova la Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Im Südwesten.",
+        "it": "A sud-ovest."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Südwesten von Deutschland"
+          },
+          {
+            "de": "im Nordosten von Deutschland"
+          },
+          {
+            "de": "ganz im Süden, an den Alpen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-einwohner",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Menschen leben in Rheinland-Pfalz?",
+        "it": "Quante persone vivono in Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "4,16 Millionen.",
+        "it": "4,16 milioni."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "4,16 Millionen"
+          },
+          {
+            "de": "41,6 Millionen"
+          },
+          {
+            "de": "416.000"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-flaeche",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie groß ist Rheinland-Pfalz?",
+        "it": "Quanto è grande la Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "19.853 km².",
+        "it": "19.853 km²."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "1.985 km²"
+          },
+          {
+            "de": "19.853 km²"
+          },
+          {
+            "de": "198.530 km²"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-nachbarn",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche vier Bundesländer grenzen an Rheinland-Pfalz?",
+        "it": "Quali quattro Länder confinano con la Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Nordrhein-Westfalen (Norden), Hessen (Osten), Baden-Württemberg (Süden), Saarland (Westen).",
+        "it": "Nordrhein-Westfalen (nord), Assia (est), Baden-Württemberg (sud), Saarland (ovest)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Nordrhein-Westfalen"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-grenze-norden",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland grenzt im Norden an Rheinland-Pfalz?",
+        "it": "Quale Land confina a nord con la Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Im Norden: Nordrhein-Westfalen.",
+        "it": "A nord: Nordrhein-Westfalen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Nordrhein-Westfalen"
+          },
+          {
+            "de": "Sachsen"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-grenze-osten",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland grenzt im Osten an Rheinland-Pfalz?",
+        "it": "Quale Land confina a est con la Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Im Osten: Hessen.",
+        "it": "A est: Hessen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Brandenburg"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-grenze-suden",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland grenzt im Süden an Rheinland-Pfalz?",
+        "it": "Quale Land confina a sud con la Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Im Süden: Baden-Württemberg.",
+        "it": "A sud: Baden-Württemberg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Hamburg"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-grenze-westen",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland grenzt im Westen an Rheinland-Pfalz?",
+        "it": "Quale Land confina a ovest con la Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Im Westen: Saarland.",
+        "it": "A ovest: Saarland."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Saarland"
+          },
+          {
+            "de": "Sachsen-Anhalt"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-regionen",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche sind Landesteile und Regionen von Rheinland-Pfalz?",
+        "it": "Quali sono parti e regioni della Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Eifel, Hunsrück, Westerwald, Pfalz und Moseltal.",
+        "it": "Eifel, Hunsrück, Westerwald, Pfalz e valle della Mosella."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Eifel"
+          },
+          {
+            "de": "Harz"
+          },
+          {
+            "de": "Hunsrück"
+          },
+          {
+            "de": "Westerwald"
+          },
+          {
+            "de": "Allgäu"
+          },
+          {
+            "de": "Pfalz"
+          },
+          {
+            "de": "Moseltal"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-fluesse",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche drei Flüsse fließen durch Rheinland-Pfalz?",
+        "it": "Quali tre fiumi scorrono in Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Rhein, Mosel und Lahn.",
+        "it": "Reno, Mosella e Lahn."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Rhein"
+          },
+          {
+            "de": "Elbe"
+          },
+          {
+            "de": "Mosel"
+          },
+          {
+            "de": "Oder"
+          },
+          {
+            "de": "Lahn"
+          },
+          {
+            "de": "Isar"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-laacher-see",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt ein bekannter See in der Eifel?",
+        "it": "Come si chiama un lago famoso nell'Eifel?"
+      },
+      "explain": {
+        "de": "Der Laacher See.",
+        "it": "Il Laacher See."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der Laacher See"
+          },
+          {
+            "de": "der Bodensee"
+          },
+          {
+            "de": "die Müritz"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-maare",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig: Maare sind runde Seen in der Eifel.",
+        "it": "Vero: i Maar sono laghi rotondi nell'Eifel."
+      },
+      "answer": {
+        "statement": {
+          "de": "Das Schalkenmehrener Maar und das Gemündener Maar sind Seen in Rheinland-Pfalz.",
+          "it": "Lo Schalkenmehrener Maar e il Gemündener Maar sono laghi in Renania-Palatinato."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-gebirge",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche zwei Gebirge liegen in Rheinland-Pfalz?",
+        "it": "Quali due catene si trovano in Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Die Eifel und der Hunsrück.",
+        "it": "L'Eifel e l'Hunsrück."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Eifel"
+          },
+          {
+            "de": "Erzgebirge"
+          },
+          {
+            "de": "Hunsrück"
+          },
+          {
+            "de": "Harz"
+          }
+        ],
+        "correct": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-erbeskopf",
+      "type": "choice",
+      "prompt": {
+        "de": "Der Erbeskopf ist …",
+        "it": "L'Erbeskopf è …"
+      },
+      "explain": {
+        "de": "Der höchste Berg in Rheinland-Pfalz, im Hunsrück.",
+        "it": "La montagna più alta della Renania-Palatinato, nell'Hunsrück."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der höchste Berg in Rheinland-Pfalz (im Hunsrück)"
+          },
+          {
+            "de": "ein See in der Eifel"
+          },
+          {
+            "de": "eine Stadt am Rhein"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-staedte",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche sind große Städte in Rheinland-Pfalz?",
+        "it": "Quali sono grandi città della Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Mainz, Ludwigshafen, Koblenz, Trier und Kaiserslautern.",
+        "it": "Magonza, Ludwigshafen, Coblenza, Treviri e Kaiserslautern."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Stuttgart"
+          },
+          {
+            "de": "Ludwigshafen"
+          },
+          {
+            "de": "Koblenz"
+          },
+          {
+            "de": "Frankfurt"
+          },
+          {
+            "de": "Trier"
+          },
+          {
+            "de": "Kaiserslautern"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-frankfurt",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Falsch: Frankfurt liegt in Hessen.",
+        "it": "Falso: Francoforte è in Assia."
+      },
+      "answer": {
+        "statement": {
+          "de": "Frankfurt liegt in Rheinland-Pfalz.",
+          "it": "Francoforte è in Renania-Palatinato."
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "de_rheinland-pfalz-sehenswuerdigkeiten",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche zwei Sehenswürdigkeiten liegen in Rheinland-Pfalz?",
+        "it": "Quali due attrazioni si trovano in Renania-Palatinato?"
+      },
+      "explain": {
+        "de": "Die Reichsburg Cochem und die Loreley. Brandenburger Tor und Siegessäule sind in Berlin.",
+        "it": "La Reichsburg di Cochem e la Loreley. Porta di Brandeburgo e Colonna della Vittoria sono a Berlino."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "die Reichsburg Cochem"
+          },
+          {
+            "de": "das Brandenburger Tor"
+          },
+          {
+            "de": "die Loreley"
+          },
+          {
+            "de": "die Siegessäule"
+          }
+        ],
+        "correct": [
+          0,
+          2
+        ]
+      }
+    }
+  ]
+}

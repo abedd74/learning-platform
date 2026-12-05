@@ -1,0 +1,350 @@
+{
+  "items": [
+    {
+      "id": "de_laender-stadtstaaten",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche drei Bundesländer sind Stadtstaaten?",
+        "it": "Quali tre Länder sono città-stato?"
+      },
+      "explain": {
+        "de": "Berlin, Bremen und Hamburg.",
+        "it": "Berlino, Brema e Amburgo."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "München"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Köln"
+          },
+          {
+            "de": "Hamburg"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_laender-stadtstaat-was",
+      "type": "choice",
+      "prompt": {
+        "de": "Was ist ein Stadtstaat?",
+        "it": "Che cos'è una città-stato (Stadtstaat)?"
+      },
+      "explain": {
+        "de": "Eine Stadt, die gleichzeitig ein Bundesland ist — z. B. Hamburg.",
+        "it": "Una città che è anche un Land, per esempio Amburgo."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "eine Stadt, die gleichzeitig ein Bundesland ist"
+          },
+          {
+            "de": "ein sehr kleines Dorf"
+          },
+          {
+            "de": "eine Stadt in einem anderen Land"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_laender-hamburg-stadtstaat",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig: Hamburg ist Stadt und Bundesland.",
+        "it": "Vero: Amburgo è città e Land."
+      },
+      "answer": {
+        "statement": {
+          "de": "Hamburg ist ein Stadtstaat.",
+          "it": "Amburgo è una città-stato."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_laender-muenchen-stadtstaat",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Falsch: München ist die Hauptstadt von Bayern.",
+        "it": "Falso: Monaco è il capoluogo della Baviera."
+      },
+      "answer": {
+        "statement": {
+          "de": "München ist ein Stadtstaat.",
+          "it": "Monaco è una città-stato."
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "de_laender-groesste-flaeche",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland ist das größte (die meiste Fläche)?",
+        "it": "Qual è il Land più grande (per superficie)?"
+      },
+      "explain": {
+        "de": "Bayern ist das größte Bundesland.",
+        "it": "La Baviera è il Land più grande."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Nordrhein-Westfalen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_laender-groesste-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Bayern.",
+        "it": "Baviera (Bayern)."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Das größte Bundesland ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Bayern"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_laender-meer",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche drei Bundesländer liegen an der Nordsee oder Ostsee?",
+        "it": "Quali tre Länder si affacciano sul Mare del Nord o sul Baltico?"
+      },
+      "explain": {
+        "de": "Niedersachsen, Schleswig-Holstein, Mecklenburg-Vorpommern.",
+        "it": "Niedersachsen, Schleswig-Holstein, Mecklenburg-Vorpommern."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Schleswig-Holstein"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_laender-meer-eins",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland liegt am Meer?",
+        "it": "Quale Land è sul mare?"
+      },
+      "explain": {
+        "de": "Schleswig-Holstein liegt an Nordsee und Ostsee.",
+        "it": "Lo Schleswig-Holstein è sul Mare del Nord e sul Baltico."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Schleswig-Holstein"
+          },
+          {
+            "de": "Baden-Württemberg"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_laender-brandenburg-berlin",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland liegt rund um Berlin?",
+        "it": "Quale Land circonda Berlino?"
+      },
+      "explain": {
+        "de": "Brandenburg liegt rund um Berlin.",
+        "it": "Il Brandeburgo circonda Berlino."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Brandenburg"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_laender-sueden",
+      "type": "choice",
+      "prompt": {
+        "de": "Welche zwei Bundesländer liegen ganz im Süden?",
+        "it": "Quali due Länder sono all'estremo sud?"
+      },
+      "explain": {
+        "de": "Bayern und Baden-Württemberg.",
+        "it": "Baviera e Baden-Württemberg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bayern und Baden-Württemberg"
+          },
+          {
+            "de": "Hamburg und Bremen"
+          },
+          {
+            "de": "Sachsen und Thüringen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_laender-kleinstes",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches ist das kleinste Bundesland?",
+        "it": "Qual è il Land più piccolo?"
+      },
+      "explain": {
+        "de": "Bremen ist das kleinste Bundesland.",
+        "it": "Brema (Bremen) è il Land più piccolo."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Saarland"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_laender-kleinstes-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Bundesland.",
+        "it": "Scrivi il Land."
+      },
+      "explain": {
+        "de": "Bremen.",
+        "it": "Brema (Bremen)."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Das kleinste Bundesland ist"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Bremen"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_laender-stadtstaaten-zahl",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Stadtstaaten gibt es in Deutschland?",
+        "it": "Quante città-stato ci sono in Germania?"
+      },
+      "explain": {
+        "de": "Drei: Berlin, Hamburg und Bremen.",
+        "it": "Tre: Berlino, Amburgo e Brema."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "zwei"
+          },
+          {
+            "de": "drei"
+          },
+          {
+            "de": "fünf"
+          }
+        ],
+        "correct": 1
+      }
+    }
+  ]
+}

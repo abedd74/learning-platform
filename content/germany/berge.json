@@ -1,0 +1,489 @@
+{
+  "items": [
+    {
+      "id": "de_berge-hoechster",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt der höchste Berg Deutschlands?",
+        "it": "Come si chiama la montagna più alta della Germania?"
+      },
+      "explain": {
+        "de": "Die Zugspitze, 2962 m.",
+        "it": "La Zugspitze, 2962 m."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Matterhorn"
+          },
+          {
+            "de": "Watzmann"
+          },
+          {
+            "de": "Zugspitze"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_berge-hoechster-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe den Berg.",
+        "it": "Scrivi la montagna."
+      },
+      "explain": {
+        "de": "Die Zugspitze.",
+        "it": "La Zugspitze."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Der höchste Berg Deutschlands ist die"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Zugspitze"
+        ]
+      },
+      "hint": {
+        "de": "Zug…",
+        "it": "Zug…"
+      }
+    },
+    {
+      "id": "de_berge-zugspitze-gebirge",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Gebirge liegt die Zugspitze?",
+        "it": "In quale catena si trova la Zugspitze?"
+      },
+      "explain": {
+        "de": "In den Alpen, in Bayern.",
+        "it": "Nelle Alpi, in Baviera."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "in den Alpen"
+          },
+          {
+            "de": "im Harz"
+          },
+          {
+            "de": "im Schwarzwald"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-zugspitze-land",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt die Zugspitze?",
+        "it": "In quale Land si trova la Zugspitze?"
+      },
+      "explain": {
+        "de": "In Bayern.",
+        "it": "In Baviera."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-schwarzwald-wo",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt der Schwarzwald?",
+        "it": "In quale Land si trova la Foresta Nera?"
+      },
+      "explain": {
+        "de": "Im Westen von Baden-Württemberg.",
+        "it": "Nell'ovest del Baden-Württemberg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Brandenburg"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-gebirge-nennen",
+      "type": "text",
+      "prompt": {
+        "de": "Nenne ein Gebirge in Deutschland.",
+        "it": "Nomina una catena montuosa in Germania."
+      },
+      "explain": {
+        "de": "Zum Beispiel: Bayerischer Wald, Eifel, Schwarzwald, Alpenvorland, Harz, Rhön, Erzgebirge, Fichtelgebirge, Schwäbische Alb, Thüringer Wald.",
+        "it": "Per esempio: Bayerischer Wald, Eifel, Schwarzwald, Alpenvorland, Harz, Rhön, Erzgebirge, Fichtelgebirge, Schwäbische Alb, Thüringer Wald."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Ein Gebirge in Deutschland:"
+        },
+        "suffix": {
+          "de": ""
+        },
+        "accepted": [
+          "Alpen",
+          "Alpenvorland",
+          "Bayerischer Wald",
+          "Eifel",
+          "Erzgebirge",
+          "Fichtelgebirge",
+          "Harz",
+          "Rhön",
+          "Schwarzwald",
+          "Schwäbische Alb",
+          "Thüringer Wald",
+          "alpen",
+          "alpenvorland",
+          "bayerischer wald",
+          "eifel",
+          "erzgebirge",
+          "fichtelgebirge",
+          "harz",
+          "rhön",
+          "schwarzwald",
+          "schwäbische alb",
+          "thüringer wald"
+        ]
+      }
+    },
+    {
+      "id": "de_berge-gebirge-drei-a",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche drei sind Gebirge?",
+        "it": "Quali tre sono catene montuose?"
+      },
+      "explain": {
+        "de": "Harz, Eifel und Erzgebirge.",
+        "it": "Harz, Eifel ed Erzgebirge."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Harz"
+          },
+          {
+            "de": "Main"
+          },
+          {
+            "de": "Eifel"
+          },
+          {
+            "de": "Müritz"
+          },
+          {
+            "de": "Erzgebirge"
+          },
+          {
+            "de": "Elbe"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_berge-gebirge-drei-b",
+      "type": "multi",
+      "prompt": {
+        "de": "Kreuze die drei Gebirge an.",
+        "it": "Segna le tre catene montuose."
+      },
+      "explain": {
+        "de": "Rhön, Schwäbische Alb und Thüringer Wald.",
+        "it": "Rhön, Schwäbische Alb e Thüringer Wald."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Rhön"
+          },
+          {
+            "de": "Rhein"
+          },
+          {
+            "de": "Schwäbische Alb"
+          },
+          {
+            "de": "Chiemsee"
+          },
+          {
+            "de": "Thüringer Wald"
+          },
+          {
+            "de": "Weser"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_berge-erzgebirge-land",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt das Erzgebirge?",
+        "it": "In quale Land si trova l'Erzgebirge?"
+      },
+      "explain": {
+        "de": "In Sachsen, an der Grenze zu Tschechien.",
+        "it": "In Sassonia, al confine con la Repubblica Ceca."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-thueringer-wald-land",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt der Thüringer Wald?",
+        "it": "In quale Land si trova il Thüringer Wald?"
+      },
+      "explain": {
+        "de": "In Thüringen — der Name sagt es.",
+        "it": "In Turingia: lo dice il nome."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Thüringen"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Niedersachsen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-bayerischer-wald-land",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt der Bayerische Wald?",
+        "it": "In quale Land si trova il Bayerischer Wald?"
+      },
+      "explain": {
+        "de": "In Bayern, an der Grenze zu Tschechien.",
+        "it": "In Baviera, al confine con la Repubblica Ceca."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Brandenburg"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-alb-land",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt die Schwäbische Alb?",
+        "it": "In quale Land si trova la Schwäbische Alb?"
+      },
+      "explain": {
+        "de": "In Baden-Württemberg.",
+        "it": "Nel Baden-Württemberg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Schleswig-Holstein"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-eifel-land",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt ein großer Teil der Eifel?",
+        "it": "In quale Land si trova gran parte dell'Eifel?"
+      },
+      "explain": {
+        "de": "In Rheinland-Pfalz (ein Teil auch in Nordrhein-Westfalen).",
+        "it": "In Renania-Palatinato (una parte anche nel Nordrhein-Westfalen)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Bayern"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-harz-wo",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt der Harz?",
+        "it": "Dove si trova l'Harz?"
+      },
+      "explain": {
+        "de": "In Niedersachsen und Sachsen-Anhalt.",
+        "it": "In Bassa Sassonia e Sassonia-Anhalt."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "in Niedersachsen und Sachsen-Anhalt"
+          },
+          {
+            "de": "in Bayern"
+          },
+          {
+            "de": "in Schleswig-Holstein"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-alpenvorland-wo",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt das Alpenvorland?",
+        "it": "Dove si trova l'Alpenvorland?"
+      },
+      "explain": {
+        "de": "Im Süden von Bayern, vor den Alpen.",
+        "it": "Nel sud della Baviera, davanti alle Alpi."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Süden von Bayern, vor den Alpen"
+          },
+          {
+            "de": "im Norden an der Nordsee"
+          },
+          {
+            "de": "im Osten bei Polen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berge-schwarzwald-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Gebirge.",
+        "it": "Scrivi la catena."
+      },
+      "explain": {
+        "de": "Der Schwarzwald.",
+        "it": "Lo Schwarzwald (Foresta Nera)."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Das Gebirge im Südwesten, in Baden-Württemberg, heißt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Schwarzwald",
+          "der Schwarzwald"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_berge-erzgebirge-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe das Gebirge.",
+        "it": "Scrivi la catena."
+      },
+      "explain": {
+        "de": "Das Erzgebirge.",
+        "it": "L'Erzgebirge."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Das Gebirge in Sachsen, an der Grenze zu Tschechien, heißt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Erzgebirge",
+          "das Erzgebirge"
+        ],
+        "exact": true
+      }
+    }
+  ]
+}

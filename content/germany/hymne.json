@@ -1,0 +1,505 @@
+{
+  "items": [
+    {
+      "id": "de_hymne-text-von",
+      "type": "choice",
+      "prompt": {
+        "de": "Wer hat den Text der Nationalhymne geschrieben?",
+        "it": "Chi ha scritto il testo dell'inno nazionale?"
+      },
+      "explain": {
+        "de": "Der Dichter August Heinrich Hoffmann von Fallersleben.",
+        "it": "Il poeta August Heinrich Hoffmann von Fallersleben."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "August Heinrich Hoffmann von Fallersleben"
+          },
+          {
+            "de": "Joseph Haydn"
+          },
+          {
+            "de": "Ludwig van Beethoven"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hymne-melodie-von",
+      "type": "choice",
+      "prompt": {
+        "de": "Wer hat die Melodie der Nationalhymne komponiert?",
+        "it": "Chi ha composto la melodia dell'inno nazionale?"
+      },
+      "explain": {
+        "de": "Der Komponist Joseph Haydn (1732–1809).",
+        "it": "Il compositore Joseph Haydn (1732–1809)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Joseph Haydn"
+          },
+          {
+            "de": "August Heinrich Hoffmann von Fallersleben"
+          },
+          {
+            "de": "Ludwig van Beethoven"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hymne-wer-was",
+      "type": "pairs",
+      "prompt": {
+        "de": "Verbinde.",
+        "it": "Collega."
+      },
+      "explain": {
+        "de": "Text: Hoffmann von Fallersleben · Melodie: Haydn · heute: die dritte Strophe.",
+        "it": "Testo: Hoffmann von Fallersleben · melodia: Haydn · oggi: la terza strofa."
+      },
+      "answer": {
+        "pairs": [
+          {
+            "left": {
+              "de": "Text"
+            },
+            "right": {
+              "de": "Hoffmann von Fallersleben",
+              "it": "Hoffmann von Fallersleben"
+            }
+          },
+          {
+            "left": {
+              "de": "Melodie"
+            },
+            "right": {
+              "de": "Joseph Haydn",
+              "it": "Joseph Haydn"
+            }
+          },
+          {
+            "left": {
+              "de": "Nationalhymne heute"
+            },
+            "right": {
+              "de": "die dritte Strophe",
+              "it": "la terza strofa"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "de_hymne-haydn-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe den Nachnamen des Komponisten.",
+        "it": "Scrivi il cognome del compositore."
+      },
+      "explain": {
+        "de": "Joseph Haydn.",
+        "it": "Joseph Haydn."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Melodie ist von Joseph"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Haydn"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "H-a-y-…",
+        "it": "H-a-y-…"
+      }
+    },
+    {
+      "id": "de_hymne-strophe",
+      "type": "choice",
+      "prompt": {
+        "de": "Welche Strophe des Deutschlandliedes ist heute unsere Nationalhymne?",
+        "it": "Quale strofa del Deutschlandlied è oggi il nostro inno?"
+      },
+      "explain": {
+        "de": "Die dritte Strophe.",
+        "it": "La terza strofa."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "die erste"
+          },
+          {
+            "de": "die zweite"
+          },
+          {
+            "de": "die dritte"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hymne-seit-1991",
+      "type": "choice",
+      "prompt": {
+        "de": "Seit wann ist die dritte Strophe allein die Nationalhymne?",
+        "it": "Da quando la sola terza strofa è l'inno nazionale?"
+      },
+      "explain": {
+        "de": "Seit 1991.",
+        "it": "Dal 1991."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "seit 1891"
+          },
+          {
+            "de": "seit 1991"
+          },
+          {
+            "de": "seit 2021"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hymne-gedicht-1841",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Jahr schrieb Hoffmann von Fallersleben sein Gedicht?",
+        "it": "In quale anno Hoffmann von Fallersleben scrisse la sua poesia?"
+      },
+      "explain": {
+        "de": "1841.",
+        "it": "Nel 1841."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "1741"
+          },
+          {
+            "de": "1841"
+          },
+          {
+            "de": "1941"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hymne-gedicht-name",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie hieß das Gedicht von Hoffmann von Fallersleben?",
+        "it": "Come si chiamava la poesia di Hoffmann von Fallersleben?"
+      },
+      "explain": {
+        "de": "„Das Lied der Deutschen“.",
+        "it": "„Das Lied der Deutschen“ (Il canto dei tedeschi)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Das Lied der Deutschen"
+          },
+          {
+            "de": "Gott erhalte Franz, den Kaiser"
+          },
+          {
+            "de": "Alle meine Entchen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hymne-haydn-kaiser",
+      "type": "choice",
+      "prompt": {
+        "de": "Für wen hat Haydn die Melodie zuerst komponiert?",
+        "it": "Per chi Haydn compose prima la melodia?"
+      },
+      "explain": {
+        "de": "Für den Kaiser von Österreich: „Gott erhalte Franz, den Kaiser“.",
+        "it": "Per l'imperatore d'Austria: „Gott erhalte Franz, den Kaiser“."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "für den Kaiser von Österreich"
+          },
+          {
+            "de": "für den König von Frankreich"
+          },
+          {
+            "de": "für den Bundeskanzler"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hymne-haydn-england",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig — danach wollte er auch so ein Stück komponieren.",
+        "it": "Vero: dopo volle comporre anche lui un brano così."
+      },
+      "answer": {
+        "statement": {
+          "de": "Haydn hörte bei einem Besuch in England eine Hymne für den englischen König.",
+          "it": "Haydn, in visita in Inghilterra, sentì un inno per il re inglese."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_hymne-anfang",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze den Anfang der Hymne.",
+        "it": "Completa l'inizio dell'inno."
+      },
+      "explain": {
+        "de": "Einigkeit und Recht und Freiheit …",
+        "it": "Unità e diritto e libertà …"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Einigkeit und Recht und"
+        },
+        "suffix": {
+          "de": "für das deutsche Vaterland!"
+        },
+        "accepted": [
+          "Freiheit"
+        ]
+      }
+    },
+    {
+      "id": "de_hymne-zeile-2",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze.",
+        "it": "Completa."
+      },
+      "explain": {
+        "de": "… brüderlich mit Herz und Hand!",
+        "it": "… fraternamente con cuore e mano!"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Danach lasst uns alle streben brüderlich mit Herz und"
+        },
+        "suffix": {
+          "de": "!"
+        },
+        "accepted": [
+          "Hand"
+        ]
+      }
+    },
+    {
+      "id": "de_hymne-zeile-4",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze.",
+        "it": "Completa."
+      },
+      "explain": {
+        "de": "Blüh im Glanze dieses Glückes …",
+        "it": "Fiorisci nello splendore di questa fortuna …"
+      },
+      "answer": {
+        "prefix": {
+          "de": "Blüh im Glanze dieses"
+        },
+        "suffix": {
+          "de": ", blühe, deutsches Vaterland!"
+        },
+        "accepted": [
+          "Glückes"
+        ]
+      }
+    },
+    {
+      "id": "de_hymne-zeilen-ordnen",
+      "type": "order",
+      "prompt": {
+        "de": "Bringe die Hymne in die richtige Reihenfolge.",
+        "it": "Metti l'inno nell'ordine giusto."
+      },
+      "explain": {
+        "de": "Einigkeit und Recht und Freiheit für das deutsche Vaterland! Danach lasst uns alle streben brüderlich mit Herz und Hand! Einigkeit und Recht und Freiheit sind des Glückes Unterpfand: Blüh im Glanze dieses Glückes, blühe, deutsches Vaterland!",
+        "it": "Le quattro coppie di versi nell'ordine giusto."
+      },
+      "answer": {
+        "items": [
+          {
+            "de": "Einigkeit und Recht und Freiheit für das deutsche Vaterland!"
+          },
+          {
+            "de": "Danach lasst uns alle streben brüderlich mit Herz und Hand!"
+          },
+          {
+            "de": "Einigkeit und Recht und Freiheit sind des Glückes Unterpfand:"
+          },
+          {
+            "de": "Blüh im Glanze dieses Glückes, blühe, deutsches Vaterland!"
+          }
+        ],
+        "correct": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "de_hymne-was-hymne",
+      "type": "choice",
+      "prompt": {
+        "de": "Was ist eine Hymne?",
+        "it": "Che cos'è un inno?"
+      },
+      "explain": {
+        "de": "Ein festliches und feierliches Musikstück.",
+        "it": "Un brano musicale solenne e festoso."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "ein festliches, feierliches Musikstück"
+          },
+          {
+            "de": "ein lustiger Tanz"
+          },
+          {
+            "de": "ein Gedicht ohne Musik"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hymne-wann",
+      "type": "multi",
+      "prompt": {
+        "de": "Wann erklingt die Nationalhymne? Kreuze drei an.",
+        "it": "Quando si suona l'inno nazionale? Segnane tre."
+      },
+      "explain": {
+        "de": "Bei besonderen Anlässen: Staatsbesuch, Nationalfeiertag, Sportereignisse wie Fußballspiele der Nationalmannschaft.",
+        "it": "In occasioni speciali: visite di Stato, festa nazionale, eventi sportivi come le partite della nazionale."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "bei einem Staatsbesuch"
+          },
+          {
+            "de": "an einem Nationalfeiertag"
+          },
+          {
+            "de": "vor Fußballspielen der Nationalmannschaft"
+          },
+          {
+            "de": "jeden Morgen in der Schule"
+          },
+          {
+            "de": "beim Einkaufen"
+          }
+        ],
+        "correct": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "de_hymne-aufstehen",
+      "type": "choice",
+      "prompt": {
+        "de": "Was tut man, wenn die Nationalhymne erklingt?",
+        "it": "Che cosa si fa quando suona l'inno nazionale?"
+      },
+      "explain": {
+        "de": "Man steht auf und bleibt bis zum Ende stehen.",
+        "it": "Ci si alza e si resta in piedi fino alla fine."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Man steht auf und bleibt stehen, bis die Musik zu Ende ist."
+          },
+          {
+            "de": "Man setzt sich hin."
+          },
+          {
+            "de": "Man geht hinaus."
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hymne-huete",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig. Und wer mag, singt mit.",
+        "it": "Vero. E chi vuole canta."
+      },
+      "answer": {
+        "statement": {
+          "de": "Wenn die Hymne erklingt, sollten Männer ihre Hüte und Mützen abnehmen.",
+          "it": "Quando suona l'inno, gli uomini dovrebbero togliersi cappelli e berretti."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_hymne-spanien",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig: ein Beispiel für eine Hymne ohne Text.",
+        "it": "Vero: un esempio di inno senza testo."
+      },
+      "answer": {
+        "statement": {
+          "de": "Die Nationalhymne von Spanien hat eine Melodie, aber keinen Text.",
+          "it": "L'inno della Spagna ha una melodia ma nessun testo."
+        },
+        "correct": true
+      }
+    }
+  ]
+}

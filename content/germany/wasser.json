@@ -1,0 +1,734 @@
+{
+  "items": [
+    {
+      "id": "de_wasser-zwei-meere",
+      "type": "multi",
+      "prompt": {
+        "de": "An welche zwei Meere grenzt Deutschland?",
+        "it": "Su quali due mari si affaccia la Germania?"
+      },
+      "explain": {
+        "de": "Nordsee und Ostsee, beide im Norden.",
+        "it": "Mare del Nord e Mar Baltico, entrambi a nord."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Nordsee"
+          },
+          {
+            "de": "Mittelmeer"
+          },
+          {
+            "de": "Ostsee"
+          },
+          {
+            "de": "Schwarzes Meer"
+          }
+        ],
+        "correct": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "de_wasser-meere-wo",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegen Nordsee und Ostsee?",
+        "it": "Dove si trovano il Mare del Nord e il Mar Baltico?"
+      },
+      "explain": {
+        "de": "Beide liegen im Norden von Deutschland.",
+        "it": "Entrambi a nord della Germania."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Norden"
+          },
+          {
+            "de": "im Süden"
+          },
+          {
+            "de": "im Westen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-bodensee",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt der größte See in Deutschland?",
+        "it": "Come si chiama il lago più grande della Germania?"
+      },
+      "explain": {
+        "de": "Der Bodensee, zwischen Baden-Württemberg und Bayern.",
+        "it": "Il lago di Costanza (Bodensee), tra Baden-Württemberg e Baviera."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bodensee"
+          },
+          {
+            "de": "Müritz"
+          },
+          {
+            "de": "Chiemsee"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-muritz",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegt die Müritz, der zweitgrößte See?",
+        "it": "In quale Land si trova la Müritz, il secondo lago?"
+      },
+      "explain": {
+        "de": "In Mecklenburg-Vorpommern.",
+        "it": "Nel Mecklenburg-Vorpommern."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-laengster-fluss",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher Fluss ist der längste in Deutschland?",
+        "it": "Qual è il fiume più lungo in Germania?"
+      },
+      "explain": {
+        "de": "Der Rhein: 865 km durch Deutschland.",
+        "it": "Il Reno (Rhein): 865 km in Germania."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "die Elbe"
+          },
+          {
+            "de": "der Rhein"
+          },
+          {
+            "de": "der Main"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_wasser-laengster-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe den Fluss.",
+        "it": "Scrivi il fiume."
+      },
+      "explain": {
+        "de": "Der Rhein.",
+        "it": "Il Reno (Rhein)."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Der längste Fluss Deutschlands ist der"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Rhein"
+        ]
+      },
+      "hint": {
+        "de": "Rh…",
+        "it": "Rh…"
+      }
+    },
+    {
+      "id": "de_wasser-drei-fluesse",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche drei sind Flüsse in Deutschland?",
+        "it": "Quali tre sono fiumi in Germania?"
+      },
+      "explain": {
+        "de": "Elbe, Donau, Weser. Zugspitze ist ein Berg, Harz ein Gebirge, Ostsee ein Meer.",
+        "it": "Elba, Danubio, Weser. Zugspitze è un monte, Harz una catena, Ostsee un mare."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Elbe"
+          },
+          {
+            "de": "Zugspitze"
+          },
+          {
+            "de": "Donau"
+          },
+          {
+            "de": "Harz"
+          },
+          {
+            "de": "Weser"
+          },
+          {
+            "de": "Ostsee"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_wasser-nordsee-sueden",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Falsch: Sie liegt im Norden.",
+        "it": "Falso: è a nord."
+      },
+      "answer": {
+        "statement": {
+          "de": "Die Nordsee liegt im Süden von Deutschland.",
+          "it": "Il Mare del Nord è a sud della Germania."
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "de_wasser-seen-vier",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche vier sind Seen?",
+        "it": "Quali quattro sono laghi?"
+      },
+      "explain": {
+        "de": "Seen: Bodensee, Chiemsee, Müritz, Starnberger See. Main, Neckar und Weser sind Flüsse.",
+        "it": "Laghi: Bodensee, Chiemsee, Müritz, Starnberger See. Main, Neckar e Weser sono fiumi."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bodensee"
+          },
+          {
+            "de": "Main"
+          },
+          {
+            "de": "Chiemsee"
+          },
+          {
+            "de": "Neckar"
+          },
+          {
+            "de": "Müritz"
+          },
+          {
+            "de": "Starnberger See"
+          },
+          {
+            "de": "Weser"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "de_wasser-fluesse-sechs",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche sechs sind Flüsse?",
+        "it": "Quali sei sono fiumi?"
+      },
+      "explain": {
+        "de": "Flüsse: Rhein, Donau, Elbe, Weser, Main, Neckar.",
+        "it": "Fiumi: Reno, Danubio, Elba, Weser, Meno, Neckar."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Rhein"
+          },
+          {
+            "de": "Donau"
+          },
+          {
+            "de": "Chiemsee"
+          },
+          {
+            "de": "Elbe"
+          },
+          {
+            "de": "Weser"
+          },
+          {
+            "de": "Bodensee"
+          },
+          {
+            "de": "Main"
+          },
+          {
+            "de": "Neckar"
+          }
+        ],
+        "correct": [
+          0,
+          1,
+          3,
+          4,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "id": "de_wasser-donau-sueden",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher große Fluss fließt im Süden durch Bayern?",
+        "it": "Quale grande fiume scorre a sud attraverso la Baviera?"
+      },
+      "explain": {
+        "de": "Die Donau.",
+        "it": "Il Danubio (die Donau)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "die Donau"
+          },
+          {
+            "de": "die Weser"
+          },
+          {
+            "de": "die Elbe"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-elbe-stadt",
+      "type": "choice",
+      "prompt": {
+        "de": "Durch welche große Stadt im Norden fließt die Elbe?",
+        "it": "Attraverso quale grande città del nord scorre l'Elba?"
+      },
+      "explain": {
+        "de": "Durch Hamburg.",
+        "it": "Attraverso Amburgo."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hamburg"
+          },
+          {
+            "de": "Köln"
+          },
+          {
+            "de": "München"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-weser-stadt",
+      "type": "choice",
+      "prompt": {
+        "de": "Durch welche Stadt fließt die Weser?",
+        "it": "Attraverso quale città scorre il Weser?"
+      },
+      "explain": {
+        "de": "Durch Bremen.",
+        "it": "Attraverso Brema."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Stuttgart"
+          },
+          {
+            "de": "Frankfurt"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-main-mainz",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo fließt der Main in den Rhein?",
+        "it": "Dove sfocia il Meno nel Reno?"
+      },
+      "explain": {
+        "de": "Bei Mainz.",
+        "it": "Vicino a Magonza (Mainz)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "bei Mainz"
+          },
+          {
+            "de": "bei Hamburg"
+          },
+          {
+            "de": "bei Berlin"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-neckar-stadt",
+      "type": "choice",
+      "prompt": {
+        "de": "Durch welche Stadt fließt der Neckar?",
+        "it": "Attraverso quale città scorre il Neckar?"
+      },
+      "explain": {
+        "de": "Durch Stuttgart.",
+        "it": "Attraverso Stoccarda (Stuttgart)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Stuttgart"
+          },
+          {
+            "de": "Hamburg"
+          },
+          {
+            "de": "Bremen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-rhein-wo",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo fließt der Rhein durch Deutschland?",
+        "it": "Dove scorre il Reno in Germania?"
+      },
+      "explain": {
+        "de": "Im Westen.",
+        "it": "A ovest."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "im Westen"
+          },
+          {
+            "de": "im Osten"
+          },
+          {
+            "de": "nur in Berlin"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-bodensee-wo",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo liegt der Bodensee?",
+        "it": "Dove si trova il lago di Costanza?"
+      },
+      "explain": {
+        "de": "Ganz im Süden, an der Grenze zu Österreich und der Schweiz.",
+        "it": "All'estremo sud, al confine con Austria e Svizzera."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "ganz im Süden, an der Grenze zu Österreich und der Schweiz"
+          },
+          {
+            "de": "ganz im Norden, an der Ostsee"
+          },
+          {
+            "de": "in der Mitte, bei Berlin"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-bayern-seen",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland liegen der Chiemsee und der Starnberger See?",
+        "it": "In quale Land si trovano il Chiemsee e lo Starnberger See?"
+      },
+      "explain": {
+        "de": "In Bayern.",
+        "it": "In Baviera."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Sachsen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-see-mv",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher große See liegt im Norden, in Mecklenburg-Vorpommern?",
+        "it": "Quale grande lago si trova a nord, nel Mecklenburg-Vorpommern?"
+      },
+      "explain": {
+        "de": "Die Müritz.",
+        "it": "La Müritz."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "die Müritz"
+          },
+          {
+            "de": "der Chiemsee"
+          },
+          {
+            "de": "der Bodensee"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-starnberger-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe den See.",
+        "it": "Scrivi il lago."
+      },
+      "explain": {
+        "de": "Starnberger See.",
+        "it": "Starnberger See."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Der See südlich von München heißt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Starnberger See"
+        ],
+        "exact": true
+      },
+      "hint": {
+        "de": "Zwei Wörter: Starnberger …",
+        "it": "Due parole: Starnberger …"
+      }
+    },
+    {
+      "id": "de_wasser-donau-artikel",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher Artikel passt? ___ Donau",
+        "it": "Quale articolo va bene? ___ Donau"
+      },
+      "explain": {
+        "de": "Die Donau.",
+        "it": "die Donau (il Danubio)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der"
+          },
+          {
+            "de": "die"
+          },
+          {
+            "de": "das"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_wasser-elbe-artikel",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher Artikel passt? ___ Elbe",
+        "it": "Quale articolo va bene? ___ Elbe"
+      },
+      "explain": {
+        "de": "Die Elbe.",
+        "it": "die Elbe (l'Elba)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der"
+          },
+          {
+            "de": "die"
+          },
+          {
+            "de": "das"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_wasser-weser-artikel",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher Artikel passt? ___ Weser",
+        "it": "Quale articolo va bene? ___ Weser"
+      },
+      "explain": {
+        "de": "Die Weser.",
+        "it": "die Weser (il Weser)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der"
+          },
+          {
+            "de": "die"
+          },
+          {
+            "de": "das"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_wasser-main-artikel",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher Artikel passt? ___ Main",
+        "it": "Quale articolo va bene? ___ Main"
+      },
+      "explain": {
+        "de": "Der Main.",
+        "it": "der Main (il Meno)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der"
+          },
+          {
+            "de": "die"
+          },
+          {
+            "de": "das"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-neckar-artikel",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher Artikel passt? ___ Neckar",
+        "it": "Quale articolo va bene? ___ Neckar"
+      },
+      "explain": {
+        "de": "Der Neckar.",
+        "it": "der Neckar (il Neckar)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der"
+          },
+          {
+            "de": "die"
+          },
+          {
+            "de": "das"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_wasser-muritz-artikel",
+      "type": "choice",
+      "prompt": {
+        "de": "Welcher Artikel passt? ___ Müritz",
+        "it": "Quale articolo va bene? ___ Müritz"
+      },
+      "explain": {
+        "de": "Die Müritz.",
+        "it": "die Müritz (la Müritz)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der"
+          },
+          {
+            "de": "die"
+          },
+          {
+            "de": "das"
+          }
+        ],
+        "correct": 1
+      }
+    }
+  ]
+}

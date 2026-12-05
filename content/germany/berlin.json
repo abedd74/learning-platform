@@ -1,0 +1,572 @@
+{
+  "items": [
+    {
+      "id": "de_wappen-berlin",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches Bundesland hat einen schwarzen Bären im Wappen?",
+        "it": "Quale Land ha nello stemma un orso nero?"
+      },
+      "explain": {
+        "de": "Berlin: einen schwarzen Bären.",
+        "it": "Berlin: un orso nero."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Hamburg"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_geschichte-mauerfall-datum",
+      "type": "choice",
+      "prompt": {
+        "de": "Wann fiel die Mauer?",
+        "it": "Quando cadde il Muro?"
+      },
+      "explain": {
+        "de": "Am 9. November 1989.",
+        "it": "Il 9 novembre 1989."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "am 9. November 1989"
+          },
+          {
+            "de": "am 3. Oktober 1990"
+          },
+          {
+            "de": "am 1. Januar 1949"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_geschichte-einheit-datum",
+      "type": "choice",
+      "prompt": {
+        "de": "Wann wurde Deutschland wiedervereinigt?",
+        "it": "Quando fu riunificata la Germania?"
+      },
+      "explain": {
+        "de": "Am 3. Oktober 1990.",
+        "it": "Il 3 ottobre 1990."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "am 9. November 1989"
+          },
+          {
+            "de": "am 3. Oktober 1990"
+          },
+          {
+            "de": "am 23. Mai 1949"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_geschichte-einheit-feiertag",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze das Datum.",
+        "it": "Completa la data."
+      },
+      "explain": {
+        "de": "Am 3. Oktober.",
+        "it": "Il 3 ottobre."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Den Tag der Deutschen Einheit feiern wir am"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "3. Oktober",
+          "3 Oktober",
+          "3.10.",
+          "3.10",
+          "dritten Oktober"
+        ]
+      }
+    },
+    {
+      "id": "de_berlin-hauptstadt-seit",
+      "type": "choice",
+      "prompt": {
+        "de": "Seit wann ist Berlin die Hauptstadt der Bundesrepublik Deutschland?",
+        "it": "Da quando Berlino è la capitale della Repubblica Federale?"
+      },
+      "explain": {
+        "de": "Seit dem 3. Oktober 1990.",
+        "it": "Dal 3 ottobre 1990."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "seit dem 3. Oktober 1990"
+          },
+          {
+            "de": "seit dem 9. November 1989"
+          },
+          {
+            "de": "seit 1961"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-einwohner",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Menschen leben ungefähr in Berlin?",
+        "it": "Quante persone vivono circa a Berlino?"
+      },
+      "explain": {
+        "de": "Circa 3,5 Millionen Menschen.",
+        "it": "Circa 3,5 milioni di persone."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "circa 3,5 Millionen"
+          },
+          {
+            "de": "circa 350.000"
+          },
+          {
+            "de": "circa 35 Millionen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-groesste",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig.",
+        "it": "Vero."
+      },
+      "answer": {
+        "statement": {
+          "de": "Berlin ist die größte Stadt in Deutschland.",
+          "it": "Berlino è la città più grande della Germania."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_berlin-tor-was",
+      "type": "choice",
+      "prompt": {
+        "de": "Was ist das Brandenburger Tor?",
+        "it": "Che cos'è la Porta di Brandeburgo?"
+      },
+      "explain": {
+        "de": "Eines der alten Stadttore Berlins und das Wahrzeichen der Stadt.",
+        "it": "Una delle antiche porte della città e il suo simbolo."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "ein altes Stadttor und das Wahrzeichen Berlins"
+          },
+          {
+            "de": "der höchste Turm Berlins"
+          },
+          {
+            "de": "das Schloss des Bundespräsidenten"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-tor-jahre",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Jahre lang konnte niemand durch das Brandenburger Tor gehen?",
+        "it": "Per quanti anni nessuno poté passare dalla Porta di Brandeburgo?"
+      },
+      "explain": {
+        "de": "28 Jahre lang. Seit 1989 ist es wieder geöffnet.",
+        "it": "Per 28 anni. Dal 1989 è di nuovo aperta."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "8 Jahre"
+          },
+          {
+            "de": "28 Jahre"
+          },
+          {
+            "de": "108 Jahre"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_berlin-turm-hoehe",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie hoch ist der Berliner Fernsehturm?",
+        "it": "Quanto è alta la torre della televisione di Berlino?"
+      },
+      "explain": {
+        "de": "368 Meter — das höchste Gebäude Berlins.",
+        "it": "368 metri: l'edificio più alto di Berlino."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "36 m"
+          },
+          {
+            "de": "368 m"
+          },
+          {
+            "de": "3680 m"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_berlin-telespargel",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie nennen die Berliner den Fernsehturm, weil er so schlank ist?",
+        "it": "Come chiamano i berlinesi la torre, perché è così sottile?"
+      },
+      "explain": {
+        "de": "Telespargel (Spargel = asparago).",
+        "it": "Telespargel (Spargel = asparago)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Telespargel"
+          },
+          {
+            "de": "Turmkarotte"
+          },
+          {
+            "de": "Himmelsgurke"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-hoechstes",
+      "type": "choice",
+      "prompt": {
+        "de": "Welches ist das höchste Gebäude Berlins?",
+        "it": "Qual è l'edificio più alto di Berlino?"
+      },
+      "explain": {
+        "de": "Der Fernsehturm (368 m).",
+        "it": "La torre della televisione (368 m)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "der Fernsehturm"
+          },
+          {
+            "de": "der Reichstag"
+          },
+          {
+            "de": "das Brandenburger Tor"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-reichstag-kuppel",
+      "type": "choice",
+      "prompt": {
+        "de": "Was ist auf dem Dach des Reichstags?",
+        "it": "Che cosa c'è sul tetto del Reichstag?"
+      },
+      "explain": {
+        "de": "Eine Glaskuppel — ein beliebtes Ziel für Besucher.",
+        "it": "Una cupola di vetro, meta amata dai visitatori."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "eine Glaskuppel"
+          },
+          {
+            "de": "die Siegesgöttin Viktoria"
+          },
+          {
+            "de": "ein Fernsehturm"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-siegessaeule-figur",
+      "type": "choice",
+      "prompt": {
+        "de": "Wer steht oben auf der Siegessäule?",
+        "it": "Chi c'è in cima alla Colonna della Vittoria?"
+      },
+      "explain": {
+        "de": "Die Siegesgöttin Viktoria.",
+        "it": "La dea della vittoria Vittoria."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "die Siegesgöttin Viktoria"
+          },
+          {
+            "de": "ein Bär"
+          },
+          {
+            "de": "ein König"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-siegessaeule-stufen",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Stufen muss man auf die Siegessäule steigen?",
+        "it": "Quanti gradini bisogna salire sulla Colonna della Vittoria?"
+      },
+      "explain": {
+        "de": "285 Stufen.",
+        "it": "285 gradini."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "85"
+          },
+          {
+            "de": "285"
+          },
+          {
+            "de": "2850"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_berlin-grosser-stern",
+      "type": "choice",
+      "prompt": {
+        "de": "Wo steht die Siegessäule?",
+        "it": "Dove si trova la Colonna della Vittoria?"
+      },
+      "explain": {
+        "de": "Mitten im Kreisverkehr „Großer Stern“.",
+        "it": "In mezzo alla rotonda „Großer Stern“."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "mitten im Kreisverkehr „Großer Stern“"
+          },
+          {
+            "de": "auf dem Dach des Reichstags"
+          },
+          {
+            "de": "neben dem Bodensee"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-mauer-gebaut",
+      "type": "choice",
+      "prompt": {
+        "de": "Wann wurde die Berliner Mauer gebaut?",
+        "it": "Quando fu costruito il Muro di Berlino?"
+      },
+      "explain": {
+        "de": "1961.",
+        "it": "Nel 1961."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "1949"
+          },
+          {
+            "de": "1961"
+          },
+          {
+            "de": "1989"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_berlin-mauer-trennte",
+      "type": "choice",
+      "prompt": {
+        "de": "Was trennte die Berliner Mauer?",
+        "it": "Che cosa separava il Muro di Berlino?"
+      },
+      "explain": {
+        "de": "Ost- und Westberlin.",
+        "it": "Berlino Est e Berlino Ovest."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Ostberlin und Westberlin"
+          },
+          {
+            "de": "Berlin und Hamburg"
+          },
+          {
+            "de": "Deutschland und Polen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_berlin-mauer-jahre",
+      "type": "choice",
+      "prompt": {
+        "de": "Nach wie vielen Jahren wurde die Trennung durch die Mauer aufgehoben?",
+        "it": "Dopo quanti anni finì la divisione del Muro?"
+      },
+      "explain": {
+        "de": "Nach 28 Jahren (1961–1989).",
+        "it": "Dopo 28 anni (1961–1989)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "nach 18 Jahren"
+          },
+          {
+            "de": "nach 28 Jahren"
+          },
+          {
+            "de": "nach 48 Jahren"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_berlin-mauer-reste",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig.",
+        "it": "Vero."
+      },
+      "answer": {
+        "statement": {
+          "de": "Heute kann man in Berlin noch Reste der Mauer finden.",
+          "it": "Oggi a Berlino si trovano ancora resti del Muro."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_berlin-orte",
+      "type": "pairs",
+      "prompt": {
+        "de": "Verbinde den Ort mit dem passenden Satz.",
+        "it": "Collega il luogo con la frase giusta."
+      },
+      "explain": {
+        "de": "Fernsehturm 368 m · Siegessäule 285 Stufen · Bellevue: Bundespräsident · Reichstag: Glaskuppel · Brandenburger Tor: Wahrzeichen.",
+        "it": "Torre 368 m · Colonna 285 gradini · Bellevue: presidente · Reichstag: cupola · Porta di Brandeburgo: simbolo."
+      },
+      "answer": {
+        "pairs": [
+          {
+            "left": {
+              "de": "Fernsehturm"
+            },
+            "right": {
+              "de": "368 m hoch",
+              "it": "alta 368 m"
+            }
+          },
+          {
+            "left": {
+              "de": "Siegessäule"
+            },
+            "right": {
+              "de": "285 Stufen",
+              "it": "285 gradini"
+            }
+          },
+          {
+            "left": {
+              "de": "Schloss Bellevue"
+            },
+            "right": {
+              "de": "Amtssitz des Bundespräsidenten",
+              "it": "sede del presidente federale"
+            }
+          },
+          {
+            "left": {
+              "de": "Reichstag"
+            },
+            "right": {
+              "de": "Glaskuppel auf dem Dach",
+              "it": "cupola di vetro sul tetto"
+            }
+          },
+          {
+            "left": {
+              "de": "Brandenburger Tor"
+            },
+            "right": {
+              "de": "Wahrzeichen Berlins",
+              "it": "simbolo di Berlino"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

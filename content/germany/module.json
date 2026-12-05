@@ -1,0 +1,146 @@
+{
+  "id": "germany",
+  "name": {
+    "de": "Deutschland",
+    "it": "La Germania"
+  },
+  "icon": "🦅",
+  "subject": {
+    "de": "Sachunterricht",
+    "it": "Scienze e geografia"
+  },
+  "grades": [
+    4
+  ],
+  "archive": false,
+  "engine": "quiz",
+  "mascot": {
+    "key": "germany",
+    "name": "Adler Adi"
+  },
+  "idPrefix": "de_",
+  "successTitle": {
+    "de": "Deutschland-Expertin",
+    "it": "esperta di Germania"
+  },
+  "srs": {
+    "intervals": [
+      0,
+      1,
+      2,
+      4,
+      7,
+      14
+    ]
+  },
+  "topics": [
+    {
+      "id": "allgemein",
+      "label": {
+        "de": "Deutschland allgemein",
+        "it": "La Germania in generale"
+      },
+      "icon": "🇩🇪",
+      "file": "allgemein.json"
+    },
+    {
+      "id": "laender",
+      "label": {
+        "de": "Die Bundesländer",
+        "it": "I Länder"
+      },
+      "icon": "🗺️",
+      "file": "laender.json"
+    },
+    {
+      "id": "karte",
+      "label": {
+        "de": "Die Karte",
+        "it": "La cartina"
+      },
+      "icon": "📍",
+      "file": "karte.json"
+    },
+    {
+      "id": "hauptstaedte",
+      "label": {
+        "de": "Hauptstädte",
+        "it": "Capoluoghi"
+      },
+      "icon": "🏛️",
+      "file": "hauptstaedte.json"
+    },
+    {
+      "id": "schreiben",
+      "label": {
+        "de": "Richtig schreiben",
+        "it": "Scrivere giusto"
+      },
+      "icon": "✏️",
+      "file": "schreiben.json"
+    },
+    {
+      "id": "nachbarn",
+      "label": {
+        "de": "Nachbarländer",
+        "it": "Paesi confinanti"
+      },
+      "icon": "🧭",
+      "file": "nachbarn.json"
+    },
+    {
+      "id": "wasser",
+      "label": {
+        "de": "Flüsse, Seen und Meere",
+        "it": "Fiumi, laghi e mari"
+      },
+      "icon": "🌊",
+      "file": "wasser.json"
+    },
+    {
+      "id": "berge",
+      "label": {
+        "de": "Gebirge und Berge",
+        "it": "Catene e monti"
+      },
+      "icon": "⛰️",
+      "file": "berge.json"
+    },
+    {
+      "id": "politik",
+      "label": {
+        "de": "Politik",
+        "it": "Politica"
+      },
+      "icon": "🏛",
+      "file": "politik.json"
+    },
+    {
+      "id": "hymne",
+      "label": {
+        "de": "Die Nationalhymne",
+        "it": "L'inno nazionale"
+      },
+      "icon": "🎵",
+      "file": "hymne.json"
+    },
+    {
+      "id": "berlin",
+      "label": {
+        "de": "Berlin",
+        "it": "Berlino"
+      },
+      "icon": "🐻",
+      "file": "berlin.json"
+    },
+    {
+      "id": "rheinland-pfalz",
+      "label": {
+        "de": "Rheinland-Pfalz",
+        "it": "Renania-Palatinato"
+      },
+      "icon": "🦁",
+      "file": "rheinland-pfalz.json"
+    }
+  ]
+}

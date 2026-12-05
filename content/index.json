@@ -1,6 +1,7 @@
 {
   "about": "What the app loads, in display order. A quiz module has a module.json, a pack a pack.json.",
   "modules": [
+    { "id": "germany", "kind": "quiz" },
     { "id": "whales", "kind": "quiz" },
     { "id": "nouns", "kind": "pack" },
     { "id": "water", "kind": "quiz" },

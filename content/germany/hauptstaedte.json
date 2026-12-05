@@ -1,0 +1,737 @@
+{
+  "items": [
+    {
+      "id": "de_hauptstaedte-baden-wurttemberg-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Baden-Württemberg?",
+        "it": "Qual è il capoluogo di Baden-Württemberg?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Baden-Württemberg ist Stuttgart.",
+        "it": "Il capoluogo di Baden-Württemberg è Stuttgart."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "München"
+          },
+          {
+            "de": "Stuttgart"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-stuttgart-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Stuttgart ist die Hauptstadt von …",
+        "it": "Stuttgart è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Stuttgart ist die Hauptstadt von Baden-Württemberg.",
+        "it": "Stuttgart è il capoluogo di Baden-Württemberg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Hessen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-bayern-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Bayern?",
+        "it": "Qual è il capoluogo di Bayern?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Bayern ist München.",
+        "it": "Il capoluogo di Bayern è München."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "München"
+          },
+          {
+            "de": "Stuttgart"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-munchen-land",
+      "type": "choice",
+      "prompt": {
+        "de": "München ist die Hauptstadt von …",
+        "it": "München è il capoluogo di …"
+      },
+      "explain": {
+        "de": "München ist die Hauptstadt von Bayern.",
+        "it": "München è il capoluogo di Bayern."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Sachsen"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-brandenburg-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Brandenburg?",
+        "it": "Qual è il capoluogo di Brandenburg?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Brandenburg ist Potsdam.",
+        "it": "Il capoluogo di Brandenburg è Potsdam."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Potsdam"
+          },
+          {
+            "de": "Schwerin"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-potsdam-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Potsdam ist die Hauptstadt von …",
+        "it": "Potsdam è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Potsdam ist die Hauptstadt von Brandenburg.",
+        "it": "Potsdam è il capoluogo di Brandenburg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Brandenburg"
+          },
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Sachsen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-hessen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Hessen?",
+        "it": "Qual è il capoluogo di Hessen?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Hessen ist Wiesbaden.",
+        "it": "Il capoluogo di Hessen è Wiesbaden."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Erfurt"
+          },
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hauptstaedte-wiesbaden-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Wiesbaden ist die Hauptstadt von …",
+        "it": "Wiesbaden è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Wiesbaden ist die Hauptstadt von Hessen.",
+        "it": "Wiesbaden è il capoluogo di Hessen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-mecklenburg-vorpommern-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Mecklenburg-Vorpommern?",
+        "it": "Qual è il capoluogo di Mecklenburg-Vorpommern?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Mecklenburg-Vorpommern ist Schwerin.",
+        "it": "Il capoluogo di Mecklenburg-Vorpommern è Schwerin."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Kiel"
+          },
+          {
+            "de": "Potsdam"
+          },
+          {
+            "de": "Schwerin"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hauptstaedte-schwerin-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Schwerin ist die Hauptstadt von …",
+        "it": "Schwerin è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Schwerin ist die Hauptstadt von Mecklenburg-Vorpommern.",
+        "it": "Schwerin è il capoluogo di Mecklenburg-Vorpommern."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Brandenburg"
+          },
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Schleswig-Holstein"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-niedersachsen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Niedersachsen?",
+        "it": "Qual è il capoluogo di Niedersachsen?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Niedersachsen ist Hannover.",
+        "it": "Il capoluogo di Niedersachsen è Hannover."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Düsseldorf"
+          },
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Magdeburg"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-hannover-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Hannover ist die Hauptstadt von …",
+        "it": "Hannover è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Hannover ist die Hauptstadt von Niedersachsen.",
+        "it": "Hannover è il capoluogo di Niedersachsen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Nordrhein-Westfalen"
+          },
+          {
+            "de": "Sachsen-Anhalt"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-nordrhein-westfalen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Nordrhein-Westfalen?",
+        "it": "Qual è il capoluogo di Nordrhein-Westfalen?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Nordrhein-Westfalen ist Düsseldorf.",
+        "it": "Il capoluogo di Nordrhein-Westfalen è Düsseldorf."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Düsseldorf"
+          },
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Mainz"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-dusseldorf-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Düsseldorf ist die Hauptstadt von …",
+        "it": "Düsseldorf è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Düsseldorf ist die Hauptstadt von Nordrhein-Westfalen.",
+        "it": "Düsseldorf è il capoluogo di Nordrhein-Westfalen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Nordrhein-Westfalen"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-rheinland-pfalz-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Rheinland-Pfalz?",
+        "it": "Qual è il capoluogo di Rheinland-Pfalz?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Rheinland-Pfalz ist Mainz.",
+        "it": "Il capoluogo di Rheinland-Pfalz è Mainz."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Saarbrücken"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-mainz-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Mainz ist die Hauptstadt von …",
+        "it": "Mainz è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Mainz ist die Hauptstadt von Rheinland-Pfalz.",
+        "it": "Mainz è il capoluogo di Rheinland-Pfalz."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-saarland-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Saarland?",
+        "it": "Qual è il capoluogo di Saarland?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Saarland ist Saarbrücken.",
+        "it": "Il capoluogo di Saarland è Saarbrücken."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Saarbrücken"
+          },
+          {
+            "de": "Stuttgart"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-saarbrucken-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Saarbrücken ist die Hauptstadt von …",
+        "it": "Saarbrücken è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Saarbrücken ist die Hauptstadt von Saarland.",
+        "it": "Saarbrücken è il capoluogo di Saarland."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Baden-Württemberg"
+          },
+          {
+            "de": "Rheinland-Pfalz"
+          },
+          {
+            "de": "Saarland"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hauptstaedte-sachsen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Sachsen?",
+        "it": "Qual è il capoluogo di Sachsen?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Sachsen ist Dresden.",
+        "it": "Il capoluogo di Sachsen è Dresden."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Erfurt"
+          },
+          {
+            "de": "Magdeburg"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-dresden-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Dresden ist die Hauptstadt von …",
+        "it": "Dresden è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Dresden ist die Hauptstadt von Sachsen.",
+        "it": "Dresden è il capoluogo di Sachsen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Sachsen-Anhalt"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_hauptstaedte-sachsen-anhalt-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Sachsen-Anhalt?",
+        "it": "Qual è il capoluogo di Sachsen-Anhalt?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Sachsen-Anhalt ist Magdeburg.",
+        "it": "Il capoluogo di Sachsen-Anhalt è Magdeburg."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Magdeburg"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hauptstaedte-magdeburg-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Magdeburg ist die Hauptstadt von …",
+        "it": "Magdeburg è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Magdeburg ist die Hauptstadt von Sachsen-Anhalt.",
+        "it": "Magdeburg è il capoluogo di Sachsen-Anhalt."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Sachsen-Anhalt"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hauptstaedte-schleswig-holstein-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Schleswig-Holstein?",
+        "it": "Qual è il capoluogo di Schleswig-Holstein?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Schleswig-Holstein ist Kiel.",
+        "it": "Il capoluogo di Schleswig-Holstein è Kiel."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hannover"
+          },
+          {
+            "de": "Kiel"
+          },
+          {
+            "de": "Schwerin"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-kiel-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Kiel ist die Hauptstadt von …",
+        "it": "Kiel è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Kiel ist die Hauptstadt von Schleswig-Holstein.",
+        "it": "Kiel è il capoluogo di Schleswig-Holstein."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Mecklenburg-Vorpommern"
+          },
+          {
+            "de": "Niedersachsen"
+          },
+          {
+            "de": "Schleswig-Holstein"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hauptstaedte-thuringen-hst",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Thüringen?",
+        "it": "Qual è il capoluogo di Thüringen?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt von Thüringen ist Erfurt.",
+        "it": "Il capoluogo di Thüringen è Erfurt."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Dresden"
+          },
+          {
+            "de": "Erfurt"
+          },
+          {
+            "de": "Wiesbaden"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_hauptstaedte-erfurt-land",
+      "type": "choice",
+      "prompt": {
+        "de": "Erfurt ist die Hauptstadt von …",
+        "it": "Erfurt è il capoluogo di …"
+      },
+      "explain": {
+        "de": "Erfurt ist die Hauptstadt von Thüringen.",
+        "it": "Erfurt è il capoluogo di Thüringen."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Hessen"
+          },
+          {
+            "de": "Sachsen"
+          },
+          {
+            "de": "Thüringen"
+          }
+        ],
+        "correct": 2
+      }
+    },
+    {
+      "id": "de_hauptstaedte-stadtstaaten-hst",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig — darum zählen sie bei „Nenne fünf Bundesländer und ihre Hauptstädte“ nicht.",
+        "it": "Vero: per questo nell'esercizio „cinque Länder con capoluogo“ non valgono."
+      },
+      "answer": {
+        "statement": {
+          "de": "Bei Berlin, Bremen und Hamburg heißt die Hauptstadt genauso wie das Bundesland.",
+          "it": "Per Berlino, Brema e Amburgo il capoluogo ha lo stesso nome del Land."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_hauptstaedte-duesseldorf-koeln",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Falsch: Es ist Düsseldorf. Köln ist nur die größte Stadt.",
+        "it": "Falso: è Düsseldorf. Colonia è solo la città più grande."
+      },
+      "answer": {
+        "statement": {
+          "de": "Die Hauptstadt von Nordrhein-Westfalen ist Köln.",
+          "it": "Il capoluogo del Nordrhein-Westfalen è Colonia."
+        },
+        "correct": false
+      }
+    },
+    {
+      "id": "de_hauptstaedte-hannover",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig: Hannover.",
+        "it": "Vero: Hannover."
+      },
+      "answer": {
+        "statement": {
+          "de": "Die Hauptstadt von Niedersachsen ist Hannover.",
+          "it": "Il capoluogo della Bassa Sassonia è Hannover."
+        },
+        "correct": true
+      }
+    }
+  ]
+}

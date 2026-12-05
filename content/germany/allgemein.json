@@ -1,0 +1,447 @@
+{
+  "items": [
+    {
+      "id": "de_allgemein-kontinent",
+      "type": "choice",
+      "prompt": {
+        "de": "Auf welchem Kontinent liegt Deutschland?",
+        "it": "In quale continente si trova la Germania?"
+      },
+      "explain": {
+        "de": "Deutschland liegt in Europa, ungefähr in der Mitte.",
+        "it": "La Germania è in Europa, più o meno al centro."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Europa"
+          },
+          {
+            "de": "Asien"
+          },
+          {
+            "de": "Afrika"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_allgemein-einwohner",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Menschen leben ungefähr in Deutschland?",
+        "it": "Quante persone vivono circa in Germania?"
+      },
+      "explain": {
+        "de": "In Deutschland leben circa 83,3 Millionen Menschen (83.300.000).",
+        "it": "In Germania vivono circa 83,3 milioni di persone (83.300.000)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "31,3 Millionen"
+          },
+          {
+            "de": "83,3 Millionen"
+          },
+          {
+            "de": "103,3 Millionen"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_allgemein-einwohner-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze die Zahl.",
+        "it": "Completa il numero."
+      },
+      "explain": {
+        "de": "Circa 83,3 Millionen Menschen.",
+        "it": "Circa 83,3 milioni di persone."
+      },
+      "answer": {
+        "prefix": {
+          "de": "In Deutschland leben etwa"
+        },
+        "suffix": {
+          "de": "Millionen Menschen."
+        },
+        "accepted": [
+          "83,3",
+          "83.3"
+        ]
+      }
+    },
+    {
+      "id": "de_allgemein-hauptstadt",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie heißt die Hauptstadt von Deutschland?",
+        "it": "Qual è la capitale della Germania?"
+      },
+      "explain": {
+        "de": "Die Hauptstadt ist Berlin.",
+        "it": "La capitale è Berlino (Berlin)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "München"
+          },
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Hamburg"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_allgemein-hauptstadt-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Schreibe die Hauptstadt.",
+        "it": "Scrivi la capitale."
+      },
+      "explain": {
+        "de": "Berlin.",
+        "it": "Berlin."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Die Hauptstadt von Deutschland heißt"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Berlin"
+        ],
+        "exact": true
+      }
+    },
+    {
+      "id": "de_allgemein-anzahl-laender",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie viele Bundesländer hat Deutschland?",
+        "it": "Quanti Länder (stati federali) ha la Germania?"
+      },
+      "explain": {
+        "de": "Deutschland hat 16 Bundesländer.",
+        "it": "La Germania ha 16 Bundesländer."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "12"
+          },
+          {
+            "de": "16"
+          },
+          {
+            "de": "20"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_allgemein-anzahl-laender-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze die Zahl.",
+        "it": "Completa il numero."
+      },
+      "explain": {
+        "de": "16 Bundesländer.",
+        "it": "16 Bundesländer."
+      },
+      "answer": {
+        "prefix": {
+          "de": "Deutschland hat"
+        },
+        "suffix": {
+          "de": "Bundesländer."
+        },
+        "accepted": [
+          "16",
+          "sechzehn"
+        ]
+      }
+    },
+    {
+      "id": "de_allgemein-name-brd",
+      "type": "choice",
+      "prompt": {
+        "de": "Deutschland hat viele Bundesländer. Wie heißt das Land deshalb mit vollem Namen?",
+        "it": "La Germania ha molti Bundesländer. Come si chiama perciò con il nome completo?"
+      },
+      "explain": {
+        "de": "Bundesrepublik Deutschland — „Bund“ der 16 Länder.",
+        "it": "Repubblica Federale di Germania: una „federazione“ di 16 Länder."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bundesrepublik Deutschland"
+          },
+          {
+            "de": "Königreich Deutschland"
+          },
+          {
+            "de": "Vereinigte Länder Deutschland"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_allgemein-meiste-einwohner",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland leben die meisten Menschen?",
+        "it": "In quale Land vivono più persone?"
+      },
+      "explain": {
+        "de": "In Nordrhein-Westfalen (NRW) leben etwa 18 Millionen Menschen.",
+        "it": "Nel Nordrhein-Westfalen vivono circa 18 milioni di persone."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Bayern"
+          },
+          {
+            "de": "Nordrhein-Westfalen"
+          },
+          {
+            "de": "Berlin"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_allgemein-wenigste-einwohner",
+      "type": "choice",
+      "prompt": {
+        "de": "In welchem Bundesland leben die wenigsten Menschen?",
+        "it": "In quale Land vivono meno persone?"
+      },
+      "explain": {
+        "de": "Bremen: weniger als eine Million (etwa 0,7 Millionen).",
+        "it": "Brema: meno di un milione (circa 0,7 milioni)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Saarland"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "Hamburg"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_allgemein-berlin-bundesland",
+      "type": "bool",
+      "prompt": {
+        "de": "Stimmt das?",
+        "it": "È vero?"
+      },
+      "explain": {
+        "de": "Richtig: Berlin ist Stadt und Bundesland gleichzeitig.",
+        "it": "Vero: Berlino è città e Land insieme."
+      },
+      "answer": {
+        "statement": {
+          "de": "Berlin ist die Hauptstadt und auch ein Bundesland.",
+          "it": "Berlino è la capitale e anche un Land."
+        },
+        "correct": true
+      }
+    },
+    {
+      "id": "de_allgemein-flaeche",
+      "type": "choice",
+      "prompt": {
+        "de": "Wie groß ist Deutschland (Fläche)?",
+        "it": "Quanto è grande la Germania (superficie)?"
+      },
+      "explain": {
+        "de": "Deutschland ist 357.684 km² groß.",
+        "it": "La Germania misura 357.684 km²."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "35.768 km²"
+          },
+          {
+            "de": "357.684 km²"
+          },
+          {
+            "de": "3.576.840 km²"
+          }
+        ],
+        "correct": 1
+      }
+    },
+    {
+      "id": "de_allgemein-waehrung",
+      "type": "choice",
+      "prompt": {
+        "de": "Mit welcher Währung bezahlt man in Deutschland?",
+        "it": "Con quale moneta si paga in Germania?"
+      },
+      "explain": {
+        "de": "Mit dem Euro.",
+        "it": "Con l'euro."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "mit dem Euro"
+          },
+          {
+            "de": "mit dem Franken"
+          },
+          {
+            "de": "mit dem Pfund"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_allgemein-waehrung-tippen",
+      "type": "text",
+      "prompt": {
+        "de": "Ergänze die Währung.",
+        "it": "Completa la moneta."
+      },
+      "explain": {
+        "de": "Mit dem Euro.",
+        "it": "Con l'euro."
+      },
+      "answer": {
+        "prefix": {
+          "de": "In Deutschland bezahlt man mit dem"
+        },
+        "suffix": {
+          "de": "."
+        },
+        "accepted": [
+          "Euro"
+        ]
+      }
+    },
+    {
+      "id": "de_allgemein-sprache",
+      "type": "choice",
+      "prompt": {
+        "de": "Welche Sprache spricht man in Deutschland?",
+        "it": "Quale lingua si parla in Germania?"
+      },
+      "explain": {
+        "de": "Deutsch.",
+        "it": "Il tedesco."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Deutsch"
+          },
+          {
+            "de": "Englisch"
+          },
+          {
+            "de": "Französisch"
+          }
+        ],
+        "correct": 0
+      }
+    },
+    {
+      "id": "de_allgemein-groesste-staedte",
+      "type": "multi",
+      "prompt": {
+        "de": "Welche drei sind die größten Städte in Deutschland?",
+        "it": "Quali sono le tre città più grandi della Germania?"
+      },
+      "explain": {
+        "de": "Berlin, Hamburg und München.",
+        "it": "Berlino, Amburgo e Monaco (München)."
+      },
+      "answer": {
+        "options": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Mainz"
+          },
+          {
+            "de": "Hamburg"
+          },
+          {
+            "de": "Bremen"
+          },
+          {
+            "de": "München"
+          },
+          {
+            "de": "Hannover"
+          }
+        ],
+        "correct": [
+          0,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "de_allgemein-groesste-staedte-ordnen",
+      "type": "order",
+      "prompt": {
+        "de": "Ordne die Städte: die größte zuerst.",
+        "it": "Metti in ordine le città: la più grande per prima."
+      },
+      "explain": {
+        "de": "Berlin, dann Hamburg, dann München.",
+        "it": "Berlino, poi Amburgo, poi Monaco."
+      },
+      "answer": {
+        "items": [
+          {
+            "de": "Berlin"
+          },
+          {
+            "de": "Hamburg"
+          },
+          {
+            "de": "München"
+          }
+        ],
+        "correct": [
+          0,
+          1,
+          2
+        ]
+      }
+    }
+  ]
+}
