@@ -98,6 +98,9 @@ export function goalReached(dayRecord, cfg = DEFAULTS) {
  *     with new cards, whatever the limits say (a brand-new profile gets a
  *     full round). No new cards after the day's goal, above the daily limit
  *     per module, or while more than `throttleDue` cards are due.
+ *     Before a test (test-date mode) the tested topic leads: its reviews and
+ *     its new cards come ahead of the other topics' reviews, and a pile of
+ *     reviews elsewhere never keeps its new cards out.
  *   free practice (`free: true`) — the old quiz, when the child picks a
  *     module or a topic herself: due cards weakest first, then every unseen
  *     card, then the ones not seen for longest. No limits.
@@ -129,10 +132,11 @@ export function planSession({ cards, today, dayRecord = null, plan = null, cfg =
     .sort((a, b) => (isPrep(b) - isPrep(a)) || ((a.rec.b || 0) - (b.rec.b || 0)) || byDue(a, b));
   const dueCount = due.length;
   const dueItems = new Set(due.map(c => c.item).filter(Boolean));
-  const takeDue = limit => {
+  const takeDue = (limit, only = null) => {
+    const have = new Set(chosen.map(c => c.id));
     for (const c of due) {
       if (chosen.length >= limit) break;
-      if (!canTake(c)) continue;
+      if (have.has(c.id) || (only && !only(c)) || !canTake(c)) continue;
       take(c, isPrep(c) ? 'test-prep' : 'due');
     }
   };
@@ -167,8 +171,15 @@ export function planSession({ cards, today, dayRecord = null, plan = null, cfg =
     }
   } else {
     const newToday = m => (dayRecord?.by?.[m]?.n) ?? 0;
+    const hasPrep = Object.keys(prep).length > 0;
+    // "no new cards while a big pile of reviews waits" — but never against a test: a child who comes
+    // back to hundreds of due cards from other topics must still meet the topic she is tested on.
+    // So before a test the allowance stands whatever the pile, and while the pile is big only the
+    // test's topic may bring new cards.
+    const throttled = dueCount > cfg.throttleDue;
     let allowNew = 0;
-    if (!reached && dueCount <= cfg.throttleDue) allowNew = cfg.newPerSession * (Object.keys(prep).length ? cfg.testPrep.newFactor : 1);
+    if (!reached) allowNew = hasPrep ? cfg.newPerSession * cfg.testPrep.newFactor : (throttled ? 0 : cfg.newPerSession);
+    const newOk = c => !throttled || isPrep(c);
     const perModuleLeft = m => Math.max(0, cfg.newPerDay * (m in prep ? cfg.testPrep.newFactor : 1) - newToday(m));
     const usedPerModule = {};
     let n = 0;
@@ -176,24 +187,27 @@ export function planSession({ cards, today, dayRecord = null, plan = null, cfg =
       if (n >= limit) return;
       for (const c of freshList()) {
         if (n >= limit || full()) break;
-        if (taken().has(c.id) || !canTake(c)) continue;
+        if (taken().has(c.id) || !newOk(c) || !canTake(c)) continue;
         if ((usedPerModule[c.module] || 0) >= perModuleLeft(c.module)) continue;
         take(c, 'new'); n++; usedPerModule[c.module] = (usedPerModule[c.module] || 0) + 1;
       }
     };
     // 1. the reserved new cards (the old trainer's NEW_PER_SESSION)
     takeNew(Math.min(allowNew, cfg.newPerSession));
-    // 2. due cards
+    // 2. before a test: that topic's own reviews, then more of its new cards (the allowance is bigger) —
+    //    ahead of the other topics' reviews, which can wait until after the test
+    if (hasPrep) { takeDue(cfg.sessionSize, isPrep); takeNew(allowNew); }
+    // 3. due cards
     takeDue(cfg.sessionSize);
-    // 3. before a test the allowance is bigger: more new cards when there is room
+    // 4. more new cards when there is room and the allowance is not used up
     takeNew(allowNew);
-    // 4. filler: known cards not yet due — fair: shuffled, then weakest box, then earliest due
+    // 5. filler: known cards not yet due — fair: shuffled, then weakest box, then earliest due
     if (!full()) {
       const have = taken();
       const filler = shuffle(cards.filter(c => !isNew(c.rec) && !have.has(c.id)), rng).sort((a, b) => ((a.rec.b || 0) - (b.rec.b || 0)) || byDue(a, b));
       for (const c of filler) { if (full()) break; if (canTake(c)) take(c, 'filler'); }
     }
-    // 5. still short (a new profile, or few known cards): fill the round with new cards, limits or not
+    // 6. still short (a new profile, or few known cards): fill the round with new cards, limits or not
     if (!full()) {
       const have = taken();
       for (const c of freshList()) { if (full()) break; if (!have.has(c.id) && canTake(c)) take(c, 'new'); }

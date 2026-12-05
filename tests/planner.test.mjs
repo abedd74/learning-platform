@@ -141,7 +141,12 @@ test('test-date mode: that module first, cards due within 3 days pulled forward,
   assert.equal(by['s-soon'], 'test-prep');
   assert.equal(by['s-due'], 'test-prep');
   assert.equal(by['s-later'], undefined);
-  assert.equal(r.counts.new, 5);                                  // 5 slots were left after the 5 due/test-prep cards
+  // the tested topic leads the round: its 2 reviews and 8 of its new cards (5 reserved, 3 more — the
+  // allowance before a test is 10); the other topic's 3 reviews wait for a later round
+  assert.equal(r.counts.new, 8);
+  assert.equal(r.counts['test-prep'], 2);
+  assert.equal(r.counts.due, 0);
+  assert.ok(r.cards.every(c => c.module === 'states'));
   assert.equal(r.cards.length, 10);
   assert.deepEqual(r.testPrep, { states: 7 });
   // with nothing due, the doubled new-card limit shows: 10 instead of 5
@@ -236,5 +241,37 @@ test('a test date is set, changed and cleared in the child\'s plan; the newer ch
   assert.equal(withTestDate(b, 'germany', '9.12.2026', 4000), b);
   assert.equal(withTestDate(b, '', '2026-12-09', 4000), b);
   assert.deepEqual(a, { tests: { germany: '2026-12-09' }, updatedAt: 1000 });
+});
+
+test('before a test a pile of reviews from other topics does not keep the tested topic out', () => {
+  const D0 = '2026-12-05';
+  const dueCards = (m, n) => Array.from({ length: n }, (_, i) => ({ id: `${m}${i}`, module: m, topic: 't' + (i % 5), rec: { b: 2, due: '2026-11-20', s: 2, r: 2, w: 0, k: 2 } }));
+  const fresh = (m, n) => Array.from({ length: n }, (_, i) => ({ id: `${m}${i}`, module: m, topic: 't' + (i % 12), rec: undefined }));
+  const plan = { tests: { germany: '2026-12-09' } };
+  const count = r => { const by = {}; for (const c of r.cards) by[`${c.module}/${c.reason}`] = (by[`${c.module}/${c.reason}`] || 0) + 1; return by; };
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // a child back after weeks: 338 cards due elsewhere, the tested topic all new → the round is that topic
+  const back = [...dueCards('whales', 92), ...dueCards('nouns', 246), ...fresh('germany', 254)];
+  assert.deepEqual(count(planSession({ cards: back, today: D0, plan, rng: rnd })), { 'germany/new': 10 });
+  // without a test date the old rule stands: a big pile, no new cards
+  assert.deepEqual(Object.keys(count(planSession({ cards: back, today: D0, rng: rnd }))).some(k => k.endsWith('/new')), false);
+  // the pile does not open the door for OTHER topics' new cards
+  const other = [...back, ...fresh('book', 30)];
+  assert.equal(planSession({ cards: other, today: D0, plan, rng: rnd }).cards.filter(c => c.module === 'book').length, 0);
+
+  // next day: some of the topic are due → its reviews and its new cards share the round, the others' reviews wait
+  const some = [...dueCards('whales', 92), ...Array.from({ length: 4 }, (_, i) => ({ id: `germany${i}`, module: 'germany', topic: 't0', rec: { b: 1, due: '2026-12-06', s: 1, r: 1, w: 0, k: 1 } })), ...fresh('germany', 254).slice(4)];
+  assert.deepEqual(count(planSession({ cards: some, today: '2026-12-06', plan, rng: rnd })), { 'germany/new': 6, 'germany/test-prep': 4 });
+
+  // the day's limit for new cards of that topic still holds (20 before a test); then the reviews come back
+  const dayRecord = { a: 30, c: 25, n: 20, by: { germany: { a: 30, c: 25, n: 20 } } };
+  const lim = count(planSession({ cards: back, today: D0, plan, dayRecord, rng: rnd }));
+  assert.equal(lim['germany/new'], undefined);
+  assert.equal((lim['whales/due'] || 0) + (lim['nouns/due'] || 0), 10);
+  // after the day's goal no new cards at all, test or not
+  assert.equal(planSession({ cards: back, today: D0, plan, dayRecord: { a: 50, c: 40, n: 5 }, rng: rnd }).cards.some(c => c.reason === 'new'), false);
+  // after the test day the topic is ordinary again: the pile rule is back
+  assert.equal(planSession({ cards: back, today: '2026-12-10', plan, rng: rnd }).cards.some(c => c.reason === 'new'), false);
 });
 

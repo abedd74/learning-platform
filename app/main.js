@@ -9,7 +9,7 @@ import { createContent } from './core/content.js';
 import { createRouter, profileFromSearch } from './core/router.js';
 import { createSession, STORE_KEY } from './core/session.js';
 import { seedLegacySettings } from './core/settings.js';
-import { planSession, config as planConfig } from './core/planner.js';
+import { planSession, testPrepModules, config as planConfig } from './core/planner.js';
 import { config as srsConfig } from './core/srs.js';
 import { today as todayOf } from './core/time.js';
 import { listProfiles, getProfile, currentProfileKey, setCurrentProfile, adoptLegacyProfiles, parseOldProfiles, completeFromOldApp, PROVISIONAL } from './core/profiles.js';
@@ -148,9 +148,12 @@ export async function start({ version = 'dev' } = {}) {
       if (!list) {
         let pool = typeof cards === 'function' ? await cards() : cards;
         if (typeof cards !== 'function') pool = freshRecords(pool);
-        const extra = grammar && ella ? ella.extraItems(4) : [];
         const dayRec = store.get(K.planDays(ctx.profile.key), {})?.[today] || null;
         const plan = store.get(K.plan(ctx.profile.key), null);
+        // In the days before a test on another topic the whole round belongs to that topic: the trainer's
+        // grammar sentences (up to four of the ten places) wait until the test is over.
+        const testElsewhere = Object.keys(testPrepModules(plan, today, plannerCfg)).some(m => m !== ella?.id);
+        const extra = grammar && ella && !testElsewhere ? ella.extraItems(4) : [];
         const planned = planSession({ cards: pool, today, dayRecord: dayRec, plan, free, cfg: { ...plannerCfg, sessionSize: Math.max(1, plannerCfg.sessionSize - extra.length) } });
         list = planned.cards.map(card => ({ card, question: card.question }));
         for (const it of extra) list.splice(Math.floor(Math.random() * (list.length + 1)), 0, it);
