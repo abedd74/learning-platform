@@ -56,10 +56,15 @@ export async function start({ version = 'dev' } = {}) {
   if (namespace && !(store.get(K.appStaging(), null) || {}).copied) {
     try {
       const n = store.copyFromLive();
-      if (n) { if (!store.sameAsLive(K.familyProfiles(), store.getRaw(K.familyProfiles()))) store.removeRaw(K.familyProfiles()); store.set(K.appStaging(), { ...(store.get(K.appStaging(), null) || {}), copied: todayOf(), n }); }
+      if (n) { if (!store.sameAsLive(K.familyProfiles(), store.getRaw(K.familyProfiles()))) { store.removeRaw(K.familyProfiles()); store.removeRaw(K.appMigrated()); } store.set(K.appStaging(), { ...(store.get(K.appStaging(), null) || {}), copied: todayOf(), n }); }
     } catch (err) { errors.record(err); }
   }
   seedLegacySettings(store);
+  // Has this device taken the children over from the old app yet? "Done" needs both the marker AND a
+  // profiles entry, looked at BEFORE anything below writes one. A device that lost the entry (the
+  // preview's copy dropped it, storage was cleared in part) takes the children over again; a profile a
+  // parent removed stays removed, because removing keeps the entry.
+  let mustTakeOver = !(store.get(K.appMigrated(), null) || {}).oldProfiles || !store.has(K.familyProfiles());
   // Progress from the old app on this device: its children are there at once, nothing to set up.
   const adopt = () => { try { return adoptLegacyProfiles(store).length; } catch (err) { errors.record(err); return 0; } };
   adopt();
@@ -69,10 +74,9 @@ export async function start({ version = 'dev' } = {}) {
   // A device does this take-over once (app_migrated): then also a child the old app knew but
   // who has no data on this device gets her profile — the old app showed both on every device.
   let completing = null;
-  const tookOver = () => !!(store.get(K.appMigrated(), null) || {}).oldProfiles;
   const completeProfiles = () => {
     if (completing) return completing;
-    if (tookOver() && !listProfiles(store).some(p => p.updatedAt === PROVISIONAL)) return Promise.resolve(0);
+    if (!mustTakeOver && !listProfiles(store).some(p => p.updatedAt === PROVISIONAL)) return Promise.resolve(0);
     completing = (async () => {
       for (const path of ['../legacy/index.html', '../index.html']) {   // where the old page is kept since the switch; where it was before
         try {
@@ -80,9 +84,9 @@ export async function start({ version = 'dev' } = {}) {
           if (!res.ok) continue;
           const old = parseOldProfiles(await res.text());
           if (!old.length) continue;
-          const first = !tookOver();
+          const first = mustTakeOver;
           const n = completeFromOldApp(store, old, { create: first }).length;
-          if (first) store.set(K.appMigrated(), { ...(store.get(K.appMigrated(), null) || {}), oldProfiles: todayOf() });
+          if (first) { store.set(K.appMigrated(), { ...(store.get(K.appMigrated(), null) || {}), oldProfiles: todayOf() }); mustTakeOver = false; }
           return n;
         } catch {}
       }

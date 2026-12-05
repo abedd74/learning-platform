@@ -148,5 +148,12 @@ test('the preview shell still works beside the real app, on a copy in its own na
   for (const k of ['next_app_staging', 'next_family_profiles', 'next_wq_srs_Testkind']) assert.ok(keys.includes(k), k);
   assert.ok(!keys.some(k => /family_sync_id/.test(k)), 'no family code, also not copied');
   assert.deepEqual(await live(), before, 'the real app\'s data is untouched by the preview');
+  // a preview that lost its profiles entry (its one-time copy once dropped it after the take-over) finds the children again
+  await page.evaluate(() => { localStorage.removeItem('next_family_profiles'); });
+  await page.reload({ waitUntil: 'networkidle' });
+  await wait(1200);
+  assert.ok((await page.$$('.avatar:not(.new)')).length >= 2, 'the picker shows the children again');
+  assert.ok(await page.evaluate(() => !!localStorage.getItem('next_family_profiles') && !!localStorage.getItem('next_app_migrated')), 'profiles entry and marker are back');
+  assert.deepEqual(await live(), before, 'still nothing of the real app touched');
   assert.deepEqual(errors, []);
 });
