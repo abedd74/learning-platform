@@ -22,7 +22,7 @@ content/<module>/<topic>.json      one file per topic: { "items": [ …questions
 | `name`, `subject` | `{de, it?}` |
 | `icon` | one emoji |
 | `grades` | e.g. `[4]` |
-| `archive` | `true` for last year's modules (shown folded on the home screen) |
+| `archive` | `true` for a finished topic — last year's, or this year's once its test is over: shown folded on the home screen, still playable, out of the daily plan; the progress is kept |
 | `engine` | `"quiz"` |
 | `mascot` | `{key, name}` — who speaks in the module |
 | `idPrefix` | prefix of every question id (`wal_`; the water module has none, kept from the old app) |

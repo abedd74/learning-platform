@@ -101,7 +101,7 @@ export async function renderHome(root, ctx) {
   col.appendChild(games);
 
   // folded away, still playable, never in the plan: last year's modules of this child's class, and the other classes' modules
-  // "last year" is an archived module of this child's class or of a class she has been through
+  // "finished" is an archived module of this child's class or of a class she has been through
   const g = profile.grade;
   const past = m => m.archive && (ctx.fitsGrade(m) || (g && Array.isArray(m.grades) && m.grades.every(x => x < g)));
   for (const [label, list] of [['home.archive', ctx.modules.filter(past)], ['home.others', ctx.modules.filter(m => !past(m) && !ctx.fitsGrade(m))]]) {

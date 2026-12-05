@@ -12,7 +12,7 @@
   "grades": [
     4
   ],
-  "archive": false,
+  "archive": true,
   "engine": "quiz",
   "mascot": {
     "key": "whales",

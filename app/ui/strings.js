@@ -30,7 +30,7 @@ export const STRINGS = {
   'home.streak.none':    { de: 'Heute anfangen!', it: 'Inizia oggi!' },
   'home.topics':         { de: 'Deine Themen', it: 'I tuoi temi' },
   'home.games':          { de: 'Spiele', it: 'Giochi' },
-  'home.archive':        { de: 'Letztes Jahr', it: "L'anno scorso" },
+  'home.archive':        { de: 'Abgeschlossen', it: 'Completati' },
   'home.others':         { de: 'Andere Klassen', it: 'Altre classi' },
   'home.play':           { de: '{name} spielen', it: 'Gioca a {name}' },
   'home.test':           { de: 'Test am {date} · {module}', it: 'Verifica il {date} · {module}' },
