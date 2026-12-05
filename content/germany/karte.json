@@ -327,7 +327,7 @@
         "it": "Quale Land è segnato sulla cartina?"
       },
       "explain": {
-        "de": "Das ist Saarland.",
+        "de": "Das ist das Saarland.",
         "it": "È Saarland."
       },
       "answer": {
@@ -704,7 +704,7 @@
         "it": "Qual è il capoluogo del Land segnato sulla cartina?"
       },
       "explain": {
-        "de": "Das ist Saarland, die Hauptstadt ist Saarbrücken.",
+        "de": "Das ist das Saarland, die Hauptstadt ist Saarbrücken.",
         "it": "È Saarland, il capoluogo è Saarbrücken."
       },
       "answer": {

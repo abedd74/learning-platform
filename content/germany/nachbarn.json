@@ -258,11 +258,11 @@
       "type": "choice",
       "prompt": {
         "de": "Wo liegt Dänemark, von Deutschland aus gesehen?",
-        "it": "Dove si trova Dänemark, vista dalla Germania?"
+        "it": "Dove si trova la Danimarca rispetto alla Germania?"
       },
       "explain": {
         "de": "Dänemark liegt im Norden.",
-        "it": "Dänemark è a nord."
+        "it": "La Danimarca è a nord."
       },
       "answer": {
         "options": [
@@ -286,12 +286,12 @@
       "id": "de_nachbarn-niederlande-richtung",
       "type": "choice",
       "prompt": {
-        "de": "Wo liegt Niederlande, von Deutschland aus gesehen?",
-        "it": "Dove si trova Niederlande, vista dalla Germania?"
+        "de": "Wo liegen die Niederlande, von Deutschland aus gesehen?",
+        "it": "Dove sono i Paesi Bassi rispetto alla Germania?"
       },
       "explain": {
-        "de": "Niederlande liegt im Westen.",
-        "it": "Niederlande è a ovest."
+        "de": "Die Niederlande liegen im Westen.",
+        "it": "I Paesi Bassi sono a ovest."
       },
       "answer": {
         "options": [
@@ -316,11 +316,11 @@
       "type": "choice",
       "prompt": {
         "de": "Wo liegt Belgien, von Deutschland aus gesehen?",
-        "it": "Dove si trova Belgien, vista dalla Germania?"
+        "it": "Dove si trova il Belgio rispetto alla Germania?"
       },
       "explain": {
         "de": "Belgien liegt im Westen.",
-        "it": "Belgien è a ovest."
+        "it": "Il Belgio è a ovest."
       },
       "answer": {
         "options": [
@@ -345,11 +345,11 @@
       "type": "choice",
       "prompt": {
         "de": "Wo liegt Luxemburg, von Deutschland aus gesehen?",
-        "it": "Dove si trova Luxemburg, vista dalla Germania?"
+        "it": "Dove si trova il Lussemburgo rispetto alla Germania?"
       },
       "explain": {
         "de": "Luxemburg liegt im Westen.",
-        "it": "Luxemburg è a ovest."
+        "it": "Il Lussemburgo è a ovest."
       },
       "answer": {
         "options": [
@@ -374,11 +374,11 @@
       "type": "choice",
       "prompt": {
         "de": "Wo liegt Frankreich, von Deutschland aus gesehen?",
-        "it": "Dove si trova Frankreich, vista dalla Germania?"
+        "it": "Dove si trova la Francia rispetto alla Germania?"
       },
       "explain": {
         "de": "Frankreich liegt im Westen.",
-        "it": "Frankreich è a ovest."
+        "it": "La Francia è a ovest."
       },
       "answer": {
         "options": [
@@ -402,12 +402,12 @@
       "id": "de_nachbarn-schweiz-richtung",
       "type": "choice",
       "prompt": {
-        "de": "Wo liegt Schweiz, von Deutschland aus gesehen?",
-        "it": "Dove si trova Schweiz, vista dalla Germania?"
+        "de": "Wo liegt die Schweiz, von Deutschland aus gesehen?",
+        "it": "Dove si trova la Svizzera rispetto alla Germania?"
       },
       "explain": {
-        "de": "Schweiz liegt im Süden.",
-        "it": "Schweiz è a sud."
+        "de": "Die Schweiz liegt im Süden.",
+        "it": "La Svizzera è a sud."
       },
       "answer": {
         "options": [
@@ -432,11 +432,11 @@
       "type": "choice",
       "prompt": {
         "de": "Wo liegt Österreich, von Deutschland aus gesehen?",
-        "it": "Dove si trova Österreich, vista dalla Germania?"
+        "it": "Dove si trova l'Austria rispetto alla Germania?"
       },
       "explain": {
         "de": "Österreich liegt im Süden.",
-        "it": "Österreich è a sud."
+        "it": "L'Austria è a sud."
       },
       "answer": {
         "options": [
@@ -461,11 +461,11 @@
       "type": "choice",
       "prompt": {
         "de": "Wo liegt Tschechien, von Deutschland aus gesehen?",
-        "it": "Dove si trova Tschechien, vista dalla Germania?"
+        "it": "Dove si trova la Repubblica Ceca rispetto alla Germania?"
       },
       "explain": {
         "de": "Tschechien liegt im Osten.",
-        "it": "Tschechien è a est."
+        "it": "La Repubblica Ceca è a est."
       },
       "answer": {
         "options": [
@@ -490,11 +490,11 @@
       "type": "choice",
       "prompt": {
         "de": "Wo liegt Polen, von Deutschland aus gesehen?",
-        "it": "Dove si trova Polen, vista dalla Germania?"
+        "it": "Dove si trova la Polonia rispetto alla Germania?"
       },
       "explain": {
         "de": "Polen liegt im Osten.",
-        "it": "Polen è a est."
+        "it": "La Polonia è a est."
       },
       "answer": {
         "options": [

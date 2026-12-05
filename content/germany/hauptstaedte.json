@@ -420,11 +420,11 @@
       "id": "de_hauptstaedte-saarland-hst",
       "type": "choice",
       "prompt": {
-        "de": "Wie heißt die Hauptstadt von Saarland?",
+        "de": "Wie heißt die Hauptstadt vom Saarland?",
         "it": "Qual è il capoluogo di Saarland?"
       },
       "explain": {
-        "de": "Die Hauptstadt von Saarland ist Saarbrücken.",
+        "de": "Die Hauptstadt vom Saarland ist Saarbrücken.",
         "it": "Il capoluogo di Saarland è Saarbrücken."
       },
       "answer": {
@@ -450,7 +450,7 @@
         "it": "Saarbrücken è il capoluogo di …"
       },
       "explain": {
-        "de": "Saarbrücken ist die Hauptstadt von Saarland.",
+        "de": "Saarbrücken ist die Hauptstadt vom Saarland.",
         "it": "Saarbrücken è il capoluogo di Saarland."
       },
       "answer": {
@@ -684,7 +684,7 @@
         "it": "È vero?"
       },
       "explain": {
-        "de": "Richtig — darum zählen sie bei „Nenne fünf Bundesländer und ihre Hauptstädte“ nicht.",
+        "de": "Richtig: Berlin, Bremen und Hamburg sind Stadt und Bundesland zugleich.",
         "it": "Vero: per questo nell'esercizio „cinque Länder con capoluogo“ non valgono."
       },
       "answer": {

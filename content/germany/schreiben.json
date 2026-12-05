@@ -24,8 +24,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -132,8 +132,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -184,8 +184,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -236,8 +236,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -292,8 +292,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -400,8 +400,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -436,7 +436,7 @@
       "id": "de_schreiben-saarland-hst",
       "type": "text",
       "prompt": {
-        "de": "Schreibe die Hauptstadt von Saarland.",
+        "de": "Schreibe die Hauptstadt vom Saarland.",
         "it": "Scrivi il capoluogo di Saarland."
       },
       "explain": {
@@ -445,7 +445,7 @@
       },
       "answer": {
         "prefix": {
-          "de": "Die Hauptstadt von Saarland ist"
+          "de": "Die Hauptstadt vom Saarland ist"
         },
         "suffix": {
           "de": "."
@@ -473,7 +473,7 @@
       },
       "answer": {
         "prefix": {
-          "de": "Saarbrücken ist die Hauptstadt von"
+          "de": "Saarbrücken ist die Hauptstadt vom"
         },
         "suffix": {
           "de": "."
@@ -508,8 +508,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -560,8 +560,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -616,8 +616,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
@@ -672,8 +672,8 @@
         "exact": true
       },
       "hint": {
-        "de": "Groß anfangen, Umlaute beachten.",
-        "it": "Iniziale maiuscola, attenzione alle dieresi."
+        "de": "Groß anfangen.",
+        "it": "Iniziale maiuscola."
       }
     },
     {
