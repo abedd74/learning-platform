@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, config, planSession, interleave, testPrepModules, rehearse, recordAnswer, recordSession, streak, streakWasShielded } from '../app/core/planner.js';
+import { DEFAULTS, config, planSession, interleave, testPrepModules, rehearse, recordAnswer, recordSession, streak, streakWasShielded, withTestDate } from '../app/core/planner.js';
 
 const D = '2026-10-18';
 function mulberry32(seed) {
@@ -221,3 +221,20 @@ test('config merges nested defaults', () => {
   assert.deepEqual(c.testPrep, { days: 5, pullForward: 3, newFactor: 2 });
   assert.equal(DEFAULTS.dayGoal, 50);
 });
+
+test('a test date is set, changed and cleared in the child\'s plan; the newer change wins between devices', () => {
+  const a = withTestDate(null, 'germany', '2026-12-09', 1000);
+  assert.deepEqual(a, { tests: { germany: '2026-12-09' }, updatedAt: 1000 });
+  assert.deepEqual(testPrepModules(a, '2026-12-05'), { germany: 4 });
+  assert.deepEqual(testPrepModules(a, '2026-12-10'), {}, 'after the day the module is ordinary again');
+  // a second module, then a change, then cleared — other fields of the plan are kept
+  const b = withTestDate({ ...a, focus: ['whales'] }, 'whales', '2026-12-18', 2000);
+  assert.deepEqual(b, { tests: { germany: '2026-12-09', whales: '2026-12-18' }, focus: ['whales'], updatedAt: 2000 });
+  assert.deepEqual(withTestDate(b, 'germany', '', 3000).tests, { whales: '2026-12-18' });
+  assert.deepEqual(withTestDate(b, 'germany', null, 3000).tests, { whales: '2026-12-18' });
+  // nonsense leaves the plan as it was; the input is never changed in place
+  assert.equal(withTestDate(b, 'germany', '9.12.2026', 4000), b);
+  assert.equal(withTestDate(b, '', '2026-12-09', 4000), b);
+  assert.deepEqual(a, { tests: { germany: '2026-12-09' }, updatedAt: 1000 });
+});
+

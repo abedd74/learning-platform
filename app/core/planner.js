@@ -65,6 +65,22 @@ export function testPrepModules(plan, today, cfg = DEFAULTS) {
   return out;
 }
 
+/**
+ * A child's plan with the test date of one module set (a day, 'YYYY-MM-DD')
+ * or taken out (null or ''). Returns a new plan; `updatedAt` makes the newer
+ * entry win when two devices changed it (the plan is merged as a whole).
+ * A value that is not a day leaves the plan as it was.
+ */
+export function withTestDate(plan, moduleId, day, now = Date.now()) {
+  const base = plan && typeof plan === 'object' ? plan : {};
+  const tests = { ...(base.tests && typeof base.tests === 'object' ? base.tests : {}) };
+  if (!moduleId) return base;
+  if (day === null || day === undefined || day === '') delete tests[moduleId];
+  else if (isDay(day)) tests[moduleId] = day;
+  else return base;
+  return { ...base, tests, updatedAt: now };
+}
+
 export function goalReached(dayRecord, cfg = DEFAULTS) {
   return (dayRecord?.a || 0) >= cfg.dayGoal;
 }

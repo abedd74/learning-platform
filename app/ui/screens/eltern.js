@@ -5,8 +5,8 @@ import { horizon } from '../horizon.js';
 import { keys as K } from '../../core/storage.js';
 import { listProfiles } from '../../core/profiles.js';
 import { summarize, config as srsConfig } from '../../core/srs.js';
-import { streak } from '../../core/planner.js';
-import { today as todayOf, addDays } from '../../core/time.js';
+import { streak, withTestDate, testPrepModules } from '../../core/planner.js';
+import { today as todayOf, addDays, diffDays } from '../../core/time.js';
 import { footerText } from '../../core/version.js';
 import { practisedDays } from './home.js';
 import { nounStatus } from '../../engines/ella/rules.js';
@@ -164,6 +164,29 @@ export async function renderEltern(root, ctx, tab = 'overview') {
     const prof = el('section', { class: 'card stack' }, el('span', { class: 'eyebrow' }, 'Profile'));
     for (const p of profiles) prof.appendChild(el('div', { class: 'row spread' }, el('span', {}, `${p.avatar} ${p.name}${p.grade ? ` · Klasse ${p.grade}` : ''}${p.gentle ? ' · sanft' : ''}`), el('button', { class: 'btn small', type: 'button', onClick: () => ctx.go('welcome', { form: { key: p.key, name: p.name, avatar: p.avatar, grade: p.grade, gentle: p.gentle, found: true, edit: true } }) }, 'Bearbeiten')));
     body.appendChild(prof);
+    // Klassenarbeiten: a date per child and topic. In the days before it the planner puts that topic first.
+    const tests = el('section', { class: 'card stack' }, el('span', { class: 'eyebrow' }, 'Klassenarbeiten'),
+      el('div', { class: 'soft' }, `Steht ein Datum, kommt das Thema in den ${ctx.plannerCfg.testPrep.days} Tagen davor zuerst dran. Leer lassen, wenn keine Arbeit ansteht.`));
+    const today = todayOf();
+    let rows = 0;
+    for (const p of profiles) {
+      const mods = ctx.modules.filter(m => !m.archive && (!p.grade || !Array.isArray(m.grades) || !m.grades.length || m.grades.includes(p.grade)));
+      for (const m of mods) {
+        rows++;
+        const plan = () => store.get(K.plan(p.key), null);
+        const note = el('span', { class: 'soft test-note' });
+        const paint = () => {
+          const day = plan()?.tests?.[m.id] || '';
+          const left = day ? diffDays(today, day) : null;
+          note.textContent = !day ? '' : left < 0 ? 'vorbei' : left === 0 ? 'heute' : left === 1 ? 'morgen' : `in ${left} Tagen${m.id in testPrepModules(plan(), today, ctx.plannerCfg) ? ' · wird bevorzugt geübt' : ''}`;
+        };
+        const input = el('input', { type: 'date', class: 'test-date', value: plan()?.tests?.[m.id] || '', 'aria-label': `Klassenarbeit ${m.name.de}, ${p.name}`,
+          onChange: e => { store.set(K.plan(p.key), withTestDate(plan(), m.id, e.target.value || null)); paint(); } });
+        paint();
+        tests.appendChild(el('div', { class: 'row spread test-row' }, el('span', {}, `${p.avatar} ${p.name} · ${m.icon} ${m.name.de}`), el('span', { class: 'row', style: { flexWrap: 'nowrap' } }, note, input)));
+      }
+    }
+    if (rows) body.appendChild(tests);
     body.appendChild(el('section', { class: 'card stack' }, el('span', { class: 'eyebrow' }, 'Über'), el('div', { class: 'soft' }, `Version ${ctx.version}. Inhalte und Technik: siehe docs/ im Repository.`)));
   }
 }
