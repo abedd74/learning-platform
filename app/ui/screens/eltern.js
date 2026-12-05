@@ -140,7 +140,11 @@ export async function renderEltern(root, ctx, tab = 'overview') {
           } }, 'Fehlendes zurückholen …');
           row.appendChild(btn); snaps.appendChild(row);
         }
-      } catch (e) { clear(snaps); snaps.appendChild(el('div', { class: 'notice' }, `Konnte die Sicherungen nicht laden: ${e.message}`)); }
+      } catch (e) {
+        clear(snaps); append(snaps, snapsHead());
+        if (sync.snapshotsDenied) snaps.appendChild(el('div', { class: 'soft' }, 'Die täglichen Sicherungen in der Cloud sind noch nicht eingeschaltet. Der Abgleich zwischen den Geräten läuft trotzdem, und die Backup-Datei oben funktioniert.'));
+        else snaps.appendChild(el('div', { class: 'notice' }, `Konnte die Sicherungen nicht laden: ${e.message}`));
+      }
     }
   }
 

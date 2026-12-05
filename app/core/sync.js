@@ -70,6 +70,7 @@ export function createFamilySync({
 
   const FAMILY_KEY = K.familyId(), META_KEY = K.familyMeta(), TOMB_KEY = K.familyTombstones();
   let refusedCode = false;
+  let snapshotsDenied = false;   // the cloud answered 403 for the snapshots: not set up there yet
 
   // ── family code ────────────────────────────────────────────────────────
   function familyId() {
@@ -266,7 +267,17 @@ export function createFamilySync({
       setStatus('ok');
       if (dirty.size) schedulePush();
       if (changed.length) dispatch('familysync-pulled', { keys: changed });
-      try { await maybeSnapshot(); } catch (err) { report('tägliche Sicherung', err); }
+      try { await maybeSnapshot(); }
+      catch (err) {
+        if (err?.status === 403) {
+          // The cloud's rules do not allow snapshots (they are new in v2 and need the new rules deployed).
+          // That is a state, not a fault: the sync of the progress itself is not touched by it. Do not
+          // ask again today, and do not fill the error log with it on every start.
+          snapshotsDenied = true;
+          try { metaSet(SNAPSHOT_META, today()); } catch {}
+          log.warn?.('[FamilySync] daily snapshot not allowed by the cloud rules (403)');
+        } else report('tägliche Sicherung', err);
+      }
     } catch (err) {
       log.warn?.('[FamilySync] pull failed:', err?.message);
       setStatus('offline');
@@ -437,7 +448,9 @@ export function createFamilySync({
 
   async function listSnapshots() {
     if (!enabled()) return [];
-    const docs = await listDocs(snapshotsUrl(), '&mask.fieldPaths=ts&mask.fieldPaths=n');
+    let docs;
+    try { docs = await listDocs(snapshotsUrl(), '&mask.fieldPaths=ts&mask.fieldPaths=n'); }
+    catch (err) { if (err?.status === 403) snapshotsDenied = true; throw err; }
     return docs.filter(d => isDay(d.key)).map(d => ({ day: d.key, ts: d.ts, n: d.n })).sort((a, b) => (a.day < b.day ? -1 : 1));
   }
 
@@ -502,6 +515,7 @@ export function createFamilySync({
     get enabled() { return enabled(); },
     get hasFamily() { return !!store.getRaw(FAMILY_KEY); },
     get refusedCode() { return refusedCode; },
+    get snapshotsDenied() { return snapshotsDenied; },
     get dirtyCount() { return dirty.size; },
   };
 }

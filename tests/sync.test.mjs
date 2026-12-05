@@ -291,11 +291,33 @@ test('a document the cloud refuses stays dirty; the other keys still go up', asy
   assert.equal(h.errors.length, 1);
 });
 
-test('a cloud that refuses the daily snapshot is reported to the error log', async () => {
+test('a cloud whose rules do not allow snapshots: the sync goes on, nothing in the error log, not asked again that day', async () => {
   const h = harness({ local: { [K.wrHigh(P)]: '7' } });
   h.fs.refuseSnapshots('2026-10-18');
   await h.sync.pullAll();
   assert.equal(h.sync.status, 'ok');
+  assert.equal(h.sync.snapshotsDenied, true);
+  assert.deepEqual(h.errors, [], 'a missing permission is a state of the cloud, not a fault to log on every start');
+  await h.flushTimers();
+  assert.equal(h.fs.read(K.wrHigh(P)).json, '7', 'the progress itself still reaches the cloud');
+  const asked = () => h.fs.calls.filter(c => c.path.includes('/snapshots/')).length;
+  const before = asked();
+  await h.sync.pullAll();
+  assert.equal(asked(), before, 'the snapshot is not tried again on the same day');
+  h.setDay('2026-10-19');
+  await h.sync.pullAll();
+  assert.ok(asked() > before, 'the next day it is tried once more (the rules may have been deployed)');
+});
+
+test('another failure of the daily snapshot is still reported', async () => {
+  const h = harness({ local: { [K.wrHigh(P)]: '7' } });
+  const real = h.fs.fetch;
+  const sync = createFamilySync({ store: h.store, today: () => '2026-10-18', document: null, dispatch() {}, log: { warn() {} }, timers: h.timers, onError: e => h.errors.push(e.message),
+    location: { search: '', pathname: '/', hash: '' }, history: { replaceState() {} },
+    fetch: (url, init) => (String(url).includes('/snapshots/') ? Promise.resolve({ ok: false, status: 500, json: async () => ({}) }) : real(url, init)) });
+  await sync.pullAll();
+  assert.equal(sync.status, 'ok');
+  assert.equal(sync.snapshotsDenied, false);
   assert.equal(h.errors.length, 1);
   assert.match(h.errors[0], /Sicherung/);
 });
