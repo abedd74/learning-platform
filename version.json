@@ -1,6 +1,6 @@
 {
- "version": "2026.12.05-b6549b3",
- "hash": "b6549b3b02a4e32969d69455d50a35fa9b78d5301244a907fef5549155842afa",
+ "version": "2026.12.05-f93145c",
+ "hash": "f93145ca5f84c611dd280e1bf9776076a59e51fd6ec0c6700a9924280b46efd0",
  "files": [
   "boot.js",
   "core/audio.js",

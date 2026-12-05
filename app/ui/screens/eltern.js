@@ -187,7 +187,9 @@ export async function renderEltern(root, ctx, tab = 'overview') {
       }
     }
     if (rows) body.appendChild(tests);
-    body.appendChild(el('section', { class: 'card stack' }, el('span', { class: 'eyebrow' }, 'Über'), el('div', { class: 'soft' }, `Version ${ctx.version}. Inhalte und Technik: siehe docs/ im Repository.`)));
+    body.appendChild(el('section', { class: 'card stack' }, el('span', { class: 'eyebrow' }, 'Über'), el('div', { class: 'soft' }, `Version ${ctx.version}. Inhalte und Technik: siehe docs/ im Repository.`),
+      // credit required by the map's licence (content/ATTRIBUTION.md)
+      el('div', { class: 'soft' }, 'Karte der Bundesländer: nach David Liuzzo, Wikimedia Commons, Lizenz CC BY-SA 2.0 DE; vereinfacht und neu eingefärbt.')));
   }
 }
 
