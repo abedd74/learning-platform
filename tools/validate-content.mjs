@@ -9,11 +9,14 @@
 //    the module prefix and unique across all content, figure files present
 //  - the noun pack: articles, categories, templates, Lernpfad courses,
 //    Wort-Bauen; lesson HTML limited to a few harmless tags
+//  - drill modules (engine "drill"): the tables, the factors and the numbers
+//    of a round
 // Exit code: 0 valid (warnings allowed), 1 errors.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config as srsConfig } from '../app/core/srs.js';
+import { config as drillConfig } from '../app/engines/drill/logic.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -208,9 +211,16 @@ export function validateAll(contentDir = join(ROOT, 'content'), assetsDir = join
     try { mod = JSON.parse(readFileSync(modFile, 'utf8')); }
     catch (e) { err(`${rel(modFile)}: invalid JSON (${e.message})`); continue; }
     modules++;
-    for (const k of ['id', 'name', 'engine', 'topics']) if (!(k in mod)) err(`${rel(modFile)}: missing "${k}"`);
+    const drill = mod.engine === 'drill';   // its questions are worked out from numbers: no topics, no question files
+    for (const k of ['id', 'name', 'engine', drill ? 'tables' : 'topics']) if (!(k in mod)) err(`${rel(modFile)}: missing "${k}"`);
     if (mod.id && mod.id !== dir) err(`${rel(modFile)}: id "${mod.id}" differs from folder "${dir}"`);
     if (mod.name) checkText(mod.name, `${rel(modFile)} name`, err);
+    if (drill) {
+      if (mod.grades !== undefined && (!Array.isArray(mod.grades) || mod.grades.some(g => !Number.isInteger(g)))) err(`${rel(modFile)}: grades must be whole numbers`);
+      if ('topics' in mod) err(`${rel(modFile)}: a drill module has no topics`);
+      try { drillConfig(mod); } catch (e) { err(`${rel(modFile)}: ${e.message}`); }
+      continue;
+    }
     if (mod.engine && !ENGINES.includes(mod.engine)) err(`${rel(modFile)}: unknown engine "${mod.engine}"`);
     if (mod.grades !== undefined && (!Array.isArray(mod.grades) || mod.grades.some(g => !Number.isInteger(g)))) err(`${rel(modFile)}: grades must be whole numbers`);
     if (mod.srs) { try { srsConfig({ intervals: mod.srs.intervals }); } catch (e) { err(`${rel(modFile)} srs: ${e.message}`); } }

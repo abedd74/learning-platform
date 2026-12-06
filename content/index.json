@@ -1,11 +1,12 @@
 {
-  "about": "What the app loads, in display order. A quiz module has a module.json, a pack a pack.json.",
+  "about": "What the app loads, in display order. A quiz module has a module.json, a pack a pack.json; a drill has a module.json with numbers instead of topics.",
   "modules": [
     { "id": "germany", "kind": "quiz" },
     { "id": "whales", "kind": "quiz" },
     { "id": "nouns", "kind": "pack" },
     { "id": "water", "kind": "quiz" },
     { "id": "book", "kind": "quiz" },
-    { "id": "magnetism", "kind": "quiz" }
+    { "id": "magnetism", "kind": "quiz" },
+    { "id": "einmaleins", "kind": "drill" }
   ]
 }

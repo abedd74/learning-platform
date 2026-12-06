@@ -23,8 +23,9 @@ import { renderSessionScreen } from './ui/screens/session.js';
 import { renderResults } from './ui/screens/results.js';
 import { createEllaModule } from './engines/ella/index.js';
 import { createWordRain } from './engines/wordrain/index.js';
+import { createDrillModule } from './engines/drill/index.js';
 
-const TINTS = { whales: 'var(--m-whales)', nouns: 'var(--m-ella)', states: 'var(--m-states)', germany: 'var(--m-states)', water: 'var(--m-archive)', book: 'var(--m-archive)', magnetism: 'var(--m-archive)' };
+const TINTS = { whales: 'var(--m-whales)', nouns: 'var(--m-ella)', states: 'var(--m-states)', germany: 'var(--m-states)', water: 'var(--m-archive)', book: 'var(--m-archive)', magnetism: 'var(--m-archive)', einmaleins: 'var(--m-drill)' };
 
 export async function start({ version = 'dev' } = {}) {
   const root = document.getElementById('app') || document.body.appendChild(el('div', { id: 'app' }));
@@ -195,6 +196,10 @@ export async function start({ version = 'dev' } = {}) {
         } else if (m.kind === 'pack' && m.id === 'nouns') {
           const data = await content.nounPack(m.id);
           if (data) out.push(createEllaModule(ctx, data));
+        } else if (m.kind === 'drill') {
+          // a speed drill: its questions are worked out from the numbers in its module.json
+          const data = await content.module(m.id);
+          if (data) out.push(createDrillModule(ctx, data, { tint: TINTS[m.id] }));
         }
       } catch (err) { errors.record(new Error(`Modul "${m.id}" konnte nicht geladen werden: ${err?.message || err}`)); }
     }
@@ -202,6 +207,8 @@ export async function start({ version = 'dev' } = {}) {
     ctx.modules = out;
     const ella = ctx.ella;
     if (ella) { const game = createWordRain(ctx, [...ella.byDe.values()]); ctx.games.wordrain = root => game.render(root); }
+    // a round of a drill runs as a game: a screen that is never drawn again under the child when synced data arrives
+    for (const m of out) if (m.engine === 'drill') ctx.games[m.id] = root => m.play(root);
   }
 
   // An old link or bookmark names the child (?profil=…): it wins over the profile this device
@@ -300,7 +307,7 @@ export async function start({ version = 'dev' } = {}) {
   const unlock = () => { audio.unlock(); if (audio.unlocked) for (const ev of ['pointerup', 'touchend', 'click']) document.removeEventListener(ev, unlock, true); };
   for (const ev of ['pointerup', 'touchend', 'click']) document.addEventListener(ev, unlock, { capture: true, passive: true });
 
-  // A tab that stays open for days: when it comes back and a newer version is online, reload — never during a round.
+  // A tab that stays open for days: when it comes back and a newer version is online, reload — never during a round or a game.
   let lastVersionCheck = Date.now();
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState !== 'visible' || Date.now() - lastVersionCheck < 10 * 60 * 1000) return;
@@ -309,7 +316,7 @@ export async function start({ version = 'dev' } = {}) {
       const res = await fetch(new URL('../version.json', import.meta.url), { cache: 'no-store' });
       if (!res.ok) return;
       const online = (await res.json())?.version;
-      if (typeof online === 'string' && version !== 'dev' && online !== version && !live.session && router.current.path[0] !== 'session') location.reload();
+      if (typeof online === 'string' && version !== 'dev' && online !== version && !live.session && !['session', 'game'].includes(router.current.path[0])) location.reload();
     } catch {}
   });
 

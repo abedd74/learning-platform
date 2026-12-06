@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   mergeMax, mergeSrs, mergeMaxPerEntry, mergeMaxPerEntryDeep, mergeDeepUnion, mergeHistory, histSortKey,
-  mergeEditorBank, mergeNewest, mergeProfiles, mergeErrorLog, STRATEGIES, ERROR_LOG_MAX,
+  mergeEditorBank, mergeNewest, mergeProfiles, mergeErrorLog, mergeMostAnswered, STRATEGIES, ERROR_LOG_MAX,
 } from '../app/core/merges.js';
 import { REGISTRY } from '../app/core/storage.js';
 
@@ -243,6 +243,42 @@ test('mergeErrorLog: union by (ts,msg), sorted, capped', () => {
   assert.equal(mergeErrorLog(many, []).at(-1).ts, 249);
 });
 algebra('mergeErrorLog', mergeErrorLog, () => [1, 2, 3, 4].filter(() => rng() < 0.5).map(i => ({ ts: i, msg: `m${i}` })));
+
+// ── the speed drill's numbers per question (mul_facts_<P>) ──────────────
+// A record fully determined by (n, t): ties then mean equality.
+function factRecord() {
+  const n = 1 + int(9), t = 1000 + int(5), w = n % 3;
+  return { n, w, ms: n * 1900 + t, f: n - w, t, l: [1900 + t, -(2000 + n), 1500 + n].slice(0, 1 + (n % 3)) };
+}
+function factStore() {
+  const o = {};
+  for (const id of ['2x3', '3x2', '4x7', '7x4', '5x5']) if (rng() < 0.7) o[id] = factRecord();
+  return o;
+}
+algebra('mergeMostAnswered', mergeMostAnswered, factStore);
+
+test('mergeMostAnswered: per question the copy with more answers wins whole; a tie goes to the later one', () => {
+  const a = { '7x4': { n: 3, w: 1, ms: 5000, f: 1, t: 10, l: [-2000, 2500, 2400] }, '2x2': { n: 1, w: 0, ms: 900, f: 1, t: 5, l: [900] } };
+  const b = { '7x4': { n: 2, w: 0, ms: 9000, f: 0, t: 99, l: [4000, 5000] }, '5x5': { n: 4, w: 0, ms: 4000, f: 4, t: 7, l: [1000, 1000, 1000] }, '2x2': { n: 1, w: 1, ms: 0, f: 0, t: 8, l: [-700] } };
+  const m = mergeMostAnswered(a, b);
+  same(m['7x4'], a['7x4']);   // never a mix of two copies: the last times belong to their counters
+  same(m['5x5'], b['5x5']);
+  same(m['2x2'], b['2x2']);
+  same(mergeMostAnswered(null, b), b);
+  same(mergeMostAnswered(a, undefined), a);
+  same(mergeMostAnswered('x', [1]), {});
+});
+
+test('mergeMostAnswered is monotone and never throws on a broken entry', () => {
+  for (let i = 0; i < 200; i++) {
+    const a = factStore(), b = factStore(), m = mergeMostAnswered(a, b);
+    for (const side of [a, b]) for (const [id, e] of Object.entries(side)) assert.ok(m[id].n >= e.n, `${id} lost answers`);
+    for (const id of Object.keys(m)) assert.ok(id in a || id in b);
+  }
+  const rec = { n: 2, t: 1 };
+  same(mergeMostAnswered({ a: null, b: 3, c: rec, d: 5 }, { a: rec, b: rec, c: 'x', d: 7 }), { a: rec, b: rec, c: rec, d: 7 });
+  same(mergeMostAnswered({ d: 7 }, { d: 5 }), { d: 7 });
+});
 
 test('every sync rule named in the registry has a strategy', () => {
   for (const e of REGISTRY) if (e.sync) assert.equal(typeof STRATEGIES[e.sync], 'function', `${e.id} → ${e.sync}`);

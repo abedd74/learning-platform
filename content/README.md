@@ -48,6 +48,23 @@ Common fields: `id`, `type`, `prompt {de, it?}`, optional `hint`, `explain` (sho
 
 New ids: `<idPrefix><topic>-<short-slug>` (e.g. `wal_arten-pottwal-zahnwal`); never reuse an old one.
 
+## A drill module (Einmaleins)
+
+```
+content/<module>/module.json      no topic files: the questions are worked out from its numbers
+```
+
+Listed in `index.json` with `"kind": "drill"`. A round is `round.size` questions, typed on a number pad as fast as the child can; the result is the time plus a penalty per mistake.
+
+| Field | Meaning |
+|---|---|
+| `id`, `name`, `icon`, `subject`, `grades`, `archive` | as for a quiz module |
+| `engine` | `"drill"` |
+| `tables` | the times tables in a round, e.g. `[2, 4, 5]` — add a number here to add a table for everyone |
+| `offer` | the tables a parent can switch on for one child (Eltern → Einstellungen) |
+| `factors` | `{from, to}` — each table is asked with these factors, in both orders (`7 · 4` and `4 · 7`) |
+| `round` | `{size, penaltySeconds, fastSeconds, slowSeconds, showAnswerMs}` — questions per round, seconds added per mistake, "quick" is below `fastSeconds`, "slow" from `slowSeconds`, how long the right answer is shown after a mistake |
+
 ## The noun pack (Deutsch mit Ella, Wort-Regen)
 
 ```

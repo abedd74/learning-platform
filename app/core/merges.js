@@ -169,6 +169,25 @@ export function mergeErrorLog(a, b) {
   return merged.slice(-ERROR_LOG_MAX);
 }
 
+/**
+ * Numbers per practised item {itemId: {n, t, …}} (mul_facts_<P>): per item the copy with
+ * more answers (n) wins whole; on a tie the later one (t), then a fixed order — so every
+ * device ends with the same copy and an item never loses answers.
+ */
+export function mergeMostAnswered(a, b) {
+  const isRec = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const out = Object.assign({}, isRec(a) ? a : {});
+  for (const [k, e] of Object.entries(isRec(b) ? b : {})) {
+    const l = out[k];
+    // something that is not a record never wins over a record; two such are put in a fixed order
+    if (!isRec(e)) { if (l === undefined || (!isRec(l) && JSON.stringify(e) > JSON.stringify(l))) out[k] = e; continue; }
+    if (!isRec(l)) { out[k] = e; continue; }
+    const en = Number(e.n) || 0, ln = Number(l.n) || 0, et = Number(e.t) || 0, lt = Number(l.t) || 0;
+    out[k] = en !== ln ? (en > ln ? e : l) : et !== lt ? (et > lt ? e : l) : (JSON.stringify(e) > JSON.stringify(l) ? e : l);
+  }
+  return out;
+}
+
 /** Strategy name (as used in the storage registry) → function. */
 export const STRATEGIES = Object.freeze({
   max: mergeMax,
@@ -181,4 +200,5 @@ export const STRATEGIES = Object.freeze({
   newest: mergeNewest,
   profiles: mergeProfiles,
   errorLog: mergeErrorLog,
+  mostAnswered: mergeMostAnswered,
 });

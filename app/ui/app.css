@@ -266,3 +266,43 @@ pre.log { white-space: pre-wrap; word-break: break-word; font-size: 12px; backgr
 @keyframes wr-rise { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
 .wr-boom { position: absolute; pointer-events: none; animation: wr-boom .65s var(--ease) both; }
 @keyframes wr-boom { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+
+/* ── the speed drill (Einmaleins): a question, a big number pad, the result ── */
+.drill { max-width: calc(500px + var(--gutter) + var(--gutter-r)); gap: var(--gap-m); }
+.drill .topbar { flex: none; }
+.drill-q { flex: none; display: grid; gap: 6px; justify-items: center; padding: 22px 14px 14px; border: 3px solid transparent; transition: background var(--dur-fast), border-color var(--dur-fast); }
+.drill-line { display: flex; align-items: baseline; justify-content: center; gap: .28em; font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 13vw, 64px); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drill-answer { min-width: 1.9em; padding: 0 .12em; text-align: center; border-bottom: 5px solid var(--accent); color: var(--accent); }
+.drill-answer.empty { color: var(--muted); border-bottom-color: var(--line); }
+.drill-note { min-height: 3em; text-align: center; font-weight: 700; font-size: 15px; line-height: 1.5; }
+.drill-q.right { background: var(--ok-soft); border-color: var(--ok); }
+.drill-q.right .drill-answer { color: var(--ink); border-bottom-color: var(--ok); }
+.drill-q.wrong { background: var(--warn-soft); border-color: var(--warn); }
+.drill-q.wrong .drill-answer { color: var(--ink); border-bottom-color: var(--warn); }
+.drill-pad { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drill-key { min-height: clamp(58px, 12vh, 100px); border: 0; border-radius: var(--radius-s); background: var(--card); box-shadow: var(--shadow); color: var(--ink); cursor: pointer;
+  font-family: var(--font-display); font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.drill-key:active { transform: scale(.95); background: var(--accent-soft); }
+.drill-key.ok { background: var(--accent); color: var(--accent-ink); font-size: 34px; }
+.drill-key.del { color: var(--ink-soft); }
+.drill-key:disabled { opacity: .45; cursor: default; }
+.drill-pad[inert] .drill-key { opacity: .45; }
+.drill-record { font-family: var(--font-display); font-weight: 700; font-size: 22px; text-align: center; }
+.drill-last .chip.best, .chip.best { background: var(--warn-soft); }
+.drill-end .drill-cheer { position: relative; font-size: 72px; line-height: 1; }
+.drill-end.record .drill-cheer { animation: drill-bounce var(--dur-slow) var(--ease) both; }
+.drill-cheer i { position: absolute; left: 50%; top: 50%; font-style: normal; font-size: 22px; opacity: 0; animation: drill-burst 1100ms var(--ease) var(--d, 0ms) both; }
+.drill-result { font-size: clamp(44px, 12vw, 60px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.drill-sum { font-weight: 800; font-size: 17px; }
+.drill-missed { width: 100%; box-sizing: border-box; font-weight: 700; }
+.drill-tables { gap: 8px 18px; }
+@keyframes drill-bounce { 0% { transform: scale(.3); } 55% { transform: scale(1.25); } 100% { transform: none; } }
+@keyframes drill-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .drill-cheer i { display: none; } }
+/* a phone on its side, or any low window: the question and the pad side by side */
+@media (max-height: 560px) and (min-width: 560px) {
+  .drill { max-width: calc(820px + var(--gutter) + var(--gutter-r)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; }
+  .drill .topbar { grid-column: 1 / -1; }
+  .drill-key { min-height: 52px; }
+  .drill-line { font-size: 44px; }
+}

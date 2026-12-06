@@ -135,3 +135,18 @@ test('the noun pack: a missing file is reported', () => {
   const r = run(nounPack({ 'nouns/pack.json': { id: 'nouns', srs: { intervals: [0, 1] }, files: { nouns: 'nouns.json', categories: 'categories.json', templates: 'nope.json', paths: {}, wortbau: 'wortbau.json' } } }));
   assert.match(r.errors.join('\n'), /nope\.json missing/);
 });
+
+test('a drill module: numbers instead of topics; tables, factors and round values are checked', () => {
+  const drill = (extra = {}) => ({ id: 'einmaleins', name: T('Einmaleins', 'Le tabelline'), engine: 'drill', grades: [2], tables: [2, 4, 5], factors: { from: 1, to: 10 }, ...extra });
+  const ok = run({ 'einmaleins/module.json': drill() });
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.modules, 1);
+  assert.equal(ok.items, 0);
+  const bad = run({
+    'einmaleins/module.json': drill({ tables: [2, 'vier'], grades: ['2'] }),
+    'mal/module.json': drill({ topics: [], round: { size: 0 } }),
+    'plus/module.json': (({ tables, ...rest }) => ({ ...rest, id: 'plus' }))(drill()),
+  });
+  const m = bad.errors.join('\n');
+  for (const re of [/"tables" must be a list of whole numbers/, /grades must be whole numbers/, /differs from folder "mal"/, /a drill module has no topics/, /round\.size/, /plus\/module\.json: missing "tables"/]) assert.match(m, re);
+});

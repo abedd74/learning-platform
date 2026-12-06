@@ -1,6 +1,6 @@
 {
- "version": "2026.12.06-25e463d",
- "hash": "25e463dcd0ab7f47e7585e171c042211a6243025998222534b29148ba5f23cb5",
+ "version": "2026.12.06-d0e4304",
+ "hash": "d0e4304148b251755b518425a8cbe2719e8b00457130cedda3dd0fe73fedd192",
  "files": [
   "boot.js",
   "core/audio.js",
@@ -19,6 +19,8 @@
   "core/sync.js",
   "core/time.js",
   "core/version.js",
+  "engines/drill/index.js",
+  "engines/drill/logic.js",
   "engines/ella/badges.js",
   "engines/ella/concepts.js",
   "engines/ella/index.js",

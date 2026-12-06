@@ -1,0 +1,15 @@
+{
+  "id": "einmaleins",
+  "name": { "de": "Einmaleins", "it": "Le tabelline" },
+  "icon": "🧮",
+  "subject": { "de": "Mathematik", "it": "Matematica" },
+  "grades": [2],
+  "archive": false,
+  "engine": "drill",
+  "about": "A speed drill: the questions are worked out from the tables below, not written as cards. 'tables' are the times tables in a round (each with the factors 'from' to 'to', in both orders); 'offer' are the tables a parent can switch on for a child under Eltern → Einstellungen. To add a table for everyone, add it to 'tables'.",
+  "source": "Einmaleins-Reihen der Klasse 2 (Dezember 2026)",
+  "tables": [2, 4, 5],
+  "offer": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "factors": { "from": 1, "to": 10 },
+  "round": { "size": 10, "penaltySeconds": 5, "fastSeconds": 3, "slowSeconds": 5, "showAnswerMs": 2000 }
+}

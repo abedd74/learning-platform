@@ -15,6 +15,8 @@ export function practisedDays(store, profile) {
   const out = {};
   for (const [d, v] of Object.entries(store.get(K.gramDays(profile), {}) || {})) if ((v?.a || 0) > 0) out[d] = { a: v.a };
   for (const [d, v] of Object.entries(store.get(K.planDays(profile), {}) || {})) if ((v?.a || 0) > 0) out[d] = { a: (out[d]?.a || 0) + v.a };
+  // a finished round of the speed drill is practice too
+  for (const r of Object.values(store.get(K.drillRounds(profile), {}) || {})) if (r?.day && (r.n || 0) > 0) out[r.day] = { a: (out[r.day]?.a || 0) + r.n };
   return out;
 }
 
@@ -45,10 +47,13 @@ export async function renderHome(root, ctx) {
   todayCard.appendChild(el('div', { class: 'row spread' }, el('span', { class: 'eyebrow' }, i18n.t('home.today')),
     el('span', { class: 'streak' }, n ? `🔥 ${n === 1 ? i18n.t('home.streak.one') : i18n.t('home.streak', { n })}` : `✨ ${i18n.t('home.streak.none')}`)));
   const big = dueTotal || newInSession;
-  const what = dueTotal === 0 ? (newInSession ? i18n.t('home.waiting.new', { n: newInSession }) : i18n.t('home.waiting.none')) : dueTotal === 1 ? i18n.t('home.waiting.one') : i18n.t('home.waiting', { n: dueTotal });
+  // a child whose topics hold no cards, but a speed drill (the times tables): the Heute card belongs to the drill
+  const drill = planned.cards.length === 0 ? ctx.activeModules().find(m => m.engine === 'drill') || null : null;
+  const drillToday = drill?.todayLine?.() || null;
+  const what = drillToday ? drillToday.what : dueTotal === 0 ? (newInSession ? i18n.t('home.waiting.new', { n: newInSession }) : i18n.t('home.waiting.none')) : dueTotal === 1 ? i18n.t('home.waiting.one') : i18n.t('home.waiting', { n: dueTotal });
   const modulesLine = planned.cards.length ? [...new Set(planned.cards.map(c => ctx.moduleName(c.module)))].join(' · ') : '';
-  todayCard.appendChild(el('div', { class: 'plan' }, el('span', { class: 'big' }, big ? String(big) : '✨'),
-    el('div', {}, el('div', { class: 'what' }, what), el('div', { class: 'soft' }, [dueTotal && newInSession ? i18n.t('home.new', { n: newInSession }) : null, modulesLine].filter(Boolean).join(' · ')))));
+  todayCard.appendChild(el('div', { class: 'plan' }, el('span', { class: 'big' }, drill ? drill.icon : big ? String(big) : '✨'),
+    el('div', {}, el('div', { class: 'what' }, what), el('div', { class: 'soft' }, drillToday ? drillToday.sub : [dueTotal && newInSession ? i18n.t('home.new', { n: newInSession }) : null, modulesLine].filter(Boolean).join(' · ')))));
   // week strip: Monday … Sunday of this week
   const monday = addDays(today, -weekday(today));
   const week = el('div', { class: 'week' });
@@ -63,6 +68,8 @@ export async function renderHome(root, ctx) {
     // a child whose class has no topics yet (the old app showed her the game only): the big button leads to the game
     const g = GAMES[0];
     todayCard.appendChild(el('button', { class: 'btn primary', type: 'button', style: { width: '100%' }, onClick: () => ctx.go('game', { id: g.id }) }, `${g.icon} ${i18n.t('home.play', { name: g.name.de })}`));
+  } else if (drill) {
+    todayCard.appendChild(el('button', { class: 'btn primary', type: 'button', style: { width: '100%' }, onClick: () => ctx.go('module', { id: drill.id }) }, `${drill.icon} ${i18n.t('home.practise', { name: drill.name.de })}`));
   } else {
     todayCard.appendChild(el('button', { class: 'btn primary', type: 'button', style: { width: '100%' }, disabled: planned.cards.length === 0,
       onClick: () => ctx.startSession({ cards: () => ctx.allCards(), module: 'mixed', mode: 'mixed', grammar: true }) }, reached ? i18n.t('home.goal.done') : i18n.t('home.go')));
@@ -82,7 +89,7 @@ export async function renderHome(root, ctx) {
     const sum = own ? summarize(own, today, srsConfig(m.srs || {})) : m.summary?.(ctx) || { total: 0, mastered: 0, due: 0 };
     const total = m.engine === 'quiz' ? m.count : sum.total;
     const p = total ? Math.round(100 * sum.mastered / total) : 0;
-    const sub = sum.due ? i18n.t('module.due', { n: sum.due }) : i18n.t('module.mastered', { n: sum.mastered, total });
+    const sub = m.tileLine?.(ctx) ?? (sum.due ? i18n.t('module.due', { n: sum.due }) : i18n.t('module.mastered', { n: sum.mastered, total }));
     tiles.appendChild(el('button', { class: 'tile', type: 'button', onClick: () => ctx.go('module', { id: m.id }) },
       el('span', { class: 'mascot', style: { background: m.tint || 'var(--card-tint)' } }, m.icon), el('span', { class: 't' }, m.name.de),
       el('span', { class: 'foot' }, el('span', { class: 's' }, sub), el('span', { class: 'ring', style: { '--p': String(p) } }))));

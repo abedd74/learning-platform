@@ -44,9 +44,12 @@ export async function renderEltern(root, ctx, tab = 'overview') {
     body.appendChild(el('div', { class: 'facts' },
       fact(todayRec.a || 0, 'Antworten heute'), fact(sum('a'), 'Antworten, 7 Tage'), fact(streak(practised, today), 'Tage in Folge'),
       fact(Math.round(sum('ms') / 60000), 'Minuten, 7 Tage'), fact(sum('n'), 'neue Karten, 7 Tage'), fact(todayRec.c && todayRec.a ? `${Math.round(100 * todayRec.c / todayRec.a)} %` : '–', 'richtig beim 1. Versuch, heute')));
+    // the speed drills: rounds day by day, the slowest questions (first: they need no content files)
+    for (const m of ctx.modules) { const sec = m.parentOverview?.(child); if (sec) body.appendChild(sec); }
     const table = el('table', { class: 'table' }, el('thead', {}, el('tr', {}, ...['Modul', 'Karten', 'gemeistert', 'fällig', 'Kletten'].map(h => el('th', {}, h)))));
     const tb = el('tbody', {});
     for (const m of ctx.modules) {
+      if (m.engine === 'drill') continue;   // no cards and no boxes: it has its own section below
       const srsKey = m.engine === 'ella' ? K.gramSrs(child) : K.quizSrs(child);
       const all = store.get(srsKey, {}) || {};
       let recs = all;
@@ -175,7 +178,7 @@ export async function renderEltern(root, ctx, tab = 'overview') {
     const today = todayOf();
     let rows = 0;
     for (const p of profiles) {
-      const mods = ctx.modules.filter(m => !m.archive && (!p.grade || !Array.isArray(m.grades) || !m.grades.length || m.grades.includes(p.grade)));
+      const mods = ctx.modules.filter(m => !m.archive && m.engine !== 'drill' && (!p.grade || !Array.isArray(m.grades) || !m.grades.length || m.grades.includes(p.grade)));
       for (const m of mods) {
         rows++;
         const plan = () => store.get(K.plan(p.key), null);
@@ -192,6 +195,8 @@ export async function renderEltern(root, ctx, tab = 'overview') {
       }
     }
     if (rows) body.appendChild(tests);
+    // the speed drills: which tables are in a child's rounds
+    for (const m of ctx.modules) { const sec = m.parentSettings?.(profiles); if (sec) body.appendChild(sec); }
     body.appendChild(el('section', { class: 'card stack' }, el('span', { class: 'eyebrow' }, 'Über'), el('div', { class: 'soft' }, `Version ${ctx.version}. Inhalte und Technik: siehe docs/ im Repository.`),
       // credit required by the map's licence (content/ATTRIBUTION.md)
       el('div', { class: 'soft' }, 'Karte der Bundesländer: nach David Liuzzo, Wikimedia Commons, Lizenz CC BY-SA 2.0 DE; vereinfacht und neu eingefärbt.')));

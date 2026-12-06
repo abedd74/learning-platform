@@ -166,6 +166,115 @@ test('Wort-Regen starts and ends', async () => {
   assert.deepEqual(errors, []);
 });
 
+/** Play the drill round that is on screen: read each question, type its answer on the pad (one wrong on purpose), ✓. */
+async function drillRound({ wrongAt = -1, keyboard = false, stopAfter = Infinity } = {}) {
+  const tasks = [];
+  while (tasks.length < stopAfter && await page.$('.drill-pad')) {
+    const m = /^(\d+) · (\d+) =$/.exec((await page.textContent('.drill-task')).trim());
+    assert.ok(m, 'a question like "7 · 4 ="');
+    tasks.push(`${m[1]}x${m[2]}`);
+    const typed = String(Number(m[1]) * Number(m[2]) + (tasks.length - 1 === wrongAt ? 1 : 0));
+    await wait(120);
+    if (keyboard) { await page.keyboard.type(typed); await page.keyboard.press('Enter'); }
+    else { for (const ch of typed) await page.locator(`.drill-key[data-key="${ch}"]`).click(); await page.locator('.drill-key.ok').click(); }
+    assert.ok(tasks.length <= 30, 'the round ends');
+    // the next question (after a mistake the right answer stays for two seconds), or the result
+    await page.waitForFunction(shown => { const pad = document.querySelector('.drill-pad'); return !pad || (!pad.inert && document.querySelector('.drill-task').textContent.trim() !== shown) || false; }, `${m[1]} · ${m[2]} =`, { timeout: 6000 }).catch(() => {});
+    await wait(60);
+  }
+  return tasks;
+}
+
+test('the speed drill: ten questions on the number pad, a mistake costs 5 s and comes back, result and record are kept', async () => {
+  const stored = () => page.evaluate(() => ({ rounds: Object.values(JSON.parse(localStorage.getItem('mul_rounds_Testkind') || '{}')), facts: JSON.parse(localStorage.getItem('mul_facts_Testkind') || '{}') }));
+  await page.evaluate(() => { location.hash = '#/home'; });
+  await wait(600);
+  assert.equal(await page.locator('.folded .mini', { hasText: 'Einmaleins' }).count(), 1, 'for a child of class 4 the drill of class 2 is with the other classes');
+  await page.evaluate(() => { location.hash = '#/module/einmaleins'; });
+  await wait(400);
+  const start = await page.textContent('.drill-start');
+  assert.match(start, /Reihen: 2 · 4 · 5/);
+  assert.match(start, /Noch kein Rekord/);
+  await page.click('.drill-go');
+  await wait(300);
+  assert.equal(await page.evaluate(() => location.hash), '#/game/einmaleins');
+  assert.equal(await page.locator('.drill-key').count(), 12, 'the pad: ten digits, delete, ✓');
+  assert.ok(await page.evaluate(() => document.querySelector('.drill-key.ok').disabled), '✓ waits for a digit');
+  const first = await drillRound({ wrongAt: 1 });
+  assert.equal(first.length, 11, 'ten questions and the missed one again');
+  assert.equal(new Set(first.slice(0, 10)).size, 10, 'no question twice');
+  assert.equal(first[10], first[1], 'the missed question comes back at the end');
+  for (const id of first) { const [a, b] = id.split('x').map(Number); assert.ok([2, 4, 5].includes(a) || [2, 4, 5].includes(b), id); assert.ok(a >= 1 && a <= 10 && b >= 1 && b <= 10, id); }
+  await wait(400);
+  let end = await page.evaluate(() => document.querySelector('.drill-end').innerText);
+  assert.match(end, /erster Rekord/);
+  assert.match(end, /1 Fehler \(\+5 s\)/);
+  assert.match(end, /Merk dir:/);
+  assert.ok(!/null|undefined|NaN/.test(end), end);
+  let st = await stored();
+  assert.equal(st.rounds.length, 1);
+  const r1 = st.rounds[0];
+  assert.deepEqual({ n: r1.n, err: r1.err, set: r1.set, penalty: r1.res - r1.ms }, { n: 10, err: 1, set: '2,4,5', penalty: 5000 });
+  assert.equal(Object.keys(st.facts).length, 10, 'numbers for the ten questions');
+  assert.deepEqual([st.facts[first[1]].w, st.facts[first[1]].n, st.facts[first[1]].l[0] < 0], [1, 1, true], 'the first answer counts: wrong');
+
+  await page.click('.drill-again');
+  await wait(300);
+  const second = await drillRound({ keyboard: true });
+  assert.equal(second.length, 10, 'a keyboard works too: digits and Enter');
+  await wait(400);
+  end = await page.evaluate(() => document.querySelector('.drill-end').innerText);
+  assert.match(end, /Neuer Rekord/, 'no mistake and no waiting: quicker than the first round');
+  assert.match(end, /kein Fehler/);
+  st = await stored();
+  assert.equal(st.rounds.length, 2);
+
+  // a round that is left with ✕ is not kept
+  await page.click('.drill-again');
+  await wait(300);
+  await drillRound({ stopAfter: 2 });
+  await page.click('.drill .icon-btn');
+  await wait(400);
+  assert.equal(await page.evaluate(() => location.hash), '#/module/einmaleins');
+  assert.equal((await stored()).rounds.length, 2);
+  assert.match(await page.textContent('.drill-start'), /Dein Rekord: \d+,\d s/);
+  assert.equal(await page.locator('.drill-last .chip').count(), 2);
+  assert.equal(await page.locator('.drill-last .chip.best').count(), 1);
+
+  // the parents: the rounds of the day, and which tables are in a child's rounds
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(600);
+  await page.locator('.tabs button', { hasText: 'Testkind' }).click();
+  await wait(900);
+  const parents = await page.evaluate(() => document.querySelector('.drill-parents')?.innerText || '');
+  assert.match(parents, /Rekord \d+,\d s/);
+  assert.match(parents, /Langsamste Aufgaben/i);
+  await page.locator('.tabs button', { hasText: 'Einstellungen' }).click();
+  await wait(400);
+  const box = n => page.locator(`.drill-settings input[aria-label="Testkind: Reihe ${n}"]`);
+  const tables = () => page.evaluate(() => JSON.parse(localStorage.getItem('mul_set_Testkind') || 'null')?.tables || null);
+  assert.equal(await tables(), null, 'nothing chosen yet: the list of the module');
+  assert.deepEqual([await box(2).isChecked(), await box(4).isChecked(), await box(5).isChecked(), await box(10).isChecked()], [true, true, true, false]);
+  await box(10).check();
+  assert.deepEqual(await tables(), [2, 4, 5, 10]);
+  for (const n of [2, 4, 5]) await box(n).uncheck();
+  assert.deepEqual(await tables(), [10]);
+  await box(10).click();
+  await wait(100);
+  assert.deepEqual([await tables(), await box(10).isChecked()], [[10], true], 'one table always stays');
+  await page.evaluate(() => { location.hash = '#/module/einmaleins'; });
+  await wait(400);
+  assert.match(await page.textContent('.drill-start'), /Reihen: 10.*Noch kein Rekord/s, 'other tables, their own record');
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(500);
+  await page.locator('.tabs button', { hasText: 'Einstellungen' }).click();
+  await wait(400);
+  for (const n of [2, 4, 5]) await box(n).check();
+  await box(10).uncheck();
+  assert.deepEqual(await tables(), [2, 4, 5]);
+  assert.deepEqual(errors, []);
+});
+
 test('the parents\' screens open; the expected keys exist under their real names', async () => {
   await page.evaluate(() => { location.hash = '#/eltern'; });
   await wait(500);
@@ -214,5 +323,34 @@ test('the preview shell still works beside the real app, on a copy in its own na
   assert.ok((await page.$$('.avatar:not(.new)')).length >= 2, 'the picker shows the children again');
   assert.ok(await page.evaluate(() => !!localStorage.getItem('next_family_profiles') && !!localStorage.getItem('next_app_migrated')), 'profiles entry and marker are back');
   assert.deepEqual(await live(), before, 'still nothing of the real app touched');
+  assert.deepEqual(errors, []);
+});
+
+test('a child of class 2: the Heute card and its big button belong to the times tables', async () => {
+  await page.goto(url + 'index.html', { waitUntil: 'networkidle' });
+  await wait(600);
+  await page.evaluate(() => { location.hash = '#/welcome'; });
+  await wait(400);
+  await page.click('.avatar.new');
+  await page.fill('#profile-name', 'Zweitkind');
+  await page.selectOption('#profile-grade', '2');
+  await page.click('.btn.primary');
+  await wait(700);
+  assert.equal(await page.evaluate(() => location.hash), '#/home');
+  assert.match(await page.textContent('.today .plan'), /10 Aufgaben/);
+  assert.equal(await page.locator('.tiles .tile', { hasText: 'Einmaleins' }).count(), 1, 'the tile');
+  assert.match(await page.textContent('.today .btn.primary'), /Einmaleins üben/);
+  await page.click('.today .btn.primary');
+  await wait(400);
+  assert.equal(await page.evaluate(() => location.hash), '#/module/einmaleins');
+  await page.click('.drill-go');
+  await wait(300);
+  assert.equal((await drillRound()).length, 10);
+  await wait(400);
+  await page.locator('.drill-end .btn', { hasText: 'Fertig' }).click();
+  await wait(600);
+  assert.match(await page.textContent('.today'), /1 Tag in Folge/, 'a round of the drill is a day practised');
+  assert.match(await page.textContent('.today .plan'), /Dein Rekord: \d+,\d s/);
+  assert.ok(await page.evaluate(() => !!localStorage.getItem('mul_rounds_Zweitkind') && !localStorage.getItem('plan_days_Zweitkind')), 'her rounds under her name; the planner\'s day counters are not touched');
   assert.deepEqual(errors, []);
 });

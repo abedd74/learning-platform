@@ -49,6 +49,9 @@ This document is the contract. The table below is generated from the registry in
 | `app_migrated` | device | v2 | none (device-local) | {oldProfiles: day} — what this device has taken over from the old app, once |
 | `app_staging` | device | v2 | none (device-local) | {copied: day, n, sync?} — preview only: this device's learning data was copied into the preview once; sync = the cloud test with a test family is on |
 | `app_settings` | device | v2 | none (device-local) | {sound, italian, parentPin?} — device settings |
+| `mul_rounds_<P>` | profile | v2 | `deepUnion` | {roundId: {ts, day, set, n, ms, err, res, fast}} — finished rounds: the tables ("2,4,5"), questions, time in ms, mistakes, result in ms (time + penalty), answers under 3 s; the last 300 and the best of every set |
+| `mul_facts_<P>` | profile | v2 | `mostAnswered` | {"<a>x<b>": {n, w, ms, f, t, l}} — per question: first answers, wrong ones, ms of the right ones, answers under 3 s, time of the last answer, the last 3 answer times in ms (negative = wrong) |
+| `mul_set_<P>` | profile | v2 | `newest` | {updatedAt, tables} — the tables a parent chose for this child; absent = the list of the module |
 <!-- keys:end -->
 
 ## Differences the children will not notice, written down anyway

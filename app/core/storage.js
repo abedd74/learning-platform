@@ -106,6 +106,17 @@ export const REGISTRY = [
   { id: 'appSettings',    re: /^app_settings$/, build: () => 'app_settings',
     sync: null, scope: 'device', since: 2,
     shape: '{sound, italian, parentPin?} — device settings' },
+
+  // ── the speed drill (Einmaleins), December 2026 ─────────────────────────
+  { id: 'drillRounds',    re: /^mul_rounds_(.+)$/, build: p => `mul_rounds_${p}`,
+    sync: 'deepUnion', scope: 'profile', since: 2,
+    shape: '{roundId: {ts, day, set, n, ms, err, res, fast}} — finished rounds: the tables ("2,4,5"), questions, time in ms, mistakes, result in ms (time + penalty), answers under 3 s; the last 300 and the best of every set' },
+  { id: 'drillFacts',     re: /^mul_facts_(.+)$/, build: p => `mul_facts_${p}`,
+    sync: 'mostAnswered', scope: 'profile', since: 2,
+    shape: '{"<a>x<b>": {n, w, ms, f, t, l}} — per question: first answers, wrong ones, ms of the right ones, answers under 3 s, time of the last answer, the last 3 answer times in ms (negative = wrong)' },
+  { id: 'drillSet',       re: /^mul_set_(.+)$/, build: p => `mul_set_${p}`,
+    sync: 'newest', scope: 'profile', since: 2,
+    shape: '{updatedAt, tables} — the tables a parent chose for this child; absent = the list of the module' },
 ];
 
 const byId = Object.fromEntries(REGISTRY.map(e => [e.id, e]));
