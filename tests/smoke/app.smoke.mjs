@@ -97,15 +97,17 @@ test('a question with a picture waits for its picture; one that does not load is
     return { fig: fig ? (fig.className || 'shown') : 'none', svg: !!fig?.querySelector('svg'), waiting: document.querySelectorAll('.await-figure').length, counter: document.querySelector('.counter')?.textContent, sheet: !!document.querySelector('.sheet'), srs };
   });
   const openMaps = async () => { await page.evaluate(() => { location.hash = '#/module/germany'; }); await wait(500); await page.locator('.topic', { hasText: 'Karte' }).first().click(); };
+  // the daily training before this test may have asked a map card or two: what counts here is that the number does not move
+  const base = (await state()).srs;
   // with the pictures there: the map is on the card, the answers are free
   await openMaps();
   await wait(500);
-  assert.deepEqual(await state(), { fig: 'shown', svg: true, waiting: 0, counter: '1 / 10', sheet: false, srs: 0 });
+  assert.deepEqual(await state(), { fig: 'shown', svg: true, waiting: 0, counter: '1 / 10', sheet: false, srs: base });
   await page.click('.session-bar .icon-btn'); await wait(150); await page.locator('.quit .btn:not(.ghost)').click(); await wait(400);
   // without them (and with nothing kept from before: a new visit)
   picturesDown = true;
   await page.reload({ waitUntil: 'networkidle' });
-  await page.locator('.avatar:not(.new)').first().click(); await wait(500);
+  await page.locator('.avatar', { hasText: 'Testkind' }).click(); await wait(500);   // the same child again: the picker also shows the children of the old page
   await openMaps();
   await wait(3200);                      // three tries
   let st = await state();
@@ -113,12 +115,12 @@ test('a question with a picture waits for its picture; one that does not load is
   await page.locator('.answers .answer').first().click({ force: true }).catch(() => {});   // a tap on a waiting answer does nothing
   await wait(200);
   st = await state();
-  assert.deepEqual([st.sheet, st.srs], [false, 0]);
+  assert.deepEqual([st.sheet, st.srs], [false, base]);
   // leave the question out: the next card, and nothing is booked
   await page.locator('.question figure .btn.ghost').click();
   await wait(3200);
   st = await state();
-  assert.deepEqual([st.fig, st.counter, st.srs], ['failed', '2 / 10', 0]);
+  assert.deepEqual([st.fig, st.counter, st.srs], ['failed', '2 / 10', base]);
   // the Wi-Fi is back: "Nochmal versuchen" brings the map and frees the answers
   picturesDown = false;
   await page.locator('.question figure .btn:not(.ghost)').click();
@@ -126,7 +128,7 @@ test('a question with a picture waits for its picture; one that does not load is
   st = await state();
   assert.deepEqual([st.fig, st.svg, st.waiting], ['shown', true, 0]);
   await answerOne();
-  assert.equal((await state()).srs, 1);
+  assert.equal((await state()).srs, base + 1);
   await page.click('.session-bar .icon-btn'); await wait(150); await page.locator('.quit .btn:not(.ghost)').click(); await wait(400);
   // the parents' error list knows about it; the browser's own "could not load" lines are expected here
   const logged = await page.evaluate(() => JSON.parse(localStorage.getItem('app_errors') || '[]').filter(e => /Bild .* nicht geladen/.test(e.msg)).length);
