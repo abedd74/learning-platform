@@ -15,6 +15,7 @@ import { today as todayOf } from './core/time.js';
 import { listProfiles, getProfile, currentProfileKey, setCurrentProfile, adoptLegacyProfiles, parseOldProfiles, completeFromOldApp, PROVISIONAL } from './core/profiles.js';
 import { STRINGS } from './ui/strings.js';
 import { el, mount } from './ui/dom.js';
+import { preloadFigures } from './ui/figures.js';
 import { renderWelcome } from './ui/screens/welcome.js';
 import { renderHome } from './ui/screens/home.js';
 import { renderModule } from './ui/screens/module.js';
@@ -162,6 +163,8 @@ export async function start({ version = 'dev' } = {}) {
       ctx.ellaStartMastered = ella ? ella.masteredNow() : 0;
       // concept bookkeeping belongs to the daily training only — a drill or a quiz round never moved a concept (old trainer)
       live.after = after || (ella && grammar ? sum => ella.afterTraining(sum, ctx.ellaStartMastered) : null);
+      // the pictures of this round, fetched before their cards come up
+      preloadFigures(list.map(it => it.question?.media?.figure).filter(Boolean).map(f => new URL(f, ctx.assetsBase).href));
       live.session = createSession({ items: list, profile: ctx.profile.key, store, today, module, mode, label });
       router.navigate(['session']);
     },

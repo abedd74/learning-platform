@@ -3,6 +3,7 @@
 import { el, mount, clear, bilingual, icon } from '../dom.js';
 import { horizon } from '../horizon.js';
 import { renderAnswer, instructionKey } from '../../engines/quiz/render.js';
+import { loadFigure } from '../figures.js';
 
 export function renderSessionScreen(root, ctx, session, { onDone, onQuit }) {
   const { i18n, audio } = ctx;
@@ -58,16 +59,59 @@ export function renderSessionScreen(root, ctx, session, { onDone, onQuit }) {
     bubble.textContent = `${topicLabel ? topicLabel + ' · ' : ''}${cur.rehearsal ? i18n.t('session.again') : i18n.t('session.think')}`;
     paintProgress();
     clear(body);
-    body.appendChild(questionCard(q, ctx, mod));
+    const card = questionCard(q, ctx, mod);
+    body.appendChild(card);
     answerUi = renderAnswer(q, { i18n, rng: Math.random, cycleSteps: mod?.cycleSteps, onAnswer: response => handle(response, q) });
-    body.appendChild(el('div', { class: 'enter' }, answerUi.node));
+    const answers = el('div', { class: 'enter' }, answerUi.node);
+    body.appendChild(answers);
     // the way out of every card: "Weiß ich nicht" shows the solution and goes on (the card comes back later)
     skipRow = el('div', { class: 'skip-row' }, el('button', { class: 'btn ghost small skip', type: 'button', onClick: () => conclude(session.giveUp(), undefined, q) },
       bilingual({ de: i18n.t('session.skip'), it: i18n.it('session.skip') })));
     body.appendChild(skipRow);
+    if (q.media?.figure) awaitFigure(card.querySelector('figure'), q, [answers, skipRow]);
     settleFrame();
     if (q.type === 'gender' && q.noun) audio.speak({ clip: `w_${audio.slug(q.noun.de)}`, text: q.noun.de });
     col.scrollTop = 0;
+  }
+
+  /**
+   * A question with a picture is asked only once the picture is there: until then the answers wait.
+   * When it cannot be loaded the card says so, offers another try, and lets the child leave the
+   * question out — nothing is counted for a question she could not see.
+   */
+  function awaitFigure(fig, q, waiting) {
+    const cur = session.current();
+    const here = () => session.current()?.index === cur?.index && fig.isConnected;
+    const lock = on => { for (const n of waiting) { if (n) { n.classList.toggle('await-figure', on); n.inert = on; } } };
+    const load = () => {
+      lock(true);
+      clear(fig);
+      fig.className = 'loading';
+      // the words appear only when the picture takes a moment — most of the time it is there at once
+      const note = el('div', { class: 'figure-note late' }, i18n.t('session.figure.loading'));
+      fig.appendChild(note);
+      loadFigure(new URL(q.media.figure, ctx.assetsBase).href).then(svg => {
+        if (!here()) return;
+        const t = document.createElement('template');
+        t.innerHTML = svg;
+        const s = t.content.querySelector('svg');
+        if (!s) throw new Error('keine SVG-Datei');
+        clear(fig);
+        fig.className = '';
+        fig.appendChild(s);
+        lock(false);
+      }).catch(err => {
+        try { ctx.errors?.record(new Error(`Bild "${q.media.figure}" nicht geladen: ${err?.message || err}`)); } catch {}
+        if (!here()) return;
+        clear(fig);
+        fig.className = 'failed';
+        fig.append(el('div', { class: 'figure-note' }, bilingual({ de: i18n.t('session.figure.failed'), it: i18n.it('session.figure.failed') })),
+          el('div', { class: 'row center' },
+            el('button', { class: 'btn small', type: 'button', onClick: load }, i18n.t('session.figure.retry')),
+            el('button', { class: 'btn small ghost', type: 'button', onClick: () => { if (here()) { session.pass(); show(); } } }, i18n.t('session.figure.pass'))));
+      });
+    };
+    load();
   }
 
   function handle(response, q) {
@@ -144,9 +188,7 @@ function questionCard(q, ctx, mod) {
     return card;
   }
   if (q.media?.figure) {
-    const fig = el('figure', {});
-    fetch(new URL(q.media.figure, ctx.assetsBase).href).then(r => r.text()).then(svg => { const t = document.createElement('template'); t.innerHTML = svg; const s = t.content.querySelector('svg'); if (s) fig.appendChild(s); }).catch(() => {});
-    card.appendChild(fig);
+    card.appendChild(el('figure', {}));   // filled by awaitFigure: the picture, or the word that it is missing
   }
   if (q.type === 'bool') {
     card.appendChild(el('div', { class: 'soft' }, i18n.t('session.says', { name: mod?.mascot?.name || '' })));

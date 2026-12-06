@@ -136,6 +136,20 @@ export function createSession({
     return last;
   }
 
+  /**
+   * Leave the current card unanswered — for a card that cannot be asked (its
+   * picture did not load). Nothing is booked: no record, no points, no day
+   * counter; the card stays as it was and comes up again in a later round.
+   * Returns whether another card follows.
+   */
+  function pass() {
+    const cur = current();
+    if (!cur || finished) throw new Error('session: no current card');
+    if (attempt > 0 || last) throw new Error('session: the card is already answered');
+    index++; attempt = 0; last = null;
+    return index < queue.length;
+  }
+
   function next() {
     if (current() && attempt === 0) throw new Error('session: answer first');
     index++; attempt = 0; last = null;
@@ -193,7 +207,7 @@ export function createSession({
     return s;
   }
 
-  return { current, answer, giveUp, next, finish, summary, label, get finished() { return finished; }, get size() { return queue.length; } };
+  return { current, answer, giveUp, pass, next, finish, summary, label, get finished() { return finished; }, get size() { return queue.length; } };
 }
 
 /** Helper for callers: a card id for a quiz question. */

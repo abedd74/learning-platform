@@ -11,6 +11,7 @@ import { startServer } from '../../tools/serve.mjs';
 
 let server, url, browser, page;
 const errors = [];
+let picturesDown = false;   // a test switches the pictures off, as a tablet without Wi-Fi would have it
 
 before(async () => {
   ({ server, url } = await startServer({ port: 0 }));
@@ -19,7 +20,7 @@ before(async () => {
   page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
-  await page.route('**/*', r => { const u = new URL(r.request().url()); return (u.hostname === 'localhost' || u.hostname === '127.0.0.1') ? r.continue() : r.abort(); });
+  await page.route('**/*', r => { const u = new URL(r.request().url()); if (picturesDown && u.pathname.endsWith('.svg')) return r.abort(); return (u.hostname === 'localhost' || u.hostname === '127.0.0.1') ? r.continue() : r.abort(); });
 });
 after(async () => { await browser?.close(); server?.close(); });
 
@@ -87,6 +88,52 @@ test('a water-cycle topic session covers the diagram, order and pairs types', as
   await wait(500);
   await playSession();
   assert.deepEqual(errors, []);
+});
+
+test('a question with a picture waits for its picture; one that does not load is said, tried again or left out', async () => {
+  const state = () => page.evaluate(() => {
+    const fig = document.querySelector('.question figure');
+    const srs = Object.keys(localStorage).filter(k => k.startsWith('wq_srs_')).flatMap(k => Object.keys(JSON.parse(localStorage.getItem(k)))).filter(id => id.startsWith('de_karte')).length;
+    return { fig: fig ? (fig.className || 'shown') : 'none', svg: !!fig?.querySelector('svg'), waiting: document.querySelectorAll('.await-figure').length, counter: document.querySelector('.counter')?.textContent, sheet: !!document.querySelector('.sheet'), srs };
+  });
+  const openMaps = async () => { await page.evaluate(() => { location.hash = '#/module/germany'; }); await wait(500); await page.locator('.topic', { hasText: 'Karte' }).first().click(); };
+  // with the pictures there: the map is on the card, the answers are free
+  await openMaps();
+  await wait(500);
+  assert.deepEqual(await state(), { fig: 'shown', svg: true, waiting: 0, counter: '1 / 10', sheet: false, srs: 0 });
+  await page.click('.session-bar .icon-btn'); await wait(150); await page.locator('.quit .btn:not(.ghost)').click(); await wait(400);
+  // without them (and with nothing kept from before: a new visit)
+  picturesDown = true;
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('.avatar:not(.new)').first().click(); await wait(500);
+  await openMaps();
+  await wait(3200);                      // three tries
+  let st = await state();
+  assert.deepEqual([st.fig, st.svg, st.waiting, st.counter], ['failed', false, 2, '1 / 10'], 'the card says that its picture is missing, the answers wait');
+  await page.locator('.answers .answer').first().click({ force: true }).catch(() => {});   // a tap on a waiting answer does nothing
+  await wait(200);
+  st = await state();
+  assert.deepEqual([st.sheet, st.srs], [false, 0]);
+  // leave the question out: the next card, and nothing is booked
+  await page.locator('.question figure .btn.ghost').click();
+  await wait(3200);
+  st = await state();
+  assert.deepEqual([st.fig, st.counter, st.srs], ['failed', '2 / 10', 0]);
+  // the Wi-Fi is back: "Nochmal versuchen" brings the map and frees the answers
+  picturesDown = false;
+  await page.locator('.question figure .btn:not(.ghost)').click();
+  await wait(600);
+  st = await state();
+  assert.deepEqual([st.fig, st.svg, st.waiting], ['shown', true, 0]);
+  await answerOne();
+  assert.equal((await state()).srs, 1);
+  await page.click('.session-bar .icon-btn'); await wait(150); await page.locator('.quit .btn:not(.ghost)').click(); await wait(400);
+  // the parents' error list knows about it; the browser's own "could not load" lines are expected here
+  const logged = await page.evaluate(() => JSON.parse(localStorage.getItem('app_errors') || '[]').filter(e => /Bild .* nicht geladen/.test(e.msg)).length);
+  assert.ok(logged >= 1, 'the missing picture is in the error list');
+  const other = errors.filter(e => !/\.svg|Failed to load resource|Load failed|cancelled|abgebrochen/i.test(e));
+  assert.deepEqual(other, []);
+  errors.length = 0;
 });
 
 test('Deutsch mit Ella: training, a Lernpfad step, Zoo and Schatzkiste', async () => {

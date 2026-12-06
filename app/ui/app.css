@@ -140,6 +140,14 @@ html:not(.it-on) .it { display: none !important; }
 .question figure { margin: 0; width: 100%; max-width: 520px; }
 /* a picture never takes more than about a third of the screen's height: the answers stay in sight under a tall one (a map) */
 .question figure svg { width: 100%; height: auto; max-height: 36vh; display: block; }
+/* the picture of a question is still on its way, or did not come: the answers wait for it */
+.question figure.loading, .question figure.failed { min-height: 120px; display: grid; gap: 12px; align-content: center; justify-items: center; border-radius: var(--radius-s); padding: 16px; box-sizing: border-box; }
+.question figure.failed { background: var(--card-tint); }
+.question figure .figure-note { color: var(--ink-soft); font-weight: 600; }
+.question figure .figure-note.late { opacity: 0; animation: figure-late 0.2s linear 0.8s forwards; }
+@keyframes figure-late { to { opacity: 1; } }
+.await-figure { pointer-events: none; }
+.await-figure > * { opacity: 0.4; }   /* on the children: the box itself is held at full strength by its entrance animation */
 .question .statement { font-size: 20px; font-weight: 700; background: var(--card-tint); border-radius: var(--radius-s); padding: 12px 16px; }
 .answers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-m); }
 .answers-2 { grid-template-columns: 1fr 1fr; } .answers-3 { grid-template-columns: repeat(3, 1fr); }

@@ -1,6 +1,6 @@
 {
- "version": "2026.12.06-4532504",
- "hash": "4532504e20c579e446911511596da6c019f230418c521b933ba8c642808c62ed",
+ "version": "2026.12.06-25e463d",
+ "hash": "25e463dcd0ab7f47e7585e171c042211a6243025998222534b29148ba5f23cb5",
  "files": [
   "boot.js",
   "core/audio.js",
@@ -30,6 +30,7 @@
   "main.js",
   "ui/app.css",
   "ui/dom.js",
+  "ui/figures.js",
   "ui/horizon.js",
   "ui/screens/eltern.js",
   "ui/screens/home.js",

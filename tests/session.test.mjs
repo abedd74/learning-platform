@@ -214,3 +214,22 @@ test('an empty session finishes without writing anything', () => {
   assert.equal(sum.total, 0);
   assert.equal(store.has(K.quizHistory(P)), false);
 });
+
+test('pass: a card that cannot be asked is left out — nothing is booked, the round goes on', () => {
+  const { store, s } = harness([item('wal_1'), item('wal_2', { b: 2, due: D, s: 2, r: 2, w: 0, k: 2 })]);
+  assert.equal(s.pass(), true);
+  assert.equal(store.get(K.quizSrs(P)), null);
+  assert.equal(store.get(K.quizStats(P)), null);
+  assert.equal(store.get(K.planDays(P)), null);
+  assert.equal(s.current().item.card.id, 'wal_2');
+  s.answer(1);
+  assert.throws(() => s.pass(), /already answered/);   // an answered card cannot be taken back this way
+  assert.equal(s.next(), false);
+  const sum = s.finish();
+  assert.deepEqual([sum.total, sum.pct, sum.newCount], [1, 1, 0]);
+  assert.deepEqual(Object.keys(store.get(K.quizSrs(P))), ['wal_2']);
+  // after one try with the hint the card is not passed either
+  const two = harness([item('wal_3')]).s;
+  two.answer(0);
+  assert.throws(() => two.pass(), /already answered/);
+});
