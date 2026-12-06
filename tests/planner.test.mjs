@@ -95,6 +95,27 @@ test('free practice (the child picks a topic) as the old quiz: due, then every u
   assert.equal(planSession({ cards: [...deck({ due: 4 }), ...deck({ fresh: 9 })], today: D, cfg: config({ throttleDue: 2 }), rng, free: true }).counts.new, 6);
 });
 
+test('free practice before a test: cards that come back in a day or two do not stand in front of unseen cards', () => {
+  const plan = { tests: { germany: '2026-10-21' } };                       // the test is in 3 days
+  const soon = Array.from({ length: 10 }, (_, i) => card(`g-soon${i}`, 'germany', 'karte', rec(1 + (i % 2), i % 2 ? '2026-10-20' : '2026-10-19')));
+  const fresh = Array.from({ length: 19 }, (_, i) => card(`g-new${i}`, 'germany', 'karte', undefined));
+  const today2 = [card('g-due0', 'germany', 'karte', rec(0, D)), card('g-due1', 'germany', 'karte', rec(1, '2026-10-17'))];
+  // the child's own round: the two cards due today, then eight she has never seen
+  const own = planSession({ cards: [...soon, ...fresh, ...today2], today: D, plan, rng, free: true });
+  assert.deepEqual([own.counts['test-prep'], own.counts.new, own.counts.filler, own.counts.dueTotal], [2, 8, 0, 2]);
+  assert.deepEqual(own.cards.filter(c => c.reason === 'test-prep').map(c => c.id).sort(), ['g-due0', 'g-due1']);
+  // round after round every unseen card comes up: 19 unseen → two rounds, not five
+  const recs = new Map([...soon, ...fresh].map(c => [c.id, c.rec]));
+  const seenAfter = n => { for (let i = 0; i < n; i++) for (const c of planSession({ cards: [...recs].map(([id, r]) => card(id, 'germany', 'karte', r)), today: D, plan, rng, free: true }).cards) recs.set(c.id, c.rec || rec(1, '2026-10-19')); return [...recs.values()].filter(Boolean).length; };
+  assert.equal(seenAfter(2), 29);
+  // when nothing is unseen any more, the cards that come back soonest fill the round
+  const known = planSession({ cards: [...soon, card('g-far', 'germany', 'karte', rec(4, '2026-11-20'))], today: D, plan, rng, free: true });
+  assert.deepEqual([known.counts.filler, known.cards.some(c => c.id === 'g-far')], [10, false]);
+  // the daily round keeps pulling the test's cards forward
+  const daily = planSession({ cards: [...soon, ...fresh], today: D, plan, rng });
+  assert.ok(daily.counts['test-prep'] >= 1 && daily.counts.dueTotal === 10);
+});
+
 test('filler is fair: weakest box first, then earliest due', () => {
   const cards = [card('a', 'm', 't', rec(5, '2026-11-01')), card('b', 'm', 't', rec(2, '2026-11-05')), card('c', 'm', 't', rec(2, '2026-11-02'))];
   const r = planSession({ cards, today: D, cfg: config({ sessionSize: 2 }), rng });

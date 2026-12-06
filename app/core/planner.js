@@ -103,7 +103,9 @@ export function goalReached(dayRecord, cfg = DEFAULTS) {
  *     reviews elsewhere never keeps its new cards out.
  *   free practice (`free: true`) — the old quiz, when the child picks a
  *     module or a topic herself: due cards weakest first, then every unseen
- *     card, then the ones not seen for longest. No limits.
+ *     card, then the ones not seen for longest. No limits, and no cards
+ *     pulled forward before a test: unseen cards come right after the cards
+ *     that are due today.
  */
 export function planSession({ cards, today, dayRecord = null, plan = null, cfg = DEFAULTS, rng = Math.random, free = false }) {
   if (!isDay(today)) throw new TypeError(`planner: not a day: ${today}`);
@@ -125,7 +127,11 @@ export function planSession({ cards, today, dayRecord = null, plan = null, cfg =
   const byDue = (a, b) => (a.rec.due < b.rec.due ? -1 : a.rec.due > b.rec.due ? 1 : 0);
 
   const isPrep = c => c.module in prep;
-  const dueLike = c => isDue(c.rec, today) || (isPrep(c) && !isNew(c.rec) && daysUntilDue(c.rec, today) <= cfg.testPrep.pullForward);
+  // Before a test the daily round pulls the tested module's cards forward. A round the child starts
+  // herself does not: there a card that comes back in a day or two must not stand in front of the
+  // cards she has never seen (with a pull-forward of 3 days each batch of ten came three times before
+  // the next ten — half a module unseen three days before the test, 2026-12-06).
+  const dueLike = c => isDue(c.rec, today) || (!free && isPrep(c) && !isNew(c.rec) && daysUntilDue(c.rec, today) <= cfg.testPrep.pullForward);
 
   // due cards (and pulled-forward test-prep cards): test-prep first, weakest first, oldest due first
   const due = shuffle(cards.filter(c => dueLike(c)), rng)
