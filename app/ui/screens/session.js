@@ -19,6 +19,22 @@ export function renderSessionScreen(root, ctx, session, { onDone, onQuit }) {
   col.append(el('div', { class: 'topbar session-bar' }, closeBtn, segments, counter, itBtn), el('div', { class: 'speech' }, mascot, bubble), body);
   mount(root, el('div', { class: 'stage' }, horizon(), col));
 
+  // Bring a sheet into view by scrolling the column, and only the column. (scrollIntoView also moves
+  // every box around it that can be moved — that pushed the whole page up and the bar out of sight.)
+  const bar = col.firstElementChild;
+  function bringIntoView(node) {
+    const c = col.getBoundingClientRect(), r = node.getBoundingClientRect();
+    const below = r.bottom + 16 - c.bottom;                       // how far its lower edge is out of sight
+    const room = r.top - (bar.getBoundingClientRect().bottom + 8);   // how far it can go up before it slips under the bar
+    const by = Math.min(below, room);
+    if (by > 0) col.scrollBy({ top: by, behavior: 'smooth' });
+  }
+  /** The page and the stage belong at the top; whatever moved them (a keyboard, an old habit) is undone. */
+  function settleFrame() {
+    try { window.scrollTo(0, 0); } catch {}
+    for (let n = col.parentNode; n && n.nodeType === 1; n = n.parentNode) if (n.scrollTop) n.scrollTop = 0;
+  }
+
   const outcomes = [];   // per queue position: 'ok' | 'miss' | undefined
   let answerUi = null;
   let skipRow = null;
@@ -49,7 +65,7 @@ export function renderSessionScreen(root, ctx, session, { onDone, onQuit }) {
     skipRow = el('div', { class: 'skip-row' }, el('button', { class: 'btn ghost small skip', type: 'button', onClick: () => conclude(session.giveUp(), undefined, q) },
       bilingual({ de: i18n.t('session.skip'), it: i18n.it('session.skip') })));
     body.appendChild(skipRow);
-    try { window.scrollTo(0, 0); } catch {}
+    settleFrame();
     if (q.type === 'gender' && q.noun) audio.speak({ clip: `w_${audio.slug(q.noun.de)}`, text: q.noun.de });
     col.scrollTop = 0;
   }
@@ -63,7 +79,7 @@ export function renderSessionScreen(root, ctx, session, { onDone, onQuit }) {
       if (hint?.de) sheet.appendChild(bilingual(i18n.pick(hint), { cls: 'hint-text' }));
       sheet.appendChild(el('button', { class: 'btn', type: 'button', onClick: () => { sheet.remove(); answerUi.reset(); } }, i18n.t('session.again')));
       body.appendChild(sheet);
-      sheet.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      bringIntoView(sheet);
       return;
     }
     conclude(r, response, q);
@@ -90,7 +106,8 @@ export function renderSessionScreen(root, ctx, session, { onDone, onQuit }) {
     const next = el('button', { class: 'btn primary', type: 'button', onClick: () => { session.next(); show(); } }, i18n.t('session.next'));
     sheet.appendChild(next);
     body.appendChild(sheet);
-    sheet.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    settleFrame();
+    bringIntoView(sheet);
     setTimeout(() => next.focus({ preventScroll: true }), 50);
   }
 
@@ -100,6 +117,7 @@ export function renderSessionScreen(root, ctx, session, { onDone, onQuit }) {
       el('div', { class: 'row end' }, el('button', { class: 'btn ghost', type: 'button', onClick: () => sheet.remove() }, i18n.t('session.quit.no')),
         el('button', { class: 'btn', type: 'button', onClick: () => onQuit(session.finish()) }, i18n.t('session.quit.yes'))));
     body.appendChild(sheet);
+    bringIntoView(sheet);   // on a long card the question "Aufhören?" would otherwise open below the edge
   }
 
   show();

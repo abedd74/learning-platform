@@ -35,14 +35,24 @@ async function answerOne() {
   else if (k === 'pairs') { const go = async () => { const L = await page.$$('.pairs .pairs-col:first-child .answer'), R = await page.$$('.pairs .pairs-col:last-child .answer'); for (let i = 0; i < L.length; i++) { await L[i].click(); await R[i].click(); } await page.click('.answers-wrap .btn.primary'); }; await go(); await wait(200); if (await retry()) await go(); }
   else if (k === 'multi') { const go = async () => { await (await page.$('.answers-wrap .answer:not(:disabled)')).click(); await page.click('.answers-wrap .btn.primary'); }; await go(); await wait(200); if (await retry()) await go(); }
   else { await (await page.$('.answers .answer:not(:disabled)')).click(); await wait(200); if (await retry()) await (await page.$('.answers .answer:not(:disabled)')).click(); }
-  await wait(200);
+  await wait(450);   // the sheet has come up and the column has scrolled to it
+  await frameHolds('with the feedback sheet open');
   const next = await page.$('.sheet .btn.primary');
   if (next) await next.click();
   await wait(200);
 }
 // a round holds up to 10 cards and every miss is asked once more: at most 20 answers
+// The frame of a round: the bar with ✕ and 🇮🇹 is on screen, the stage has not moved, the column ends at the window's edge.
+async function frameHolds(when) {
+  const f = await page.evaluate(() => {
+    const bar = document.querySelector('.session-bar'), stage = document.querySelector('.stage'), col = document.querySelector('.col');
+    if (!bar) return null;
+    return { barTop: Math.round(bar.getBoundingClientRect().top), stage: stage.scrollTop, page: window.scrollY, colOver: Math.round(col.getBoundingClientRect().bottom - window.innerHeight) };
+  });
+  if (f) assert.deepEqual({ barOnScreen: f.barTop >= 0, stage: f.stage, page: f.page, colOver: Math.max(0, f.colOver) }, { barOnScreen: true, stage: 0, page: 0, colOver: 0 }, `the frame ${when}: ${JSON.stringify(f)}`);
+}
 async function playSession(max = 24) {
-  for (let i = 0; i < max; i++) { if (!(await page.$('.counter'))) break; await answerOne(); }
+  for (let i = 0; i < max; i++) { if (!(await page.$('.counter'))) break; await answerOne(); await frameHolds('on the next card'); }
   assert.equal(await page.evaluate(() => location.hash), '#/results', 'the session ends on the results screen');
 }
 

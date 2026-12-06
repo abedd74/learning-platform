@@ -2,13 +2,20 @@
 
 /* ── stage: one screen fills the viewport, the horizon at the bottom ── */
 #app { height: 100%; touch-action: manipulation; }   /* no double-tap zoom: a quick second tap must not land on the next card */
-.stage { position: relative; height: 100%; overflow: hidden; background: var(--bg-gradient); }
+/* The stage is the window, exactly, and never moves: only the column inside it scrolls. "clip" (unlike
+   "hidden") cannot be scrolled by a script either — bringing a feedback sheet into view once pushed the
+   whole page up, and the bar of the round out of sight. */
+.stage { position: relative; height: 100%; overflow: hidden; overflow: clip; background: var(--bg-gradient); }
 .horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; }
 .horizon svg { width: 100%; height: 100%; display: block; }
-.col { position: relative; z-index: 1; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; margin: 0 auto; max-width: var(--col);
+/* The column is as high as the stage INCLUDING its own padding (border-box): with the padding on top it
+   was 60px higher than the screen, its lower end was cut off, and the stage could be pushed up by that
+   much. The width of the content stays what it was: the gutters are added to the limit. */
+.col { position: relative; z-index: 1; box-sizing: border-box; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 auto;
+  max-width: calc(var(--col) + var(--gutter) + var(--gutter-r));
   padding-block: max(20px, env(safe-area-inset-top, 0px)) max(40px, env(safe-area-inset-bottom, 0px)); padding-left: var(--gutter); padding-right: var(--gutter-r);
   display: flex; flex-direction: column; gap: var(--gap-l); }
-.col.wide { max-width: 1000px; }
+.col.wide { max-width: calc(1000px + var(--gutter) + var(--gutter-r)); }
 .enter { animation: enter var(--dur) var(--ease) both; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
