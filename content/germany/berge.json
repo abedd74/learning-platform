@@ -455,7 +455,8 @@
         },
         "accepted": [
           "Schwarzwald",
-          "der Schwarzwald"
+          "der Schwarzwald",
+          "Der Schwarzwald"
         ],
         "exact": true
       }
@@ -480,7 +481,8 @@
         },
         "accepted": [
           "Erzgebirge",
-          "das Erzgebirge"
+          "das Erzgebirge",
+          "Das Erzgebirge"
         ],
         "exact": true
       }
