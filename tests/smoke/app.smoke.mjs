@@ -93,11 +93,13 @@ test('a water-cycle topic session covers the diagram, order and pairs types', as
 test('a question with a picture waits for its picture; one that does not load is said, tried again or left out', async () => {
   const state = () => page.evaluate(() => {
     const fig = document.querySelector('.question figure');
-    const srs = Object.keys(localStorage).filter(k => k.startsWith('wq_srs_')).flatMap(k => Object.keys(JSON.parse(localStorage.getItem(k)))).filter(id => id.startsWith('de_karte')).length;
+    // the number of answers booked on map cards (every booked answer adds one to its card's "s"), whether the card was new or not
+    const srs = Object.keys(localStorage).filter(k => k.startsWith('wq_srs_')).flatMap(k => Object.entries(JSON.parse(localStorage.getItem(k)))).filter(([id]) => id.startsWith('de_karte')).reduce((n, [, rec]) => n + (rec?.s || 0), 0);
     return { fig: fig ? (fig.className || 'shown') : 'none', svg: !!fig?.querySelector('svg'), waiting: document.querySelectorAll('.await-figure').length, counter: document.querySelector('.counter')?.textContent, sheet: !!document.querySelector('.sheet'), srs };
   });
   const openMaps = async () => { await page.evaluate(() => { location.hash = '#/module/germany'; }); await wait(500); await page.locator('.topic', { hasText: 'Karte' }).first().click(); };
-  // the daily training before this test may have asked a map card or two: what counts here is that the number does not move
+  // the daily training before this test may have asked a map card or two, and this round may ask one of them again:
+  // what counts here is the number of booked answers — it stays while a card waits, and goes up by one with the answer
   const base = (await state()).srs;
   // with the pictures there: the map is on the card, the answers are free
   await openMaps();
@@ -128,7 +130,7 @@ test('a question with a picture waits for its picture; one that does not load is
   st = await state();
   assert.deepEqual([st.fig, st.svg, st.waiting], ['shown', true, 0]);
   await answerOne();
-  assert.equal((await state()).srs, base + 1);
+  assert.equal((await state()).srs, base + 1, 'the answer is booked once');
   await page.click('.session-bar .icon-btn'); await wait(150); await page.locator('.quit .btn:not(.ghost)').click(); await wait(400);
   // the parents' error list knows about it; the browser's own "could not load" lines are expected here
   const logged = await page.evaluate(() => JSON.parse(localStorage.getItem('app_errors') || '[]').filter(e => /Bild .* nicht geladen/.test(e.msg)).length);
