@@ -52,6 +52,7 @@ This document is the contract. The table below is generated from the registry in
 | `mul_rounds_<P>` | profile | v2 | `deepUnion` | {roundId: {ts, day, set, n, ms, err, res, fast}} — finished rounds: the tables ("2,4,5"), questions, time in ms, mistakes, result in ms (time + penalty), answers under 3 s; the last 300 and the best of every set |
 | `mul_facts_<P>` | profile | v2 | `mostAnswered` | {"<a>x<b>": {n, w, ms, f, t, l}} — per question: first answers, wrong ones, ms of the right ones, answers under 3 s, time of the last answer, the last 3 answer times in ms (negative = wrong) |
 | `mul_set_<P>` | profile | v2 | `newest` | {updatedAt, tables} — the tables a parent chose for this child; absent = the list of the module |
+| `mul_calm_<P>` | profile | v2 | `deepUnion` | {roundId: {ts, day, set, n, ms, first}} — finished calm rounds (no clock on the child's screen): the tables ("2,4,5"), questions (= stars), time in ms (shown to the parents only), questions right at the first try; the last 300 |
 <!-- keys:end -->
 
 ## Differences the children will not notice, written down anyway

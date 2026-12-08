@@ -70,7 +70,7 @@ app/
     quiz/                 8 question types: one renderer each + one answer checker
     ella/                 gender + case drills, Lernpfad, Zoo, Meister-Check, Wort-Bauen
     wordrain/             the game, reads/writes gram_srs via srs.js
-    drill/                the speed drill (Einmaleins): questions worked out from numbers, a round against the clock (since Dec 2026)
+    drill/                the drill (Einmaleins): questions worked out from numbers; a calm round with help and stars, or a round against the clock — the module file says which (since Dec 2026)
     mapquiz/              highlight → pick 1 of 3, tap, type; map packs (section 6.4)
   ui/
     screens/              profiles, grid, topics, session, results, eltern (dashboard, snapshots,

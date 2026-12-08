@@ -117,6 +117,9 @@ export const REGISTRY = [
   { id: 'drillSet',       re: /^mul_set_(.+)$/, build: p => `mul_set_${p}`,
     sync: 'newest', scope: 'profile', since: 2,
     shape: '{updatedAt, tables} — the tables a parent chose for this child; absent = the list of the module' },
+  { id: 'drillCalm',      re: /^mul_calm_(.+)$/, build: p => `mul_calm_${p}`,
+    sync: 'deepUnion', scope: 'profile', since: 2,
+    shape: '{roundId: {ts, day, set, n, ms, first}} — finished calm rounds (no clock on the child\'s screen): the tables ("2,4,5"), questions (= stars), time in ms (shown to the parents only), questions right at the first try; the last 300' },
 ];
 
 const byId = Object.fromEntries(REGISTRY.map(e => [e.id, e]));

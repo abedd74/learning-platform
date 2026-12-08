@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   config, tablesFor, setId, factsFor, factId, weightOf, pickRound, createRound, applyToFacts, roundEntry, bestOf, addRound, byDay,
   recentMs, slowest, fluency, seconds, DEFAULTS, MAX_ANSWER_MS, ROUNDS_KEPT, LAST_KEPT,
+  CALM_DEFAULTS, pickCalmRound, createCalmRound, helpFor, calmEntry, addCalmRound, starsOf, calmByDay,
 } from '../app/engines/drill/logic.js';
 import { REGISTRY, createStore, memoryBackend, keys as K } from '../app/core/storage.js';
 
@@ -16,12 +17,13 @@ function mulberry32(seed) {
 const MOD = { tables: [2, 4, 5], offer: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], factors: { from: 1, to: 10 } };
 const cfg = config(MOD);
 
-test('the module file of the app is a valid drill: the tables 2, 4 and 5, factors 1 to 10, rounds of ten', () => {
+test('the module file of the app is a valid drill: the tables 2, 4 and 5, factors 1 to 10; calm, five questions a round (the timed round of ten stays in its values)', () => {
   const mod = JSON.parse(readFileSync(new URL('../content/einmaleins/module.json', import.meta.url), 'utf8'));
   const c = config(mod);
   assert.equal(mod.engine, 'drill');
   assert.deepEqual(c.tables, [2, 4, 5]);
   assert.deepEqual([c.from, c.to, c.size, c.penaltyMs, c.fastMs, c.slowMs, c.showAnswerMs], [1, 10, 10, 5000, 3000, 5000, 2000]);
+  assert.deepEqual([c.mode, c.calmSize, c.calmRepeats], ['calm', 5, 2]);
   const index = JSON.parse(readFileSync(new URL('../content/index.json', import.meta.url), 'utf8'));
   assert.ok(index.modules.some(m => m.id === 'einmaleins' && m.kind === 'drill'), 'listed in content/index.json');
 });
@@ -200,11 +202,11 @@ test('for the parents: rounds day by day, and the practised questions that are n
   assert.equal(seconds(960), '1,0 s');
 });
 
-test('the three keys of the drill are registered per child and synced; nothing else in the registry changed its name', () => {
+test('the four keys of the drill are registered per child and synced; nothing else in the registry changed its name', () => {
   const byId = Object.fromEntries(REGISTRY.map(e => [e.id, e]));
-  assert.deepEqual([byId.drillRounds.build('P'), byId.drillFacts.build('P'), byId.drillSet.build('P')], ['mul_rounds_P', 'mul_facts_P', 'mul_set_P']);
-  assert.deepEqual([byId.drillRounds.sync, byId.drillFacts.sync, byId.drillSet.sync], ['deepUnion', 'mostAnswered', 'newest']);
-  for (const id of ['drillRounds', 'drillFacts', 'drillSet']) assert.equal(byId[id].scope, 'profile');
+  assert.deepEqual([byId.drillRounds.build('P'), byId.drillFacts.build('P'), byId.drillSet.build('P'), byId.drillCalm.build('P')], ['mul_rounds_P', 'mul_facts_P', 'mul_set_P', 'mul_calm_P']);
+  assert.deepEqual([byId.drillRounds.sync, byId.drillFacts.sync, byId.drillSet.sync, byId.drillCalm.sync], ['deepUnion', 'mostAnswered', 'newest', 'deepUnion']);
+  for (const id of ['drillRounds', 'drillFacts', 'drillSet', 'drillCalm']) assert.equal(byId[id].scope, 'profile');
   // a key of the drill is nobody else's, and nobody else's key is the drill's
   for (const e of REGISTRY) {
     const sample = e.build('P');
@@ -214,6 +216,123 @@ test('the three keys of the drill are registered per child and synced; nothing e
   }
   const dirty = [];
   const store = createStore({ backend: memoryBackend(), onDirty: k => dirty.push(k) });
-  store.set(K.drillRounds('P'), {}); store.set(K.drillFacts('P'), {}); store.set(K.drillSet('P'), { updatedAt: 1, tables: [2] });
-  assert.deepEqual(dirty, ['mul_rounds_P', 'mul_facts_P', 'mul_set_P']);
+  store.set(K.drillRounds('P'), {}); store.set(K.drillFacts('P'), {}); store.set(K.drillSet('P'), { updatedAt: 1, tables: [2] }); store.set(K.drillCalm('P'), {});
+  assert.deepEqual(dirty, ['mul_rounds_P', 'mul_facts_P', 'mul_set_P', 'mul_calm_P']);
+});
+
+// ── the calm round (2026-12-08) ─────────────────────────────────────────────
+
+const calmCfg = config({ ...MOD, mode: 'calm' });
+
+test('calm: a module says "calm" or "timed" (timed when it says nothing); five questions and two repeats unless it says otherwise', () => {
+  assert.equal(cfg.mode, 'timed');
+  assert.deepEqual([calmCfg.mode, calmCfg.calmSize, calmCfg.calmRepeats], ['calm', CALM_DEFAULTS.size, CALM_DEFAULTS.repeats]);
+  assert.deepEqual([CALM_DEFAULTS.size, CALM_DEFAULTS.repeats], [5, 2]);
+  assert.deepEqual((c => [c.calmSize, c.calmRepeats, c.size])(config({ ...MOD, mode: 'calm', calm: { size: 3, repeats: 0 } })), [3, 0, 10], 'the timed values stay beside the calm ones');
+  for (const bad of [{ mode: 'fast' }, { mode: 'calm', calm: { size: 0 } }, { mode: 'calm', calm: { size: 2.5 } }, { mode: 'calm', calm: { size: 31 } }, { mode: 'calm', calm: { repeats: -1 } }, { mode: 'calm', calm: { size: 3, repeats: 4 } }]) {
+    assert.throws(() => config({ ...MOD, ...bad }), /drill:/, JSON.stringify(bad));
+  }
+});
+
+test('calm: the help is the row of the child\'s table and the place of the answer in it — 7 · 5 and 5 · 7 are both the 7th number of the row of 5', () => {
+  const h = helpFor({ a: 7, b: 5 }, [2, 4, 5], calmCfg);
+  assert.deepEqual([h.table, h.steps, h.at], [5, 7, 6]);
+  assert.deepEqual(h.row.map(c => c.v), [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+  assert.deepEqual(h.row.map(c => c.f), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(h.row[h.at].v, 35);
+  assert.deepEqual((x => [x.table, x.steps, x.row[x.at].v])(helpFor({ a: 5, b: 7 }, [2, 4, 5], calmCfg)), [5, 7, 35]);
+  assert.deepEqual((x => [x.table, x.steps, x.row[x.at].v])(helpFor({ a: 4, b: 5 }, [2, 4, 5], calmCfg)), [5, 4, 20], 'both factors are her tables: the second one names the row');
+  assert.deepEqual((x => [x.table, x.steps, x.row[x.at].v])(helpFor({ a: 10, b: 2 }, [2, 4, 5], calmCfg)), [2, 10, 20]);
+  // every question of her tables has its answer in the row
+  for (const q of factsFor([2, 4, 5], calmCfg)) { const x = helpFor(q, [2, 4, 5], calmCfg); assert.equal(x.row[x.at]?.v, q.a * q.b, q.id); }
+  // factors from 0: the row starts at 1, a question "0 · 4" has no place in it
+  const zero = config({ tables: [4], factors: { from: 0, to: 10 }, mode: 'calm' });
+  assert.equal(helpFor({ a: 0, b: 4 }, [4], zero).at, -1);
+});
+
+test('calm: a round end to end — a wrong answer keeps the question until it is right, nothing comes back, every question ends right', () => {
+  const questions = [{ id: '2x3', a: 2, b: 3 }, { id: '4x5', a: 4, b: 5 }, { id: '5x5', a: 5, b: 5 }];
+  const r = createCalmRound({ questions });
+  assert.deepEqual(r.position, { at: 1, of: 3, stars: 0 });
+  assert.throws(() => r.answer('6', 0), /not shown/);
+  r.show(1000);
+  assert.deepEqual(r.answer('6', 3000), { ok: true, correct: 6, ms: 2000, tries: 1 });
+  assert.equal(r.position.stars, 1, 'the star is there as soon as the answer is right');
+  assert.throws(() => r.answer('6', 3100), /answered/);
+  assert.equal(r.next(), true);
+  // the second question: wrong twice, then right — the same question all along
+  r.show(10000);
+  assert.deepEqual(r.answer('21', 14000), { ok: false, correct: 20, ms: 4000, tries: 1 });
+  assert.equal(r.current().id, '4x5');
+  assert.equal(r.position.stars, 1);
+  assert.throws(() => r.next(), /answer first/, 'no way on without the right answer');
+  assert.deepEqual(r.answer('', 15000), { ok: false, correct: 20, ms: 1000, tries: 2 }, 'the next try is timed from the miss');
+  assert.deepEqual(r.answer('20', 18000), { ok: true, correct: 20, ms: 3000, tries: 3 });
+  assert.equal(r.next(), true);
+  r.show(20000);
+  assert.equal(r.answer('25', 20500).ok, true);
+  assert.equal(r.next(), false);
+  assert.equal(r.done, true);
+  assert.throws(() => r.answer('1', 30000), /over/);
+  const res = r.result();
+  assert.deepEqual(res, { n: 3, ms: 10500, first: 2, items: [{ id: '2x3', ms: 2000, ok: true }, { id: '4x5', ms: 4000, ok: false }, { id: '5x5', ms: 500, ok: true }] });
+  assert.ok(!('err' in res) && !('res' in res), 'no count of mistakes and no result with a penalty');
+  // the numbers per question take the first answers, as in a timed round
+  const stats = applyToFacts({}, res.items, 1, calmCfg);
+  assert.deepEqual([stats['4x5'].w, stats['4x5'].l], [1, [-4000]]);
+  assert.deepEqual([stats['2x3'].w, stats['2x3'].l], [0, [2000]]);
+  // a child called away: one answer counts for a minute at most
+  const away = createCalmRound({ questions: [questions[0]] });
+  away.show(0);
+  assert.equal(away.answer('6', 10 * 60000).ms, MAX_ANSWER_MS);
+});
+
+test('calm: the questions of a round — five, none twice; a question missed last time comes back, at most two of them', () => {
+  const facts = factsFor([2, 4, 5], calmCfg);
+  const plain = pickCalmRound(facts, {}, calmCfg, mulberry32(1));
+  assert.equal(plain.length, 5);
+  assert.equal(new Set(plain.map(q => q.id)).size, 5);
+  // three questions missed the last time, one missed earlier and right since
+  const stats = { '7x5': { l: [3000, -4000] }, '4x8': { l: [-2000] }, '2x9': { l: [-9000] }, '5x5': { l: [-3000, 2500] } };
+  const seen = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
+    const round = pickCalmRound(facts, stats, calmCfg, mulberry32(seed));
+    assert.equal(round.length, 5);
+    assert.equal(new Set(round.map(q => q.id)).size, 5, 'none twice');
+    const back = round.filter(q => ['7x5', '4x8', '2x9'].includes(q.id)).map(q => q.id);
+    assert.ok(back.length >= 2, `two of the missed ones are in the round (seed ${seed}: ${back})`);
+    for (const id of back) seen.add(id);
+  }
+  assert.equal(seen.size, 3, 'each of the three gets its turn');
+  // one missed question: it is in every round, at any place
+  const places = new Set();
+  for (let seed = 1; seed <= 100; seed++) { const i = pickCalmRound(facts, { '7x5': { l: [-4000] } }, calmCfg, mulberry32(seed)).findIndex(q => q.id === '7x5'); assert.ok(i >= 0); places.add(i); }
+  assert.equal(places.size, 5);
+  // repeats 0: no question is brought back on purpose; few questions: a short round
+  assert.equal(pickCalmRound(facts.slice(0, 3), {}, calmCfg, mulberry32(3)).length, 3);
+  assert.equal(pickCalmRound(facts, stats, config({ ...MOD, mode: 'calm', calm: { size: 4, repeats: 0 } }), mulberry32(3)).length, 4);
+});
+
+test('calm: what is kept — stars are the questions of the finished rounds; the rounds day by day for the parents; the timed records are not touched', () => {
+  const e1 = calmEntry({ n: 5, ms: 61200, first: 3, items: [] }, { ts: 1000, day: '2026-12-08', set: '2,4,5' });
+  assert.deepEqual(e1, { ts: 1000, day: '2026-12-08', set: '2,4,5', n: 5, ms: 61200, first: 3 });
+  let rounds = addCalmRound(null, e1);
+  rounds = addCalmRound(rounds, calmEntry({ n: 5, ms: 40000, first: 5, items: [] }, { ts: 2000, day: '2026-12-08', set: '2,4,5' }));
+  rounds = addCalmRound(rounds, calmEntry({ n: 5, ms: 30000, first: 4, items: [] }, { ts: 2000, day: '2026-12-09', set: '2' }));
+  assert.equal(Object.keys(rounds).length, 3, 'two rounds in the same millisecond are both kept');
+  assert.deepEqual([starsOf(rounds), starsOf(rounds, '2026-12-08'), starsOf(rounds, '2026-12-10'), starsOf(null), starsOf({ x: 'broken', y: { n: 5 } })], [15, 10, 0, 0, 0]);
+  assert.deepEqual(calmByDay(rounds), [
+    { day: '2026-12-09', rounds: 1, n: 5, first: 4, ms: 30000, sets: ['2'] },
+    { day: '2026-12-08', rounds: 2, n: 10, first: 8, ms: 101200, sets: ['2,4,5'] },
+  ]);
+  // a calm round is no timed round: no record comes of it, and the timed rounds do not count as stars
+  assert.equal(bestOf(rounds, '2,4,5', 5), null);
+  assert.deepEqual(byDay(rounds), []);
+  const timed = addRound({}, roundEntry({ n: 10, ms: 40000, err: 1, res: 45000, fast: 6 }, { ts: 5, day: '2026-12-07', set: '2,4,5' }));
+  assert.deepEqual(calmByDay(timed).map(d => [d.day, d.n, d.first]), [['2026-12-07', 10, 0]], 'only where the two are mixed by hand — the app keeps them under two keys');
+  // old rounds make room
+  let many = {};
+  for (let i = 0; i < ROUNDS_KEPT + 20; i++) many = addCalmRound(many, calmEntry({ n: 5, ms: 1000, first: 5, items: [] }, { ts: 1000 + i, day: '2026-12-08', set: '2' }));
+  assert.equal(Object.keys(many).length, ROUNDS_KEPT);
+  assert.equal(Math.min(...Object.values(many).map(r => r.ts)), 1020, 'the oldest go');
 });

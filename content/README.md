@@ -54,7 +54,10 @@ New ids: `<idPrefix><topic>-<short-slug>` (e.g. `wal_arten-pottwal-zahnwal`); ne
 content/<module>/module.json      no topic files: the questions are worked out from its numbers
 ```
 
-Listed in `index.json` with `"kind": "drill"`. A round is `round.size` questions, typed on a number pad as fast as the child can; the result is the time plus a penalty per mistake.
+Listed in `index.json` with `"kind": "drill"`. The module runs in one of two ways, named by `mode`:
+
+- `"calm"` (what the app ships since 2026-12-08): `calm.size` questions a round, no clock and no count of mistakes on the child's screen. After a miss the row of the table comes up as help and the child types the right number herself; every question gives a star. The time is kept for the parents only.
+- `"timed"` (also when `mode` is absent): `round.size` questions, typed as fast as the child can; the result is the time plus a penalty per mistake, and the child's best is the record.
 
 | Field | Meaning |
 |---|---|
@@ -63,7 +66,9 @@ Listed in `index.json` with `"kind": "drill"`. A round is `round.size` questions
 | `tables` | the times tables in a round, e.g. `[2, 4, 5]` — add a number here to add a table for everyone |
 | `offer` | the tables a parent can switch on for one child (Eltern → Einstellungen) |
 | `factors` | `{from, to}` — each table is asked with these factors, in both orders (`7 · 4` and `4 · 7`) |
-| `round` | `{size, penaltySeconds, fastSeconds, slowSeconds, showAnswerMs}` — questions per round, seconds added per mistake, "quick" is below `fastSeconds`, "slow" from `slowSeconds`, how long the right answer is shown after a mistake |
+| `mode` | `"calm"` or `"timed"` — see above |
+| `calm` | `{size, repeats}` — questions in a calm round, and how many of them may be questions missed last time (they come back in the next round, without comment) |
+| `round` | the timed round: `{size, penaltySeconds, fastSeconds, slowSeconds, showAnswerMs}` — questions per round, seconds added per mistake, "quick" is below `fastSeconds`, "slow" from `slowSeconds`, how long the right answer is shown after a mistake. `fastSeconds` and `slowSeconds` also sort the questions for the parents in calm mode |
 
 ## The noun pack (Deutsch mit Ella, Wort-Regen)
 

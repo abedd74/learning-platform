@@ -299,10 +299,33 @@ pre.log { white-space: pre-wrap; word-break: break-word; font-size: 12px; backgr
 @keyframes drill-bounce { 0% { transform: scale(.3); } 55% { transform: scale(1.25); } 100% { transform: none; } }
 @keyframes drill-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .drill-cheer i { display: none; } }
+/* the calm round: stars instead of a bar, a miss in the colour of the lake (never a warning), the row of the table as help */
+.drill-stars { flex: 1; display: flex; justify-content: center; gap: clamp(6px, 2.5vw, 14px); font-size: clamp(26px, 7vw, 34px); line-height: 1; }
+.drill-stars i { font-style: normal; color: var(--card-tint); -webkit-text-stroke: 1.5px var(--line); transition: color var(--dur); }
+.drill-stars i.got { color: var(--warn); -webkit-text-stroke: 0; }
+.drill-stars i.new { animation: drill-bounce var(--dur-slow) var(--ease) both; }
+.drill-q.almost { background: var(--accent-soft); border-color: transparent; }
+.drill-calm .drill-key { min-height: clamp(52px, 10.5vh, 96px); }   /* room for the help above the pad */
+.drill-q.calm .drill-note { min-height: 1.5em; font-size: 17px; color: var(--ink); }
+.drill-help { width: 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin-top: 4px; }
+.drill-help[hidden] { display: none; }
+.drill-help .cell { display: grid; justify-items: center; gap: 1px; padding: 5px 0 6px; border-radius: 10px; background: var(--card); border: 2px solid transparent; }
+.drill-help .cell small { font-size: 12px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.drill-help .cell b { font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; }
+.drill-help .cell.lit { background: var(--ok-soft); border-color: var(--ok); animation: drill-bounce var(--dur-slow) var(--ease) both; }
+@media (max-width: 520px) { .drill-help { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* a small phone: the help and the pad together still fit */
+@media (max-height: 700px) and (max-width: 559px) { .drill-calm .drill-key { min-height: 46px; font-size: 26px; } .drill-calm .drill-q { padding-top: 10px; } .drill-calm .drill-line { font-size: 40px; } .drill-help .cell { padding: 2px 0 3px; } .drill-help .cell b { font-size: 18px; } }
+.drill-starrow { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: clamp(40px, 12vw, 60px); line-height: 1.1; }
+.drill-starrow i { font-style: normal; animation: drill-bounce var(--dur-slow) var(--ease) var(--d, 0ms) both; }
+@media (prefers-reduced-motion: reduce) { .drill-stars i.new, .drill-starrow i, .drill-help .cell.lit { animation: none; } }
 /* a phone on its side, or any low window: the question and the pad side by side */
 @media (max-height: 560px) and (min-width: 560px) {
   .drill { max-width: calc(820px + var(--gutter) + var(--gutter-r)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; }
   .drill .topbar { grid-column: 1 / -1; }
   .drill-key { min-height: 52px; }
   .drill-line { font-size: 44px; }
+  .drill-help { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .drill-help .cell { padding: 2px 0 3px; }
+  .drill-help .cell b { font-size: 17px; }
 }

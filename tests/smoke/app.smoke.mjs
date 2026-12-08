@@ -12,6 +12,7 @@ import { startServer } from '../../tools/serve.mjs';
 let server, url, browser, page;
 const errors = [];
 let picturesDown = false;   // a test switches the pictures off, as a tablet without Wi-Fi would have it
+let timedDrill = false;     // a test hands the app the Einmaleins module as a timed one: the speed round is switched off in the module file, not gone
 
 before(async () => {
   ({ server, url } = await startServer({ port: 0 }));
@@ -20,7 +21,16 @@ before(async () => {
   page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
-  await page.route('**/*', r => { const u = new URL(r.request().url()); if (picturesDown && u.pathname.endsWith('.svg')) return r.abort(); return (u.hostname === 'localhost' || u.hostname === '127.0.0.1') ? r.continue() : r.abort(); });
+  await page.route('**/*', async r => {
+    const u = new URL(r.request().url());
+    if (picturesDown && u.pathname.endsWith('.svg')) return r.abort();
+    if (!(u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return r.abort();
+    if (timedDrill && u.pathname.endsWith('/content/einmaleins/module.json')) {
+      const response = await r.fetch();
+      return r.fulfill({ response, json: { ...(await response.json()), mode: 'timed' } });
+    }
+    return r.continue();
+  });
 });
 after(async () => { await browser?.close(); server?.close(); });
 
@@ -187,8 +197,20 @@ async function drillRound({ wrongAt = -1, keyboard = false, stopAfter = Infinity
   return tasks;
 }
 
-test('the speed drill: ten questions on the number pad, a mistake costs 5 s and comes back, result and record are kept', async () => {
+/** A new visit of the same child: the app reads its content files again. */
+async function reopen(name = 'Testkind') {
+  await page.evaluate(() => { location.hash = '#/home'; });
+  await page.reload({ waitUntil: 'networkidle' });
+  await wait(500);
+  const pick = page.locator('.avatar', { hasText: name });
+  if (await pick.count()) { await pick.first().click(); await wait(500); }
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('app_profile'))), name);
+}
+
+test('the speed drill (the module as a timed one): ten questions on the number pad, a mistake costs 5 s and comes back, result and record are kept', async () => {
   const stored = () => page.evaluate(() => ({ rounds: Object.values(JSON.parse(localStorage.getItem('mul_rounds_Testkind') || '{}')), facts: JSON.parse(localStorage.getItem('mul_facts_Testkind') || '{}') }));
+  timedDrill = true;
+  await reopen();
   await page.evaluate(() => { location.hash = '#/home'; });
   await wait(600);
   assert.equal(await page.locator('.folded .mini', { hasText: 'Einmaleins' }).count(), 1, 'for a child of class 4 the drill of class 2 is with the other classes');
@@ -274,6 +296,17 @@ test('the speed drill: ten questions on the number pad, a mistake costs 5 s and 
   for (const n of [2, 4, 5]) await box(n).check();
   await box(10).uncheck();
   assert.deepEqual(await tables(), [2, 4, 5]);
+  // back to the module as the app ships it (calm): the timed rounds of this child are still with the parents, under their own heading
+  timedDrill = false;
+  await reopen();
+  await page.evaluate(() => { location.hash = '#/module/einmaleins'; });
+  await wait(400);
+  assert.ok(!/Rekord|\d,\d s/.test(await page.textContent('.drill-start')), 'the calm start page shows no record and no time, also to a child who has timed rounds');
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(600);
+  await page.locator('.tabs button', { hasText: 'Testkind' }).click();
+  await wait(900);
+  assert.match(await page.evaluate(() => document.querySelector('.drill-parents')?.innerText || ''), /Runden auf Zeit/i);
   assert.deepEqual(errors, []);
 });
 
@@ -328,7 +361,19 @@ test('the preview shell still works beside the real app, on a copy in its own na
   assert.deepEqual(errors, []);
 });
 
-test('a child of class 2: the Heute card and its big button belong to the times tables', async () => {
+test('a child of class 2: the Heute card belongs to the times tables — a calm round: no time and no mistake on her screen, help after a miss, stars at the end', async () => {
+  // everything she can read on the way is collected: none of it may speak of time or of mistakes
+  const seen = [];
+  const read = async (sel = '.stage') => { const txt = await page.evaluate(q => document.querySelector(q)?.innerText || '', sel); seen.push(txt); return txt; };
+  const notForHer = /\d,\d s|Sekunde|\bZeit\b|Rekord|Ergebnis|blitzschnell|Fehler|falsch|Merk dir|null|undefined|NaN/i;
+  const task = async () => { const m = /^(\d+) · (\d+) =$/.exec((await page.textContent('.drill-task')).trim()); assert.ok(m, 'a question like "7 · 4 ="'); return { id: `${m[1]}x${m[2]}`, text: `${m[1]} · ${m[2]} =`, right: Number(m[1]) * Number(m[2]) }; };
+  const type = async v => { for (const ch of String(v)) await page.locator(`.drill-key[data-key="${ch}"]`).click(); await page.locator('.drill-key.ok').click(); };
+  const card = () => page.evaluate(() => { const q = document.querySelector('.drill-q'); return { almost: q.classList.contains('almost'), wrong: q.classList.contains('wrong'), right: q.classList.contains('right'), cells: document.querySelectorAll('.drill-help .cell').length, helpShown: !document.querySelector('.drill-help').hidden,
+    lit: [...document.querySelectorAll('.drill-help .cell.lit b')].map(b => b.textContent), stars: document.querySelectorAll('.drill-stars i.got').length, of: document.querySelectorAll('.drill-stars i').length, padOpen: !document.querySelector('.drill-pad').inert, typed: document.querySelector('.drill-answer').textContent }; });
+  /** The next question is on screen, or the end of the round. */
+  const onward = shown => page.waitForFunction(t => { const pad = document.querySelector('.drill-pad'); return !pad || (!pad.inert && document.querySelector('.drill-task').textContent.trim() !== t); }, shown, { timeout: 6000 });
+  const calm = name => page.evaluate(n => Object.values(JSON.parse(localStorage.getItem(`mul_calm_${n}`) || '{}')), name);
+
   await page.goto(url + 'index.html', { waitUntil: 'networkidle' });
   await wait(600);
   await page.evaluate(() => { location.hash = '#/welcome'; });
@@ -339,20 +384,109 @@ test('a child of class 2: the Heute card and its big button belong to the times 
   await page.click('.btn.primary');
   await wait(700);
   assert.equal(await page.evaluate(() => location.hash), '#/home');
-  assert.match(await page.textContent('.today .plan'), /10 Aufgaben/);
+  assert.match(await read('.today'), /5 Aufgaben in aller Ruhe/);
   assert.equal(await page.locator('.tiles .tile', { hasText: 'Einmaleins' }).count(), 1, 'the tile');
   assert.match(await page.textContent('.today .btn.primary'), /Einmaleins üben/);
   await page.click('.today .btn.primary');
   await wait(400);
   assert.equal(await page.evaluate(() => location.hash), '#/module/einmaleins');
+  assert.match(await read(), /Sammle deine ersten Sterne/);
   await page.click('.drill-go');
-  await wait(300);
-  assert.equal((await drillRound()).length, 10);
   await wait(400);
-  await page.locator('.drill-end .btn', { hasText: 'Fertig' }).click();
+  assert.equal(await page.evaluate(() => location.hash), '#/game/einmaleins');
+  assert.deepEqual((({ stars, of, helpShown, padOpen }) => ({ stars, of, helpShown, padOpen }))(await card()), { stars: 0, of: 5, helpShown: false, padOpen: true });
+  assert.equal(await page.locator('.counter, .segments').count(), 0, 'stars, no bar of right and wrong, no count');
+
+  // 1: right at once — a star
+  const q1 = await task();
+  await type(q1.right);
+  await wait(250);
+  assert.match(await read(), /Richtig!/);
+  assert.deepEqual((({ right, stars }) => ({ right, stars }))(await card()), { right: true, stars: 1 });
+  await onward(q1.text);
+
+  // 2: a miss — the same question stays, the row of the table comes, nothing looks like a mistake; then she types it right
+  const q2 = await task();
+  await type(q2.right + 1);
+  await wait(400);
+  assert.match(await read(), /Fast! Die \d+\. Zahl der \d+er-Reihe:/);
+  let c = await card();
+  assert.deepEqual({ almost: c.almost, wrong: c.wrong, cells: c.cells, helpShown: c.helpShown, lit: c.lit, stars: c.stars, padOpen: c.padOpen, typed: c.typed }, { almost: true, wrong: false, cells: 10, helpShown: true, lit: [], stars: 1, padOpen: true, typed: '?' });
+  assert.equal((await task()).id, q2.id, 'the same question');
+  assert.ok((await page.evaluate(() => [...document.querySelectorAll('.drill-help .cell b')].map(b => Number(b.textContent)))).includes(q2.right), 'the answer is in the row');
+  await type(q2.right);
+  await wait(250);
+  assert.match(await read(), /Geschafft!/);
+  assert.equal((await card()).stars, 2, 'a star for it all the same');
+  await onward(q2.text);
+
+  // 3: two misses — now the number lights up in the row, and she types it herself
+  const q3 = await task();
+  await type(q3.right + 1);
+  await wait(300);
+  await type(q3.right + 2);
+  await wait(400);
+  assert.match(await read(), new RegExp(`Schau mal: .* = ${q3.right}\\. Tippe ${q3.right} ein\\.`));
+  c = await card();
+  assert.deepEqual({ lit: c.lit, wrong: c.wrong, stars: c.stars }, { lit: [String(q3.right)], wrong: false, stars: 2 });
+  await type(q3.right);
+  await onward(q3.text);
+
+  // 4 and 5 on a keyboard
+  for (let i = 0; i < 2; i++) { const q = await task(); await wait(100); await page.keyboard.type(String(q.right)); await page.keyboard.press('Enter'); await onward(q.text); }
+  await wait(900);
+  let end = await read();
+  assert.match(end, /Toll gemacht, Zweitkind!/);
+  assert.match(end, /5 Sterne!/);
+  let rounds = await calm('Zweitkind');
+  assert.deepEqual(rounds.map(r => ({ n: r.n, first: r.first, set: r.set, timed: typeof r.ms === 'number' && r.ms > 0 })), [{ n: 5, first: 3, set: '2,4,5', timed: true }], 'kept: five questions, three right at once; the time is there for the parents');
+  const facts = await page.evaluate(() => JSON.parse(localStorage.getItem('mul_facts_Zweitkind') || '{}'));
+  assert.equal(Object.keys(facts).length, 5);
+  assert.deepEqual([facts[q1.id].w, facts[q2.id].w, facts[q3.id].w], [0, 1, 1], 'the first answer counts, for the choice of later questions');
+
+  // the next round: the two she missed are in it again, without a word
+  await page.click('.drill-again');
+  await wait(400);
+  const second = [];
+  for (let i = 0; i < 5; i++) { const q = await task(); second.push(q.id); if (i === 0) await read(); await type(q.right); await onward(q.text); }
+  assert.ok(second.includes(q2.id) && second.includes(q3.id), `${q2.id} and ${q3.id} in ${second}`);
+  await wait(900);
+  end = await read();
+  assert.match(end, /5 Sterne!/);
+  assert.match(end, /Zusammen hast du jetzt 10 Sterne\./);
+
+  // a round left with ✕ is not kept
+  await page.click('.drill-again');
+  await wait(400);
+  const q = await task();
+  await type(q.right);
+  await onward(q.text);
+  await page.click('.drill .icon-btn');
+  await wait(400);
+  assert.equal(await page.evaluate(() => location.hash), '#/module/einmaleins');
+  assert.equal((await calm('Zweitkind')).length, 2);
+  assert.match(await read(), /Du hast schon 10 Sterne/);
+  assert.equal(await page.locator('.drill-last').count(), 0, 'no list of rounds with times');
+
+  await page.evaluate(() => { location.hash = '#/home'; });
   await wait(600);
-  assert.match(await page.textContent('.today'), /1 Tag in Folge/, 'a round of the drill is a day practised');
-  assert.match(await page.textContent('.today .plan'), /Dein Rekord: \d+,\d s/);
-  assert.ok(await page.evaluate(() => !!localStorage.getItem('mul_rounds_Zweitkind') && !localStorage.getItem('plan_days_Zweitkind')), 'her rounds under her name; the planner\'s day counters are not touched');
+  const home = await read('.today');
+  assert.match(home, /1 Tag in Folge/, 'a calm round is a day practised');
+  assert.match(home, /Du hast schon 10 Sterne/);
+  assert.match(await read('.tiles'), /10 Sterne/);
+  for (const txt of seen) assert.ok(!notForHer.test(txt), `not for her eyes: ${txt.replace(/\n+/g, ' | ')}`);
+  assert.ok(seen.length >= 12);
+
+  // the parents see the calm rounds of the day, with the time kept quietly
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(600);
+  await page.locator('.tabs button', { hasText: 'Zweitkind' }).click();
+  await wait(900);
+  const parents = await page.evaluate(() => document.querySelector('.drill-parents')?.innerText || '');
+  assert.match(parents, /Ruhige Runden/i);
+  assert.match(parents, /8 von 10/);
+  assert.match(parents, /10 Sterne/);
+  assert.ok(!/Runden auf Zeit/i.test(parents), 'she has no timed rounds');
+  assert.ok(await page.evaluate(() => !!localStorage.getItem('mul_calm_Zweitkind') && !localStorage.getItem('mul_rounds_Zweitkind') && !localStorage.getItem('plan_days_Zweitkind')), 'her calm rounds under her name; no timed rounds, and the planner\'s day counters are not touched');
   assert.deepEqual(errors, []);
 });

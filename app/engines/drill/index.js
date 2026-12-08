@@ -1,14 +1,21 @@
 // The speed drill on screen: a start page with the child's record, a round on
 // a big number pad, the result — and what the parents see and set.
 // The rules are in logic.js; this file draws and saves.
+//
+// A module in calm mode ("mode": "calm") shows other screens to the child: no
+// time, no record, no count of mistakes anywhere. A miss brings the row of
+// the table as help; every question ends right and gives a star. The timed
+// screens stay as they are and run when the module says "timed".
 import { keys as K } from '../../core/storage.js';
 import { today as todayOf } from '../../core/time.js';
 import { el, mount, append, icon } from '../../ui/dom.js';
 import { horizon } from '../../ui/horizon.js';
-import { config, tablesFor, setId, factsFor, pickRound, createRound, applyToFacts, roundEntry, bestOf, addRound, byDay, slowest, fluency, seconds } from './logic.js';
+import { config, tablesFor, setId, factsFor, pickRound, createRound, applyToFacts, roundEntry, bestOf, addRound, byDay, slowest, fluency, seconds,
+  pickCalmRound, createCalmRound, helpFor, calmEntry, addCalmRound, starsOf, calmByDay } from './logic.js';
 
 const PAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
 const OK_FLASH_MS = 320;      // a right answer: a short green, then the next question
+const CALM_OK_MS = 1100;      // the calm round: time to see the star arrive
 const MAX_DIGITS = 3;
 const fmtDay = day => { const [, m, d] = String(day).split('-'); return `${Number(d)}.${Number(m)}.`; };
 const dot = q => `${q.a} · ${q.b}`;
@@ -25,10 +32,13 @@ export function createDrillModule(ctx, data, { tint = 'var(--card-tint)' } = {})
   const factsOf = p => store.get(K.drillFacts(p), {}) || {};
   const questionsOf = p => factsFor(tablesOf(p), cfg);
   const recordOf = p => bestOf(roundsOf(p), setId(tablesOf(p)), cfg.size);
+  const calm = cfg.mode === 'calm';
+  const calmOf = p => store.get(K.drillCalm(p), {}) || {};
   const tablesText = tables => tables.join(' · ');
 
   // ── the start page (route module/<id>) ─────────────────────────────────
   function renderHome(root) {
+    if (calm) return renderCalmHome(root);
     const p = ctx.profile.key;
     const tables = tablesOf(p);
     const best = recordOf(p);
@@ -48,8 +58,169 @@ export function createDrillModule(ctx, data, { tint = 'var(--card-tint)' } = {})
     mount(root, el('div', { class: 'stage' }, horizon(), col));
   }
 
+  // the calm start page: the tables, the stars so far, one button — no times, no list of rounds
+  function renderCalmHome(root) {
+    const p = ctx.profile.key;
+    const stars = starsOf(calmOf(p));
+    const col = el('div', { class: 'col enter' });
+    col.appendChild(el('div', { class: 'topbar' }, el('button', { class: 'icon-btn', type: 'button', 'aria-label': t('module.back'), onClick: () => ctx.go('home') }, icon('back')),
+      el('div', { class: 'greet' }, el('span', { class: 'disc' }, data.icon), el('div', {}, el('h1', {}, data.name.de), data.name.it ? el('div', { class: 'it' }, data.name.it) : null))));
+    col.appendChild(el('section', { class: 'card stack drill-start calm' },
+      el('div', { class: 'row spread' }, el('span', { class: 'eyebrow' }, t('drill.tables', { list: tablesText(tablesOf(p)) })), el('span', { class: 'chip' }, t('drill.size', { n: cfg.calmSize }))),
+      el('div', { class: 'drill-record' }, t(stars ? 'drill.calm.stars' : 'drill.calm.stars.none', { n: stars }), itLine(stars ? 'drill.calm.stars' : 'drill.calm.stars.none', { n: stars })),
+      el('button', { class: 'btn primary drill-go', type: 'button', style: { width: '100%' }, onClick: () => ctx.go('game', { id: data.id }) }, t('drill.calm.go')),
+      el('div', { class: 'soft' }, t('drill.calm.how', { n: cfg.calmSize }), itLine('drill.calm.how', { n: cfg.calmSize }))));
+    mount(root, el('div', { class: 'stage' }, horizon(), col));
+  }
+
+  // ── a calm round (route game/<id> when the module is calm) ─────────────
+  function playCalm(root) {
+    const p = ctx.profile.key;
+    const tables = tablesOf(p);
+    const questions = pickCalmRound(factsFor(tables, cfg), factsOf(p), cfg);
+    const round = createCalmRound({ questions });
+    let typed = '', locked = false, alive = true;
+    const timers = new Set();
+    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (alive) fn(); }, ms); timers.add(id); };
+
+    const stars = el('div', { class: 'drill-stars', role: 'img' });
+    const task = el('span', { class: 'drill-task' });
+    const answer = el('span', { class: 'drill-answer' });
+    const note = el('div', { class: 'drill-note soft' });
+    const help = el('div', { class: 'drill-help', hidden: true });
+    const card = el('section', { class: 'card drill-q calm', 'aria-live': 'polite' }, el('div', { class: 'drill-line' }, task, answer), note, help);
+    const pad = el('div', { class: 'drill-pad' });
+    const keys = {};
+    for (const k of PAD) {
+      const b = el('button', { class: `drill-key${k === 'ok' ? ' ok' : k === 'del' ? ' del' : ''}`, type: 'button', 'aria-label': k === 'ok' ? t('session.check') : k === 'del' ? t('drill.delete') : k, dataset: { key: k } }, k === 'ok' ? '✓' : k === 'del' ? '⌫' : k);
+      b.addEventListener('pointerdown', e => { e.preventDefault(); press(k); });
+      b.addEventListener('click', e => { if (e.detail === 0) press(k); });   // keyboard and switch control
+      keys[k] = b; pad.appendChild(b);
+    }
+    const quit = () => { stop(); ctx.go('module', { id: data.id }); };
+    const col = el('div', { class: 'col drill drill-calm enter' },
+      el('div', { class: 'topbar' }, el('button', { class: 'icon-btn', type: 'button', 'aria-label': t('session.close'), onClick: quit }, icon('close')), stars),
+      card, pad);
+    mount(root, el('div', { class: 'stage' }, horizon(), col));
+
+    function paintTyped() {
+      answer.textContent = typed || '?';
+      answer.classList.toggle('empty', !typed);
+      keys.ok.disabled = !typed || locked;
+      keys.del.disabled = !typed || locked;
+    }
+    function paintStars(fresh = false) {
+      const pos = round.position;
+      stars.setAttribute('aria-label', t('drill.calm.progress', { n: pos.stars, of: pos.of }));
+      mount(stars, ...Array.from({ length: pos.of }, (_, i) => el('i', { class: i < pos.stars ? (fresh && i === pos.stars - 1 ? 'got new' : 'got') : '' }, '★')));
+    }
+    /** The row of the table; `lit` marks the answer in it (after a second miss). */
+    function paintHelp(h, lit) {
+      help.hidden = false;
+      mount(help, ...h.row.map((c, i) => el('span', { class: `cell${lit && i === h.at ? ' lit' : ''}` }, el('small', {}, `${c.f} ·`), el('b', {}, String(c.v)))));
+    }
+    function showQuestion() {
+      const q = round.current();
+      typed = ''; locked = false;
+      card.classList.remove('right', 'almost');
+      task.textContent = `${dot(q)} =`;
+      note.textContent = '';
+      help.hidden = true; mount(help);
+      pad.inert = false;
+      paintTyped(); paintStars();
+      requestAnimationFrame(() => { if (alive && !locked) round.show(performance.now()); });
+    }
+    function press(k) {
+      if (!alive || locked) return;
+      if (k === 'ok') { if (typed) check(); return; }
+      if (k === 'del') typed = typed.slice(0, -1);
+      else if (typed.length < MAX_DIGITS) typed = typed === '0' ? k : typed + k;
+      paintTyped();
+    }
+    function check() {
+      const now = performance.now();
+      const q = round.current();
+      let res;
+      try { res = round.answer(typed, now); }
+      catch { round.show(now); return; }
+      if (res.ok) {
+        locked = true; pad.inert = true; paintTyped();
+        card.classList.remove('almost'); card.classList.add('right');
+        note.textContent = t(res.tries === 1 ? 'drill.calm.right' : 'drill.calm.solved');
+        paintStars(true);
+        later(advance, CALM_OK_MS);
+        return;
+      }
+      // not yet: no colour of a mistake, no count — the row of the table, and the same question stays
+      const h = helpFor(q, tables, cfg);
+      card.classList.add('almost');
+      typed = ''; paintTyped();
+      if (h.at < 0) note.textContent = t(res.tries === 1 ? 'drill.calm.try' : 'drill.calm.look', { task: dot(q), right: res.correct });
+      else {
+        note.textContent = t(res.tries === 1 ? 'drill.calm.almost' : 'drill.calm.look', { table: h.table, n: h.steps, task: dot(q), right: res.correct });
+        paintHelp(h, res.tries >= 2);
+      }
+    }
+    function advance() {
+      if (round.next()) showQuestion();
+      else finish();
+    }
+
+    const onKey = e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) press(e.key);
+      else if (e.key === 'Backspace') press('del');
+      else if (e.key === 'Enter') press('ok');
+      else return;
+      e.preventDefault();
+    };
+    const onVis = () => { if (alive && !locked && document.visibilityState === 'visible') round.show(performance.now()); };
+    const onHash = () => stop();
+    function stop() {
+      alive = false;
+      for (const id of timers) clearTimeout(id);
+      timers.clear();
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('hashchange', onHash);
+    }
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('hashchange', onHash);
+
+    function finish() {
+      stop();
+      const result = round.result();
+      const ts = Date.now();
+      // saved at once, each key in one write; a full storage must not cost her the stars on screen
+      try {
+        store.set(K.drillCalm(p), addCalmRound(calmOf(p), calmEntry(result, { ts, day: todayOf(), set: setId(tables) })));
+        store.set(K.drillFacts(p), applyToFacts(factsOf(p), result.items, ts, cfg));
+      } catch (err) { ctx.errors?.record(err); }
+      renderCalmResult(root, { n: result.n, total: starsOf(calmOf(p)) });
+    }
+
+    showQuestion();
+  }
+
+  // the end of a calm round: the stars of this round and all her stars — nothing else
+  function renderCalmResult(root, { n, total }) {
+    const col = el('div', { class: 'col results enter drill-end calm' });
+    append(col, [
+      el('span', { class: 'eyebrow' }, data.name.de),
+      el('div', { class: 'drill-starrow', 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, i) => el('i', { style: { '--d': `${i * 140}ms` } }, '⭐'))),
+      el('h1', {}, t('drill.calm.end.head', { name: ctx.profile.name }), itLine('drill.calm.end.head', { name: ctx.profile.name })),
+      el('div', { class: 'display drill-result' }, t('drill.calm.end', { n })),
+      total > n ? el('div', { class: 'soft drill-sum' }, t('drill.calm.end.total', { n: total }), itLine('drill.calm.end.total', { n: total })) : null,
+      el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onClick: () => ctx.go('home') }, t('results.done')),
+        el('button', { class: 'btn primary drill-again', type: 'button', onClick: () => play(root) }, t('drill.calm.again'))),
+    ]);
+    mount(root, el('div', { class: 'stage' }, horizon(), col));
+  }
+
   // ── a round (route game/<id>) ──────────────────────────────────────────
   function play(root) {
+    if (calm) return playCalm(root);
     const p = ctx.profile.key;
     const tables = tablesOf(p);
     const set = setId(tables);
@@ -202,22 +373,36 @@ export function createDrillModule(ctx, data, { tint = 'var(--card-tint)' } = {})
 
   // ── for the parents ────────────────────────────────────────────────────
   /** Does this child have anything to do with the drill: her class, or rounds played? */
-  const concerns = p => !p.grade || !Array.isArray(data.grades) || !data.grades.length || data.grades.includes(p.grade) || Object.keys(roundsOf(p.key)).length > 0;
+  const concerns = p => !p.grade || !Array.isArray(data.grades) || !data.grades.length || data.grades.includes(p.grade) || Object.keys(roundsOf(p.key)).length > 0 || Object.keys(calmOf(p.key)).length > 0;
 
   /** Überblick: the rounds day by day and the questions that are not quick yet (null when there is nothing to show). */
   function parentOverview(child) {
     const rounds = roundsOf(child);
     const days = byDay(rounds);
-    if (!days.length) return null;
+    const calmRounds = calmOf(child);
+    const calmDays = calmByDay(calmRounds);
+    if (!days.length && !calmDays.length) return null;
     const tables = tablesOf(child);
     const best = bestOf(rounds, setId(tables), cfg.size);
     const fl = fluency(factsOf(child), factsFor(tables, cfg), cfg);
+    const setsText = d => d.sets.map(s => s.split(',').join(' · ')).join(' / ');
     const sec = el('section', { class: 'card stack drill-parents' }, el('div', { class: 'row spread' }, el('span', { class: 'eyebrow' }, `${data.icon} ${data.name.de} · Reihen ${tablesText(tables)}`),
-      el('span', { class: 'chip' }, best === null ? 'noch kein Rekord mit diesen Reihen' : `Rekord ${seconds(best)}`)));
-    sec.appendChild(el('div', { class: 'soft' }, `Ergebnis = Zeit für ${cfg.size} Aufgaben + ${cfg.penaltyMs / 1000} s je Fehler; je kleiner, desto besser. Blitzschnell = richtig in unter ${cfg.fastMs / 1000} s. Zuletzt blitzschnell: ${fl.quick} von ${fl.total} Aufgaben (${fl.seen} schon geübt).`));
-    const table = el('table', { class: 'table' }, el('thead', {}, el('tr', {}, ...['Tag', 'Runden', 'bestes Ergebnis', 'Fehler', 'blitzschnell', 'Reihen'].map(h => el('th', {}, h)))));
-    table.appendChild(el('tbody', {}, ...days.slice(0, 14).map(d => el('tr', {}, td(fmtDay(d.day)), td(d.rounds), td(seconds(d.best)), td(d.err), td(`${d.fast} von ${d.n}`), td(d.sets.map(s => s.split(',').join(' · ')).join(' / '))))));
-    sec.appendChild(table);
+      el('span', { class: 'chip' }, calm ? `⭐ ${starsOf(calmRounds)} Sterne` : best === null ? 'noch kein Rekord mit diesen Reihen' : `Rekord ${seconds(best)}`)));
+    if (calmDays.length) {
+      // the calm rounds: the times are kept for the parents, the child never sees them
+      sec.appendChild(el('span', { class: 'eyebrow' }, 'Ruhige Runden'));
+      sec.appendChild(el('div', { class: 'soft' }, `Ohne Zeit und ohne Fehlerzahl auf dem Bildschirm des Kindes: Nach einer falschen Antwort erscheint die Reihe als Hilfe, und das Kind tippt die richtige Zahl selbst. Jede Aufgabe gibt einen Stern. Die Zeiten hier seht nur ihr. Schon geübt: ${fl.seen} von ${fl.total} Aufgaben.`));
+      const calmTable = el('table', { class: 'table drill-calm-days' }, el('thead', {}, el('tr', {}, ...['Tag', 'Runden', 'Aufgaben', 'gleich richtig', 'Zeit je Aufgabe', 'Reihen'].map(h => el('th', {}, h)))));
+      calmTable.appendChild(el('tbody', {}, ...calmDays.slice(0, 14).map(d => el('tr', {}, td(fmtDay(d.day)), td(d.rounds), td(d.n), td(`${d.first} von ${d.n}`), td(seconds(d.ms / d.n)), td(setsText(d))))));
+      sec.appendChild(calmTable);
+    }
+    if (days.length) {
+      if (calmDays.length || calm) sec.appendChild(el('span', { class: 'eyebrow' }, 'Runden auf Zeit'));
+      sec.appendChild(el('div', { class: 'soft' }, `Ergebnis = Zeit für ${cfg.size} Aufgaben + ${cfg.penaltyMs / 1000} s je Fehler; je kleiner, desto besser. Blitzschnell = richtig in unter ${cfg.fastMs / 1000} s. Zuletzt blitzschnell: ${fl.quick} von ${fl.total} Aufgaben (${fl.seen} schon geübt).`));
+      const table = el('table', { class: 'table' }, el('thead', {}, el('tr', {}, ...['Tag', 'Runden', 'bestes Ergebnis', 'Fehler', 'blitzschnell', 'Reihen'].map(h => el('th', {}, h)))));
+      table.appendChild(el('tbody', {}, ...days.slice(0, 14).map(d => el('tr', {}, td(fmtDay(d.day)), td(d.rounds), td(seconds(d.best)), td(d.err), td(`${d.fast} von ${d.n}`), td(setsText(d))))));
+      sec.appendChild(table);
+    }
     const slow = slowest(factsOf(child), factsFor(tables, cfg), cfg);
     sec.appendChild(el('span', { class: 'eyebrow' }, 'Langsamste Aufgaben'));
     if (!slow.length) sec.appendChild(el('div', { class: 'soft' }, 'Alle geübten Aufgaben waren zuletzt blitzschnell.'));
@@ -230,7 +415,7 @@ export function createDrillModule(ctx, data, { tint = 'var(--card-tint)' } = {})
     const mine = profiles.filter(concerns);
     if (!mine.length) return null;
     const sec = el('section', { class: 'card stack drill-settings' }, el('span', { class: 'eyebrow' }, `${data.icon} ${data.name.de} — Reihen`),
-      el('div', { class: 'soft' }, 'Welche Reihen kommen in den Runden vor? Der Rekord gilt immer für die gewählten Reihen: Kommt eine Reihe dazu, beginnt ein neuer Rekord.'));
+      el('div', { class: 'soft' }, calm ? 'Welche Reihen kommen in den Runden vor?' : 'Welche Reihen kommen in den Runden vor? Der Rekord gilt immer für die gewählten Reihen: Kommt eine Reihe dazu, beginnt ein neuer Rekord.'));
     for (const p of mine) {
       const boxes = el('div', { class: 'row drill-tables' });
       const paint = () => {
@@ -254,10 +439,17 @@ export function createDrillModule(ctx, data, { tint = 'var(--card-tint)' } = {})
     renderHome: root => renderHome(root),
     play: root => play(root),
     /** For the tile: the questions answered right and quickly the last time, of all in the child's tables. */
-    summary: () => { const f = fluency(factsOf(ctx.profile.key), questionsOf(ctx.profile.key), cfg); return { total: f.total, mastered: f.quick, due: 0 }; },
-    tileLine: () => { const best = recordOf(ctx.profile.key); return best === null ? t('drill.tile.none') : t('drill.tile', { time: seconds(best) }); },
+    /** Calm: the ring is the questions she has met — it never goes back. */
+    summary: () => { const f = fluency(factsOf(ctx.profile.key), questionsOf(ctx.profile.key), cfg); return { total: f.total, mastered: calm ? f.seen : f.quick, due: 0 }; },
+    tileLine: () => {
+      if (calm) { const n = starsOf(calmOf(ctx.profile.key)); return n ? t('drill.calm.tile', { n }) : t('drill.calm.tile.none'); }
+      const best = recordOf(ctx.profile.key); return best === null ? t('drill.tile.none') : t('drill.tile', { time: seconds(best) });
+    },
     /** For the Heute card of a child whose only module this is. */
-    todayLine: () => ({ what: t('drill.today', { n: cfg.size }), sub: (() => { const best = recordOf(ctx.profile.key); return best === null ? '' : t('drill.record', { time: seconds(best) }); })() }),
+    todayLine: () => {
+      if (calm) { const n = starsOf(calmOf(ctx.profile.key)); return { what: t('drill.calm.today', { n: cfg.calmSize }), sub: n ? t('drill.calm.stars', { n }) : '' }; }
+      return { what: t('drill.today', { n: cfg.size }), sub: (() => { const best = recordOf(ctx.profile.key); return best === null ? '' : t('drill.record', { time: seconds(best) }); })() };
+    },
     parentOverview, parentSettings,
   };
 }

@@ -16,7 +16,8 @@ export function practisedDays(store, profile) {
   for (const [d, v] of Object.entries(store.get(K.gramDays(profile), {}) || {})) if ((v?.a || 0) > 0) out[d] = { a: v.a };
   for (const [d, v] of Object.entries(store.get(K.planDays(profile), {}) || {})) if ((v?.a || 0) > 0) out[d] = { a: (out[d]?.a || 0) + v.a };
   // a finished round of the speed drill is practice too
-  for (const r of Object.values(store.get(K.drillRounds(profile), {}) || {})) if (r?.day && (r.n || 0) > 0) out[r.day] = { a: (out[r.day]?.a || 0) + r.n };
+  for (const key of [K.drillRounds(profile), K.drillCalm(profile)])
+    for (const r of Object.values(store.get(key, {}) || {})) if (r?.day && (r.n || 0) > 0) out[r.day] = { a: (out[r.day]?.a || 0) + r.n };
   return out;
 }
 
