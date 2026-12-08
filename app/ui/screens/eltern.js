@@ -49,7 +49,7 @@ export async function renderEltern(root, ctx, tab = 'overview') {
     const table = el('table', { class: 'table' }, el('thead', {}, el('tr', {}, ...['Modul', 'Karten', 'gemeistert', 'fällig', 'Kletten'].map(h => el('th', {}, h)))));
     const tb = el('tbody', {});
     for (const m of ctx.modules) {
-      if (m.engine === 'drill') continue;   // no cards and no boxes: it has its own section below
+      if (m.engine === 'drill' || m.engine === 'convert') continue;   // no cards and no boxes: it has its own section above
       const srsKey = m.engine === 'ella' ? K.gramSrs(child) : K.quizSrs(child);
       const all = store.get(srsKey, {}) || {};
       let recs = all;
@@ -178,7 +178,7 @@ export async function renderEltern(root, ctx, tab = 'overview') {
     const today = todayOf();
     let rows = 0;
     for (const p of profiles) {
-      const mods = ctx.modules.filter(m => !m.archive && m.engine !== 'drill' && (!p.grade || !Array.isArray(m.grades) || !m.grades.length || m.grades.includes(p.grade)));
+      const mods = ctx.modules.filter(m => !m.archive && m.engine !== 'drill' && m.engine !== 'convert' && (!p.grade || !Array.isArray(m.grades) || !m.grades.length || m.grades.includes(p.grade)));
       for (const m of mods) {
         rows++;
         const plan = () => store.get(K.plan(p.key), null);

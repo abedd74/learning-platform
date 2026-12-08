@@ -70,6 +70,27 @@ Listed in `index.json` with `"kind": "drill"`. The module runs in one of two way
 | `calm` | `{size, repeats}` — questions in a calm round, and how many of them may be questions missed last time (they come back in the next round, without comment) |
 | `round` | the timed round: `{size, penaltySeconds, fastSeconds, slowSeconds, showAnswerMs}` — questions per round, seconds added per mistake, "quick" is below `fastSeconds`, "slow" from `slowSeconds`, how long the right answer is shown after a mistake. `fastSeconds` and `slowSeconds` also sort the questions for the parents in calm mode |
 
+## A convert module (Längen umrechnen)
+
+```
+content/<module>/module.json      no topic files: the questions are worked out from its units and levels
+```
+
+Listed in `index.json` with `"kind": "convert"`. A round is calm: no clock on the child's screen; after a miss the place-value table of the question comes up and the child types the right number herself; a missed question comes back once at the end of the round. Numbers are written the German way (`3,72`); a typed point is read as a comma, and `4,5` and `4,50` are the same answer. Three kinds of question:
+
+- `single` — one unit into another: `3,72 m = ? cm`, `450 cm = ? m`
+- `join` — two units into one: `3 m 72 cm = ? cm`
+- `split` — one unit into two (two fields, whole numbers): `372 cm = ? m ? cm`
+
+| Field | Meaning |
+|---|---|
+| `id`, `name`, `icon`, `subject`, `grades`, `archive` | as for a quiz module |
+| `engine` | `"convert"` |
+| `units` | `[{id, base}]` — every unit with its size in the smallest one, a power of ten: `mm` 1, `cm` 10, `dm` 100, `m` 1000. To add km: `{"id": "km", "base": 1000000}`, and name it in the pairs of a level |
+| `levels` | `[{id, name:{de,it}, pairs, comma, traps}]` — `pairs` are the pairs of units asked at this level, the bigger unit first (`["m", "cm"]`); `comma: false` keeps a level to whole numbers; `traps` is how many questions of a round are zero traps (`3,05 m` · `0,7 m` · `60 mm`) and needs `comma: true` |
+| `startLevel` | the level of a child for whom the parents chose none (Eltern → Einstellungen sets it per child) |
+| `round` | `{size, single, join, split}` — questions per round, and the weights of the three kinds among the questions that are not zero traps |
+
 ## The noun pack (Deutsch mit Ella, Wort-Regen)
 
 ```

@@ -24,8 +24,9 @@ import { renderResults } from './ui/screens/results.js';
 import { createEllaModule } from './engines/ella/index.js';
 import { createWordRain } from './engines/wordrain/index.js';
 import { createDrillModule } from './engines/drill/index.js';
+import { createConvertModule } from './engines/convert/index.js';
 
-const TINTS = { whales: 'var(--m-whales)', nouns: 'var(--m-ella)', states: 'var(--m-states)', germany: 'var(--m-states)', water: 'var(--m-archive)', book: 'var(--m-archive)', magnetism: 'var(--m-archive)', einmaleins: 'var(--m-drill)' };
+const TINTS = { whales: 'var(--m-whales)', nouns: 'var(--m-ella)', states: 'var(--m-states)', germany: 'var(--m-states)', water: 'var(--m-archive)', book: 'var(--m-archive)', magnetism: 'var(--m-archive)', einmaleins: 'var(--m-drill)', laengen: 'var(--m-convert)' };
 
 export async function start({ version = 'dev' } = {}) {
   const root = document.getElementById('app') || document.body.appendChild(el('div', { id: 'app' }));
@@ -200,6 +201,10 @@ export async function start({ version = 'dev' } = {}) {
           // a speed drill: its questions are worked out from the numbers in its module.json
           const data = await content.module(m.id);
           if (data) out.push(createDrillModule(ctx, data, { tint: TINTS[m.id] }));
+        } else if (m.kind === 'convert') {
+          // converting units: its questions are worked out from the units and levels in its module.json
+          const data = await content.module(m.id);
+          if (data) out.push(createConvertModule(ctx, data, { tint: TINTS[m.id] }));
         }
       } catch (err) { errors.record(new Error(`Modul "${m.id}" konnte nicht geladen werden: ${err?.message || err}`)); }
     }
@@ -208,7 +213,7 @@ export async function start({ version = 'dev' } = {}) {
     const ella = ctx.ella;
     if (ella) { const game = createWordRain(ctx, [...ella.byDe.values()]); ctx.games.wordrain = root => game.render(root); }
     // a round of a drill runs as a game: a screen that is never drawn again under the child when synced data arrives
-    for (const m of out) if (m.engine === 'drill') ctx.games[m.id] = root => m.play(root);
+    for (const m of out) if (m.engine === 'drill' || m.engine === 'convert') ctx.games[m.id] = root => m.play(root);
   }
 
   // An old link or bookmark names the child (?profil=…): it wins over the profile this device

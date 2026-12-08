@@ -1,0 +1,19 @@
+{
+  "id": "laengen",
+  "name": {"de": "Längen umrechnen", "it": "Convertire le lunghezze"},
+  "icon": "📏",
+  "subject": {"de": "Mathematik", "it": "Matematica"},
+  "grades": [4],
+  "archive": false,
+  "engine": "convert",
+  "about": "Converting lengths: the questions are worked out from the units and levels below, not written as cards. 'units' are the units with their size in the smallest one (1, 10, 100 …); to add km, add {\"id\": \"km\", \"base\": 1000000} and name it in the pairs of a level. A level names the pairs of units (the bigger unit first), whether numbers with a comma come up ('comma'), and how many questions of a round are zero traps ('traps': 3,05 m · 0,7 m · 60 mm). 'round' is the number of questions and how the three kinds are weighted: 'single' (3,72 m = ? cm), 'join' (3 m 72 cm = ? cm), 'split' (372 cm = ? m ? cm). 'startLevel' is the level of a child for whom the parents chose none (Eltern → Einstellungen).",
+  "source": "Längenmaße der Klasse 4: m, dm, cm, mm (Dezember 2026)",
+  "units": [{"id": "m", "base": 1000}, {"id": "dm", "base": 100}, {"id": "cm", "base": 10}, {"id": "mm", "base": 1}],
+  "levels": [
+    {"id": 1, "name": {"de": "Nachbarn", "it": "Vicini"}, "pairs": [["m", "dm"], ["dm", "cm"], ["cm", "mm"]], "comma": false, "traps": 0},
+    {"id": 2, "name": {"de": "Sprünge und Komma", "it": "Salti e virgola"}, "pairs": [["m", "cm"], ["m", "mm"], ["dm", "mm"], ["m", "dm"], ["dm", "cm"], ["cm", "mm"]], "comma": true, "traps": 0},
+    {"id": 3, "name": {"de": "Nullen-Fallen", "it": "Trappole con lo zero"}, "pairs": [["m", "cm"], ["m", "mm"], ["dm", "mm"], ["m", "dm"], ["dm", "cm"], ["cm", "mm"]], "comma": true, "traps": 6}
+  ],
+  "startLevel": 1,
+  "round": {"size": 10, "single": 6, "join": 2, "split": 2}
+}

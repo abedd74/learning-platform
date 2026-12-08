@@ -120,6 +120,14 @@ export const REGISTRY = [
   { id: 'drillCalm',      re: /^mul_calm_(.+)$/, build: p => `mul_calm_${p}`,
     sync: 'deepUnion', scope: 'profile', since: 2,
     shape: '{roundId: {ts, day, set, n, ms, first}} — finished calm rounds (no clock on the child\'s screen): the tables ("2,4,5"), questions (= stars), time in ms (shown to the parents only), questions right at the first try; the last 300' },
+
+  // ── converting units (Längen umrechnen), December 2026 ──────────────────
+  { id: 'convRounds',     re: /^conv_rounds_(.+)$/, build: p => `conv_rounds_${p}`,
+    sync: 'deepUnion', scope: 'profile', since: 2,
+    shape: '{roundId: {ts, day, mod, lv, n, first, ms, g}} — finished rounds of the convert modules: module id, level, questions, right at the first try, time in ms (shown to the parents only), g = {single|join|split|trap: [right at the first try, questions]}; the last 300' },
+  { id: 'convSet',        re: /^conv_set_(.+)$/, build: p => `conv_set_${p}`,
+    sync: 'newest', scope: 'profile', since: 2,
+    shape: '{updatedAt, level: {<moduleId>: levelId}} — the level a parent chose for this child, per convert module; absent = the start level of the module' },
 ];
 
 const byId = Object.fromEntries(REGISTRY.map(e => [e.id, e]));

@@ -1,6 +1,6 @@
 {
- "version": "2026.12.08-c336b15",
- "hash": "c336b152742f9f74243e2ee54488f43b1f44196556d902322a12c25ffb78e854",
+ "version": "2026.12.08-a6edc01",
+ "hash": "a6edc01e0feac4e1e99e8ae849786bc04c5ba022ee4a1409375a31aa11a9e81d",
  "files": [
   "boot.js",
   "core/audio.js",
@@ -19,6 +19,8 @@
   "core/sync.js",
   "core/time.js",
   "core/version.js",
+  "engines/convert/index.js",
+  "engines/convert/logic.js",
   "engines/drill/index.js",
   "engines/drill/logic.js",
   "engines/ella/badges.js",

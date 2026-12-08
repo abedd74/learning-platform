@@ -17,6 +17,7 @@ import { join, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config as srsConfig } from '../app/core/srs.js';
 import { config as drillConfig } from '../app/engines/drill/logic.js';
+import { config as convertConfig } from '../app/engines/convert/logic.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -212,13 +213,21 @@ export function validateAll(contentDir = join(ROOT, 'content'), assetsDir = join
     catch (e) { err(`${rel(modFile)}: invalid JSON (${e.message})`); continue; }
     modules++;
     const drill = mod.engine === 'drill';   // its questions are worked out from numbers: no topics, no question files
-    for (const k of ['id', 'name', 'engine', drill ? 'tables' : 'topics']) if (!(k in mod)) err(`${rel(modFile)}: missing "${k}"`);
+    const convert = mod.engine === 'convert';   // converting units: its questions are worked out from units and levels
+    for (const k of ['id', 'name', 'engine', drill ? 'tables' : convert ? 'units' : 'topics']) if (!(k in mod)) err(`${rel(modFile)}: missing "${k}"`);
     if (mod.id && mod.id !== dir) err(`${rel(modFile)}: id "${mod.id}" differs from folder "${dir}"`);
     if (mod.name) checkText(mod.name, `${rel(modFile)} name`, err);
     if (drill) {
       if (mod.grades !== undefined && (!Array.isArray(mod.grades) || mod.grades.some(g => !Number.isInteger(g)))) err(`${rel(modFile)}: grades must be whole numbers`);
       if ('topics' in mod) err(`${rel(modFile)}: a drill module has no topics`);
       try { drillConfig(mod); } catch (e) { err(`${rel(modFile)}: ${e.message}`); }
+      continue;
+    }
+    if (convert) {
+      if (mod.grades !== undefined && (!Array.isArray(mod.grades) || mod.grades.some(g => !Number.isInteger(g)))) err(`${rel(modFile)}: grades must be whole numbers`);
+      if ('topics' in mod) err(`${rel(modFile)}: a convert module has no topics`);
+      for (const l of Array.isArray(mod.levels) ? mod.levels : []) if (l?.name) checkText(l.name, `${rel(modFile)} level ${l.id}`, err);
+      try { convertConfig(mod); } catch (e) { err(`${rel(modFile)}: ${e.message}`); }
       continue;
     }
     if (mod.engine && !ENGINES.includes(mod.engine)) err(`${rel(modFile)}: unknown engine "${mod.engine}"`);

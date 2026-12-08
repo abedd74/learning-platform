@@ -150,3 +150,19 @@ test('a drill module: numbers instead of topics; tables, factors and round value
   const m = bad.errors.join('\n');
   for (const re of [/"tables" must be a list of whole numbers/, /grades must be whole numbers/, /differs from folder "mal"/, /a drill module has no topics/, /round\.size/, /plus\/module\.json: missing "tables"/]) assert.match(m, re);
 });
+
+test('a convert module: units and levels instead of topics; what cannot work is reported', () => {
+  const conv = (extra = {}) => ({ id: 'laengen', name: T('Längen umrechnen', 'Convertire le lunghezze'), engine: 'convert', grades: [4],
+    units: [{ id: 'm', base: 100 }, { id: 'cm', base: 1 }], levels: [{ id: 1, name: T('Sprünge', 'Salti'), pairs: [['m', 'cm']], comma: true, traps: 2 }], ...extra });
+  const ok = run({ 'laengen/module.json': conv() });
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.modules, 1);
+  assert.equal(ok.items, 0);
+  const bad = run({
+    'laengen/module.json': conv({ levels: [{ id: 1, name: T('Sprünge', 'Salti'), pairs: [['cm', 'm']] }], grades: ['4'] }),
+    'gewichte/module.json': conv({ topics: [], levels: [{ id: 1, name: T('Fallen', 'Trappole'), pairs: [['m', 'cm']], traps: 2 }] }),
+    'zeit/module.json': (({ units, ...rest }) => ({ ...rest, id: 'zeit' }))(conv()),
+  });
+  const m = bad.errors.join('\n');
+  for (const re of [/a pair names the bigger unit first/, /grades must be whole numbers/, /differs from folder "gewichte"/, /a convert module has no topics/, /zero traps need numbers with a comma/, /zeit\/module\.json: missing "units"/]) assert.match(m, re);
+});

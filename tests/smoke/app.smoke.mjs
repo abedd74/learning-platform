@@ -8,6 +8,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { webkit } from 'playwright';
 import { startServer } from '../../tools/serve.mjs';
+import { readFileSync } from 'node:fs';
+import { config as convertConfig, toBase, expected } from '../../app/engines/convert/logic.js';
 
 let server, url, browser, page;
 const errors = [];
@@ -488,5 +490,203 @@ test('a child of class 2: the Heute card belongs to the times tables — a calm 
   assert.match(parents, /10 Sterne/);
   assert.ok(!/Runden auf Zeit/i.test(parents), 'she has no timed rounds');
   assert.ok(await page.evaluate(() => !!localStorage.getItem('mul_calm_Zweitkind') && !localStorage.getItem('mul_rounds_Zweitkind') && !localStorage.getItem('plan_days_Zweitkind')), 'her calm rounds under her name; no timed rounds, and the planner\'s day counters are not touched');
+  assert.deepEqual(errors, []);
+});
+
+test('Längen umrechnen (class 4): a calm round on the pad — a miss brings the place-value table, the question comes back once; the end says which kind slipped; the parents choose the level', async () => {
+  const CONV = convertConfig(JSON.parse(readFileSync(new URL('../../content/laengen/module.json', import.meta.url), 'utf8')));
+  // everything she can read on the way is collected: none of it may speak of time or of mistakes
+  const seen = [];
+  const read = async (sel = '.stage') => { const txt = await page.evaluate(q => document.querySelector(q)?.innerText || '', sel); seen.push(txt); return txt; };
+  const notForHer = /\d,\d s\b|Sekunde|\bZeit\b|Rekord|Fehler|falsch|\bnull\b|undefined|NaN/i;
+  const hash = () => page.evaluate(() => location.hash);
+  /** The question on screen, solved with the app's own rules from what she reads. */
+  const task = async () => {
+    const from = (await page.textContent('.conv-from')).trim();
+    const to = await page.evaluate(() => [...document.querySelectorAll('.conv-unit')].map(u => u.textContent));
+    const parts = from.split(' ');
+    assert.ok(parts.length === 2 || parts.length === 4, `a length: "${from}"`);
+    let base = 0;
+    for (let i = 0; i < parts.length; i += 2) base += toBase(parts[i], CONV.unit(parts[i + 1]));
+    const right = expected({ base, to }, CONV);
+    return { from, to, join: parts.length === 4, right, solved: `${from} = ${to.map((u, i) => `${right[i]} ${u}`).join(' ')}` };
+  };
+  const key = k => page.locator(`.drill-key[data-key="${k}"]`).click();
+  const type = async values => { for (const v of values) { for (const ch of v) await key(ch); await key('ok'); } };
+  const card = () => page.evaluate(() => {
+    const q = document.querySelector('.conv-q'), t = document.querySelector('.conv-table'), fields = [...document.querySelectorAll('.conv-field')];
+    return { almost: q.classList.contains('almost'), wrong: q.classList.contains('wrong'), right: q.classList.contains('right'),
+      table: !t.hidden, lit: t.classList.contains('lit'), heads: [...t.querySelectorAll('.h')].map(h => h.textContent).join(' '),
+      marked: t.querySelectorAll('.conv-col.ans').length, cuts: t.querySelectorAll('.conv-col.cut').length,
+      fields: fields.map(f => f.textContent), active: fields.findIndex(f => f.classList.contains('active')),
+      counter: document.querySelector('.counter').textContent, comma: !document.querySelector('.drill-key.comma').disabled, note: document.querySelector('.drill-note').textContent };
+  });
+  /** The next question is on screen, or the end of the round. */
+  const onward = at => page.waitForFunction(n => { const pad = document.querySelector('.drill-pad'); return !pad || (!pad.inert && parseInt(document.querySelector('.counter').textContent, 10) !== n); }, at, { timeout: 6000 });
+  const rounds = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('conv_rounds_Testkind') || '{}')).sort((a, b) => a.ts - b.ts));
+
+  await reopen('Testkind');
+  const daysBefore = await page.evaluate(() => localStorage.getItem('plan_days_Testkind'));
+  const tile = page.locator('.tiles .tile', { hasText: 'Längen umrechnen' });
+  assert.equal(await tile.count(), 1, 'the tile of a class-4 child');
+  assert.match(await tile.innerText(), /Noch keine Runde/);
+  await tile.click();
+  await wait(400);
+  assert.equal(await hash(), '#/module/laengen');
+  assert.match(await read(), /Stufe 1 · Nachbarn/i);
+  assert.match(seen.at(-1), /Noch keine Runde/);
+  await page.click('.conv-go');
+  await wait(400);
+  assert.equal(await hash(), '#/game/laengen');
+
+  // level 1: whole numbers. The first question right at once; the first one-field question after it missed once,
+  // the first two-field question missed twice; both come back at the end.
+  let n = 0, oneMissed = null, twoMissed = null, comebacks = 0;
+  while (await page.$('.drill-pad')) {
+    const q = await task();
+    const at = n + 1;
+    const c0 = await card();
+    assert.deepEqual([c0.table, c0.almost, c0.right, c0.active, c0.comma], [false, false, false, 0, q.to.length === 1], q.solved);
+    assert.doesNotMatch(q.solved, /,/, 'level 1 has whole numbers only');
+    assert.equal(c0.counter, `${at} / ${10 + (oneMissed ? 1 : 0) + (twoMissed ? 1 : 0)}`, 'a missed question comes back once, however often it was missed');
+    await read('.conv');
+    if (c0.note === 'Noch einmal:') {
+      // a comeback: one of the two she missed, at the end of the round
+      assert.ok(n >= 10 && [oneMissed.from, twoMissed.from].includes(q.from), `${q.from} comes back at ${at}`);
+      comebacks++;
+      await type(q.right);
+    } else if (n === 0) {
+      // "70" and "70,0" are the same length
+      await type(q.to.length === 1 ? [`${q.right[0]},0`] : q.right);
+    } else if (q.to.length === 1 && !oneMissed) {
+      oneMissed = q;
+      await type(['9999']);
+      await wait(250);
+      const c = await card();
+      assert.deepEqual([c.almost, c.wrong, c.right, c.table, c.lit, c.heads], [true, false, false, true, false, 'm dm cm mm'], 'not yet: the table, no colour of a mistake');
+      assert.match(c.note, /^Fast! Lies in der Tafel bis zur Spalte (m|dm|cm|mm)\.$/);
+      assert.deepEqual(c.fields, ['?'], 'the field is empty again');
+      assert.equal((await task()).from, q.from, 'the same question stays');
+      await read('.conv');
+      await type(q.right);
+    } else if (q.to.length === 2 && !twoMissed) {
+      twoMissed = q;
+      // ✓ in the first field leads to the second; nothing is checked yet
+      await key('7'); await key('ok');
+      let c = await card();
+      assert.deepEqual([c.fields, c.active, c.table], [['7', '?'], 1, false]);
+      await key('7'); await key('7'); await key('ok');
+      await wait(250);
+      c = await card();
+      assert.deepEqual([c.almost, c.wrong, c.table, c.lit, c.cuts, c.fields, c.active], [true, false, true, false, 1, ['?', '?'], 0]);
+      assert.equal(c.note, `Fast! Lies in der Tafel: erst bis ${q.to[0]}, dann den Rest bis ${q.to[1]}.`);
+      await read('.conv');
+      // a second miss: the solved line, the places of the answer marked — and she types it herself
+      await type(['8', '88']);
+      await wait(250);
+      c = await card();
+      assert.deepEqual([c.almost, c.wrong, c.table, c.lit, c.marked >= 2], [true, false, true, true, true]);
+      assert.equal(c.note, `Schau mal: ${q.solved}. Tippe es ein.`);
+      await read('.conv');
+      await type(q.right);
+    } else {
+      await type(q.right);
+    }
+    await wait(200);
+    const done = await card();
+    assert.deepEqual([done.right, done.note], [true, 'Richtig!'], q.solved);
+    await onward(at);
+    n++;
+    assert.ok(n <= 12, 'a round with two misses is twelve answers');
+  }
+  assert.deepEqual([n, comebacks, !!oneMissed, !!twoMissed], [12, 2, true, true]);
+
+  // the end: how many right at once and which kind slipped — no time
+  await wait(500);
+  const end = await read('.conv-end');
+  assert.match(end, /Geschafft, Testkind!/);
+  assert.match(end, /8 von 10/);
+  assert.match(end, /gleich beim ersten Mal richtig/);
+  assert.match(end, /Das üben wir noch/i);
+  assert.match(end, /In zwei Einheiten: 1 von 2/);
+  assert.match(end, oneMissed.join ? /Aus zwei Einheiten: 1 von 2/ : /Umrechnen: 5 von 6/);
+  const r1 = await rounds();
+  assert.equal(r1.length, 1);
+  assert.deepEqual([r1[0].mod, r1[0].lv, r1[0].n, r1[0].first, r1[0].ms > 0], ['laengen', 1, 10, 8, true]);
+  assert.deepEqual(r1[0].g, oneMissed.join ? { single: [6, 6], join: [1, 2], split: [1, 2] } : { single: [5, 6], join: [2, 2], split: [1, 2] });
+  assert.equal(await page.evaluate(() => localStorage.getItem('plan_days_Testkind')), daysBefore, 'the planner\'s day counters are not touched');
+  await page.locator('.conv-end .btn', { hasText: 'Fertig' }).click();
+  await wait(500);
+  assert.equal(await hash(), '#/home');
+  assert.match(await read('.tiles'), /Zuletzt 8 von 10/);
+
+  // the parents: the round by day, level and kind, with the time kept quietly — and they set the level
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(600);
+  await page.locator('.tabs button', { hasText: 'Testkind' }).click();
+  await wait(900);
+  const parents = await page.evaluate(() => document.querySelector('.conv-parents')?.innerText || '');
+  assert.match(parents, /Stufe 1 · Nachbarn/);
+  assert.match(parents, /8 von 10/);
+  assert.match(parents, /\d,\d s/, 'the time per question, for the parents only');
+  await page.locator('.tabs button', { hasText: 'Einstellungen' }).click();
+  await wait(500);
+  const level = lv => page.locator(`.conv-settings input[aria-label="Testkind: Stufe ${lv}"]`);
+  assert.deepEqual([await level(1).isChecked(), await level(3).isChecked()], [true, false]);
+  await level(3).check();
+  await wait(200);
+  const set = await page.evaluate(() => JSON.parse(localStorage.getItem('conv_set_Testkind')));
+  assert.deepEqual([set.level, set.updatedAt > 0], [{ laengen: 3 }, true]);
+  assert.equal(await level(3).isChecked(), true);
+
+  // level 3, played on a keyboard: a typed point is a comma, Tab leads to the second field, Enter is ✓
+  await page.evaluate(() => { location.hash = '#/module/laengen'; });
+  await wait(500);
+  assert.match(await read(), /Stufe 3 · Nullen-Fallen/i);
+  assert.match(seen.at(-1), /Zuletzt: 8 von 10 gleich richtig/);
+  await page.click('.conv-go');
+  await wait(400);
+  let k = 0;
+  while (await page.$('.drill-pad')) {
+    const q = await task();
+    await read('.conv');
+    if (k === 0) {
+      await page.keyboard.type('1.5');
+      // one field takes the point as a comma; two fields take whole numbers, the comma is off
+      assert.deepEqual((await card()).fields, q.to.length === 1 ? ['1,5'] : ['15', '?']);
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Backspace');
+      assert.deepEqual((await card()).fields, q.to.map(() => '?'));
+    }
+    for (const [i, v] of q.right.entries()) { await page.keyboard.type(v.replace(',', '.')); await page.keyboard.press(i < q.right.length - 1 ? 'Tab' : 'Enter'); }
+    await wait(200);
+    const done = await card();
+    assert.deepEqual([done.right, done.fields], [true, q.right], q.solved);
+    await onward(k + 1);
+    k++;
+    assert.ok(k <= 10);
+  }
+  assert.equal(k, 10, 'no miss, no comeback');
+  await wait(500);
+  const end2 = await read('.conv-end');
+  assert.match(end2, /10 von 10/);
+  assert.match(end2, /Alles gleich beim ersten Mal richtig!/);
+  assert.equal(await page.locator('.conv-slipped').count(), 0);
+  const r2 = await rounds();
+  assert.equal(r2.length, 2);
+  assert.deepEqual([r2[1].lv, r2[1].first, r2[1].g], [3, 10, { single: [2, 2], join: [1, 1], split: [1, 1], trap: [6, 6] }]);
+
+  // "Noch eine Runde" starts at once; a round she leaves keeps nothing
+  await page.click('.conv-again');
+  await wait(400);
+  assert.equal(await hash(), '#/game/laengen');
+  assert.equal((await card()).counter, '1 / 10');
+  await page.click('.topbar .icon-btn');
+  await wait(400);
+  assert.equal(await hash(), '#/module/laengen');
+  assert.match(await read(), /Zuletzt: 10 von 10 gleich richtig/);
+  assert.equal((await rounds()).length, 2);
+
+  for (const txt of seen) assert.ok(!notForHer.test(txt), `not for her eyes: ${txt.replace(/\n+/g, ' | ')}`);
+  assert.ok(seen.length >= 30);
   assert.deepEqual(errors, []);
 });
