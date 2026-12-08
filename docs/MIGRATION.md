@@ -53,8 +53,8 @@ This document is the contract. The table below is generated from the registry in
 | `mul_facts_<P>` | profile | v2 | `mostAnswered` | {"<a>x<b>": {n, w, ms, f, t, l}} — per question: first answers, wrong ones, ms of the right ones, answers under 3 s, time of the last answer, the last 3 answer times in ms (negative = wrong) |
 | `mul_set_<P>` | profile | v2 | `newest` | {updatedAt, tables} — the tables a parent chose for this child; absent = the list of the module |
 | `mul_calm_<P>` | profile | v2 | `deepUnion` | {roundId: {ts, day, set, n, ms, first}} — finished calm rounds (no clock on the child's screen): the tables ("2,4,5"), questions (= stars), time in ms (shown to the parents only), questions right at the first try; the last 300 |
-| `conv_rounds_<P>` | profile | v2 | `deepUnion` | {roundId: {ts, day, mod, lv, n, first, ms, g}} — finished rounds of the convert modules: module id, level, questions, right at the first try, time in ms (shown to the parents only), g = {single\|join\|split\|trap: [right at the first try, questions]}; the last 300 |
-| `conv_set_<P>` | profile | v2 | `newest` | {updatedAt, level: {<moduleId>: levelId}} — the level a parent chose for this child, per convert module; absent = the start level of the module |
+| `conv_rounds_<P>` | profile | v2 | `deepUnion` | {roundId: {ts, day, mod, lv, n, first, ms, g, x?}} — finished rounds of the convert modules: module id, level, questions, right at the first try, time in ms (shown to the parents; to the child only in the direct way), g = {single\|join\|split\|trap\|compare: [right at the first try, questions]}, x: 1 = a short extra round of the missed kinds ("Fehlerrunde"); the last 300 |
+| `conv_set_<P>` | profile | v2 | `newest` | {updatedAt, level: {<moduleId>: levelId}, direct?: {<moduleId>: true}} — per convert module: the level of this child (chosen by a parent, or reached in the direct way; absent = the start level of the module) and whether she plays the direct way (absent = the calm way) |
 <!-- keys:end -->
 
 ## Differences the children will not notice, written down anyway

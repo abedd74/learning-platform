@@ -71,7 +71,7 @@ app/
     ella/                 gender + case drills, Lernpfad, Zoo, Meister-Check, Wort-Bauen
     wordrain/             the game, reads/writes gram_srs via srs.js
     drill/                the drill (Einmaleins): questions worked out from numbers; a calm round with help and stars, or a round against the clock — the module file says which (since Dec 2026)
-    convert/              converting units (Längen umrechnen): questions worked out from units and levels; a calm round with the place-value table as help; the level is set by the parents (since Dec 2026)
+    convert/              converting units (Längen umrechnen): questions worked out from units and levels; a calm round with the place-value table as help; the level is set by the parents; per child a direct way with compare questions, time and record, levels that rise, and a Fehlerrunde (since Dec 2026)
     mapquiz/              highlight → pick 1 of 3, tap, type; map packs (section 6.4)
   ui/
     screens/              profiles, grid, topics, session, results, eltern (dashboard, snapshots,

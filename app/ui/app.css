@@ -343,7 +343,21 @@ pre.log { white-space: pre-wrap; word-break: break-word; font-size: 12px; backgr
 .conv-table.lit .conv-col.ans .d { width: 100%; text-align: center; background: var(--ok-soft); }
 .conv-pad .drill-key { min-height: clamp(46px, 8.6vh, 84px); }
 .conv-pad .drill-key.ok { grid-column: 1 / -1; min-height: clamp(46px, 7.5vh, 72px); }
+.conv-pad[hidden], .conv-signs[hidden], .conv-answer[hidden], .conv-same[hidden] { display: none; }
+.conv-side { white-space: nowrap; }
+.conv-sign { display: inline-grid; place-items: center; flex: none; width: 1.35em; height: 1.35em; border: 4px solid var(--accent); border-radius: 50%; background: var(--card-tint); color: var(--accent); line-height: 1; }
+.conv-sign.small { width: 1.3em; height: 1.3em; border-width: 3px; }
+.conv-task .conv-sign { align-self: center; }
+.drill-q.right .conv-sign { border-color: var(--ok); background: transparent; color: var(--ink); }
+.conv-signs .drill-key { min-height: clamp(72px, 15vh, 120px); font-size: 44px; }
+.conv-same { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .45em; width: min(100%, 340px); box-sizing: border-box; padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); font-family: var(--font-display); font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; }
+.conv-same.lit { background: var(--ok-soft); }
+.conv-same.lit .conv-sign { border-color: var(--ok); background: transparent; color: var(--ink); }
 .conv-end .drill-cheer { font-size: 64px; }
+.conv-end.record .drill-cheer { animation: drill-bounce var(--dur-slow) var(--ease) both; }
+.conv-end .facts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
+.conv-up { width: 100%; box-sizing: border-box; background: var(--ok-soft); }
+.conv-climb { font-weight: 700; }
 .conv-slipped { width: 100%; box-sizing: border-box; }
 .conv-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 @media (max-height: 700px) and (max-width: 559px) { .conv-pad .drill-key { min-height: 40px; font-size: 24px; } .conv-q { padding-top: 10px; gap: 6px; } .conv-task, .conv-answer { font-size: 28px; } .conv-col .d { font-size: 22px; } }

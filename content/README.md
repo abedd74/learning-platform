@@ -82,14 +82,16 @@ Listed in `index.json` with `"kind": "convert"`. A round is calm: no clock on th
 - `join` — two units into one: `3 m 72 cm = ? cm`
 - `split` — one unit into two (two fields, whole numbers): `372 cm = ? m ? cm`
 
+The parents can switch a child to the **direct way** (Eltern → Einstellungen, per child; off = the calm way above). The help after a miss stays. It adds a fourth kind — `compare`: `3,05 m ○ 350 cm`, answered with one tap on `<`, `=` or `>`; after a miss both lengths stand in the smaller unit — and at the end of a round the time and her best time at this level. After two rounds in a row with 9 of 10 right at the first try she moves to the next level (the next bigger `id`). A kind she missed comes more often until it is all right again, and after a round with misses a "Fehlerrunde" offers five questions of the missed kinds only.
+
 | Field | Meaning |
 |---|---|
 | `id`, `name`, `icon`, `subject`, `grades`, `archive` | as for a quiz module |
 | `engine` | `"convert"` |
 | `units` | `[{id, base}]` — every unit with its size in the smallest one, a power of ten: `mm` 1, `cm` 10, `dm` 100, `m` 1000. To add km: `{"id": "km", "base": 1000000}`, and name it in the pairs of a level |
-| `levels` | `[{id, name:{de,it}, pairs, comma, traps}]` — `pairs` are the pairs of units asked at this level, the bigger unit first (`["m", "cm"]`); `comma: false` keeps a level to whole numbers; `traps` is how many questions of a round are zero traps (`3,05 m` · `0,7 m` · `60 mm`) and needs `comma: true` |
+| `levels` | `[{id, name:{de,it}, pairs, comma, traps}]` — `pairs` are the pairs of units asked at this level, the bigger unit first (`["m", "cm"]`); `comma: false` keeps a level to whole numbers; `traps` is how many questions of a round are zero traps (`3,05 m` · `0,7 m` · `60 mm`) and needs `comma: true`. A mixed level has `mix` instead of `pairs` and `comma`: `{id, name, mix: [1, 2, 3], traps}` takes every question from one of the named levels, by chance |
 | `startLevel` | the level of a child for whom the parents chose none (Eltern → Einstellungen sets it per child) |
-| `round` | `{size, single, join, split}` — questions per round, and the weights of the three kinds among the questions that are not zero traps |
+| `round` | `{size, single, join, split, compare}` — questions per round, the weights of the three kinds among the questions that are neither zero traps nor compare questions, and how many compare questions a round of the direct way has (default 2; the calm way has none) |
 
 ## The noun pack (Deutsch mit Ella, Wort-Regen)
 

@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import {
   config, levelFor, fmt, parseNumber, toBase, makeQuestion, groupOf, plainQuestion, trapQuestion, shareKinds, pickRound,
   expected, check, fromText, solvedText, placeTable, createRound, roundEntry, addRound, roundsOf, byDay,
-  KINDS, GROUPS, FORMS, DEFAULTS, MAX_ANSWER_MS, ROUNDS_KEPT,
+  compareQuestion, composition, pickExtra, sameUnit, isDirect, withSetting, fullRounds, goodInARow, levelAfter, bestTime, weakGroups, clock,
+  KINDS, GROUPS, FORMS, DEFAULTS, MAX_ANSWER_MS, ROUNDS_KEPT, SIGNS, EXTRA_SIZE, LEVEL_UP,
 } from '../app/engines/convert/logic.js';
 import { REGISTRY, createStore, memoryBackend, keys as K } from '../app/core/storage.js';
 
@@ -18,14 +19,18 @@ const FILE = JSON.parse(readFileSync(new URL('../content/laengen/module.json', i
 const cfg = config(FILE);
 const [m, dm, cm, mm] = ['m', 'dm', 'cm', 'mm'].map(cfg.unit);
 
-test('the module file of the app is a valid convert module: m, dm, cm, mm; three levels, a child starts at the first; rounds of ten', () => {
+test('the module file of the app is a valid convert module: m, dm, cm, mm; three levels and a mixed one, a child starts at the first; rounds of ten', () => {
   assert.equal(FILE.engine, 'convert');
   assert.deepEqual(cfg.units.map(u => [u.id, u.base]), [['m', 1000], ['dm', 100], ['cm', 10], ['mm', 1]]);
-  assert.deepEqual(cfg.levels.map(l => [l.id, l.comma, l.traps, l.pairs.length]), [[1, false, 0, 3], [2, true, 0, 6], [3, true, 6, 6]]);
+  assert.deepEqual(cfg.levels.map(l => [l.id, l.comma, l.traps, l.pairs.length]), [[1, false, 0, 3], [2, true, 0, 6], [3, true, 6, 6], [4, true, 3, 6]]);
+  // the last level takes its questions from the three before it
+  assert.deepEqual(cfg.levels.map(l => l.parts && l.parts.map(x => x.id)), [null, null, null, [1, 2, 3]]);
+  assert.deepEqual([1, 2, 3, 4].map(id => cfg.next(cfg.level(id))?.id ?? null), [2, 3, 4, null]);
+  assert.equal(cfg.compare, 2);
   // the first level stays with neighbours: every pair is one step of ten
   for (const [B, S] of cfg.level(1).pairs) assert.equal(B.base / S.base, 10);
   assert.deepEqual([cfg.size, cfg.weights, cfg.startLevel], [10, { single: 6, join: 2, split: 2 }, 1]);
-  assert.deepEqual(DEFAULTS, { size: 10, single: 6, join: 2, split: 2 });
+  assert.deepEqual(DEFAULTS, { size: 10, single: 6, join: 2, split: 2, compare: 2 });
   assert.doesNotMatch(JSON.stringify(FILE), /"km"/, 'km comes later, by data');
   const index = JSON.parse(readFileSync(new URL('../content/index.json', import.meta.url), 'utf8'));
   assert.ok(index.modules.some(x => x.id === 'laengen' && x.kind === 'convert'), 'listed in content/index.json');
@@ -53,6 +58,14 @@ test('data that cannot work is refused, with a sentence that says what is wrong'
   bad({ startLevel: 9 }, /"startLevel" must be the id of a level/);
   bad({ round: { size: 0 } }, /round\.size/);
   bad({ round: { single: 0, join: 0, split: 0 } }, /at least one kind/);
+  bad({ round: { compare: 11 } }, /round\.compare/);
+  const one = { id: 1, name: { de: 'A' }, pairs: [['m', 'dm']] };
+  bad({ levels: [one, { id: 2, name: { de: 'B' }, mix: [1, 5] }] }, /"mix" names levels of the module/);
+  bad({ levels: [one, { id: 2, name: { de: 'B' }, mix: [] }] }, /"mix" names levels of the module/);
+  bad({ levels: [one, { id: 2, name: { de: 'B' }, mix: [1], pairs: [['m', 'cm']] }] }, /a mixed level names other levels/);
+  bad({ levels: [one, { id: 2, name: { de: 'B' }, mix: [1], traps: 2 }] }, /zero traps need a mixed-in level with a comma/);
+  bad({ levels: [one, { id: 2, name: { de: 'B' }, mix: [1] }, { id: 3, name: { de: 'C' }, mix: [2] }] }, /"mix" names levels of the module/);
+  bad({ levels: [one, { ...one }] }, /its own "id"/);
 });
 
 test('the level of a child: what a parent chose for this module; else — or when that level is gone — the start level', () => {
@@ -93,7 +106,7 @@ test('the six ways a question is put, and its answer', () => {
   assert.deepEqual(expected(makeQuestion('joinS', m, cm, 405), cfg), ['405']);
   assert.equal(groupOf(q), 'split');
   assert.equal(groupOf(makeQuestion('down', m, cm, 305, true)), 'trap');
-  assert.deepEqual(GROUPS, [...KINDS, 'trap']);
+  assert.deepEqual(GROUPS, [...KINDS, 'trap', 'compare']);
 });
 
 test('right or not: one field takes the same length however it is written; two fields take whole numbers, the smaller unit below one of the bigger', () => {
@@ -159,7 +172,7 @@ test('zero traps: a zero after the comma, nothing in front of it, or zeros to dr
   for (let i = 0; i < 200; i++) { const q = trapQuestion(near, rng); assert.equal(check(q, expected(q, cfg), cfg), true); assert.equal(q.kind, 'single'); }
 });
 
-test('a round: ten questions, none twice; levels 1 and 2 are six, two and two of the kinds; level 3 is six zero traps and four others', () => {
+test('a calm round: ten questions, none twice; levels 1 and 2 are six, two and two of the kinds; level 3 is six zero traps and four others; the mixed level three zero traps and seven others; never a compare question', () => {
   assert.deepEqual(shareKinds(10, cfg.weights), { single: 6, join: 2, split: 2 });
   assert.deepEqual(shareKinds(4, cfg.weights), { single: 2, join: 1, split: 1 });
   assert.deepEqual(shareKinds(5, { single: 1, join: 0, split: 0 }), { single: 5, join: 0, split: 0 });
@@ -169,7 +182,7 @@ test('a round: ten questions, none twice; levels 1 and 2 are six, two and two of
       assert.equal(round.length, 10);
       assert.equal(new Set(round.map(q => q.id)).size, 10, `level ${level.id}, seed ${seed}: a question twice`);
       const groups = Object.fromEntries(GROUPS.map(g => [g, round.filter(q => groupOf(q) === g).length]));
-      assert.deepEqual(groups, level.id === 3 ? { single: 2, join: 1, split: 1, trap: 6 } : { single: 6, join: 2, split: 2, trap: 0 });
+      assert.deepEqual(groups, level.id === 3 ? { single: 2, join: 1, split: 1, trap: 6, compare: 0 } : level.id === 4 ? { single: 4, join: 2, split: 1, trap: 3, compare: 0 } : { single: 6, join: 2, split: 2, trap: 0, compare: 0 });
     }
   }
   // not always in the same order
@@ -327,4 +340,241 @@ test('the two keys of the convert modules are registered per child and synced; t
   const store = createStore({ backend: memoryBackend(), onDirty: k => dirty.push(k) });
   store.set(K.convRounds('P'), {}); store.set(K.convSet('P'), { updatedAt: 1, level: { laengen: 2 } });
   assert.deepEqual(dirty, ['conv_rounds_P', 'conv_set_P']);
+});
+
+// ── the direct way ─────────────────────────────────────────────────────────
+
+test('compare questions: two lengths in two units of the level, the sign is right, the three signs all come up; level 1 stays with whole numbers', () => {
+  for (const level of cfg.levels) {
+    const rng = mulberry32(700 + level.id);
+    const pairs = new Set(level.pairs.map(([B, S]) => `${B.id}>${S.id}`));
+    const signs = { '<': 0, '=': 0, '>': 0 };
+    let zeros = 0, bigLeft = 0;
+    for (let i = 0; i < 1200; i++) {
+      const q = compareQuestion(level, rng);
+      const text = fromText(q);
+      assert.deepEqual([q.kind, groupOf(q), q.to], ['compare', 'compare', []]);
+      assert.ok(pairs.has(q.pair.join('>')), `${level.id}: ${q.id}`);
+      assert.deepEqual([q.left.unit, q.right.unit].sort(), [...q.pair].sort(), text);
+      // what she reads is the length
+      for (const side of [q.left, q.right]) {
+        assert.equal(toBase(side.n, cfg.unit(side.unit)), side.base, text);
+        assert.ok(side.base > 0 && /^\d+(,\d*[1-9])?$/.test(side.n), text);
+      }
+      assert.match(text, /^\S+ (m|dm|cm) ○ \S+ (dm|cm|mm)$|^\S+ (dm|cm|mm) ○ \S+ (m|dm|cm)$/);
+      const sign = q.left.base < q.right.base ? '<' : q.left.base > q.right.base ? '>' : '=';
+      assert.equal(q.sign, sign, text);
+      assert.deepEqual(expected(q, cfg), [sign]);
+      for (const x of SIGNS) assert.equal(check(q, [x], cfg), x === sign, text);
+      assert.equal(check(q, [], cfg), false);
+      // in one unit — the smaller of the two — both are whole numbers, and the solved line says it
+      const same = sameUnit(q, cfg);
+      assert.equal(same.unit, q.pair[1]);
+      assert.match(`${same.left} ${same.right}`, /^\d+ \d+$/, text);
+      assert.equal(solvedText(q, cfg), `${same.left} ${same.unit} ${sign} ${same.right} ${same.unit}`);
+      assert.equal(Math.sign(Number(same.left) - Number(same.right)), Math.sign(q.left.base - q.right.base));
+      if (!level.comma) assert.doesNotMatch(text, /,/, text);
+      if (level.traps === 0 && !level.parts) assert.equal(q.trap, false);
+      signs[sign]++; if (q.trap) zeros++; if (q.left.unit === q.pair[0]) bigLeft++;
+    }
+    for (const x of SIGNS) assert.ok(signs[x] > 240, `level ${level.id}: "${x}" comes up often enough (${JSON.stringify(signs)})`);
+    assert.ok(bigLeft > 450 && bigLeft < 750, 'the bigger unit stands left as often as right');
+    if (level.id === 3) assert.ok(zeros > 600, 'at the level of the zero traps most compare questions are about a zero');
+  }
+  // the classic pairs of the zero traps do come up: the zero moved, the zero dropped, ten times too small
+  const rng = mulberry32(5), seen = new Set();
+  for (let i = 0; i < 3000; i++) {
+    const q = compareQuestion(cfg.level(3), rng);
+    const [big, small] = q.left.unit === q.pair[0] ? [q.left, q.right] : [q.right, q.left];
+    if (q.pair.join('>') !== 'm>cm') continue;
+    if (/^\d,0[1-9]$/.test(big.n)) { const d = big.n.replace(',0', ''); seen.add(small.n === `${d}0` ? 'moved' : small.n === d ? 'dropped' : small.n === big.n.replace(',', '') ? 'same' : 'other'); }
+    if (/^0,[1-9]$/.test(big.n)) seen.add(small.n === big.n[2] ? 'lead÷10' : small.n === `${big.n[2]}0` ? 'lead=' : 'lead×10');
+  }
+  assert.deepEqual([...seen].sort(), ['dropped', 'lead=', 'lead×10', 'lead÷10', 'moved', 'same']);
+});
+
+test('a direct round: two compare questions take the place of two others; a group she missed gets more room; the calm round stays as it was', () => {
+  const comp = (lv, weak = []) => composition(cfg, cfg.level(lv), { direct: true, weak }, mulberry32(9));
+  const total = c => GROUPS.reduce((s, g) => s + c[g], 0);
+  // levels 1 and 2: 2 compare, 8 by the weights (5 of the first kind; the last place goes to one of the other two by chance)
+  for (const lv of [1, 2]) {
+    const c = comp(lv);
+    assert.deepEqual([c.compare, c.trap, c.single, c.join + c.split, total(c)], [2, 0, 5, 3, 10]);
+  }
+  const both = new Set(Array.from({ length: 40 }, (_, i) => { const c = composition(cfg, cfg.level(1), { direct: true }, mulberry32(i)); return `${c.join}${c.split}`; }));
+  assert.deepEqual([...both].sort(), ['12', '21'], 'chance decides between equal kinds');
+  // level 3: the six zero traps stay; the mixed level: three zero traps
+  assert.deepEqual([comp(3).trap, comp(3).compare, comp(3).single, total(comp(3))], [6, 2, 1, 10]);
+  assert.deepEqual([comp(4).trap, comp(4).compare, comp(4).single + comp(4).join + comp(4).split], [3, 2, 5]);
+  // what she missed comes more often
+  assert.deepEqual([comp(2, ['split']).split, comp(2, ['split']).single, comp(2, ['split']).join], [3, 4, 1]);
+  assert.deepEqual([comp(2, ['single']).single, comp(2, ['single']).join, comp(2, ['single']).split], [6, 1, 1]);
+  assert.equal(comp(2, ['compare']).compare, 3);
+  assert.deepEqual([comp(3, ['trap']).trap, comp(3, ['trap']).compare, total(comp(3, ['trap']))], [7, 2, 10]);
+  assert.deepEqual([comp(4, ['trap']).trap, comp(4, ['trap', 'compare']).compare, total(comp(4, ['trap', 'compare']))], [5, 3, 10]);
+  assert.equal(comp(1, ['trap']).trap, 0, 'a level without zero traps gets none');
+  for (const weak of [[], ['single', 'join', 'split', 'trap', 'compare']]) for (const lv of [1, 2, 3, 4]) {
+    const c = comp(lv, weak);
+    assert.ok(total(c) === 10 && GROUPS.every(g => Number.isInteger(c[g]) && c[g] >= 0), JSON.stringify(c));
+  }
+  // the calm way knows neither compare questions nor weak kinds
+  assert.deepEqual(composition(cfg, cfg.level(2), { direct: false, weak: ['split', 'compare'] }), { single: 6, join: 2, split: 2, trap: 0, compare: 0 });
+  assert.deepEqual(composition(cfg, cfg.level(3)), { single: 2, join: 1, split: 1, trap: 6, compare: 0 });
+  // a module that wants no compare questions
+  const none = config({ ...FILE, round: { ...FILE.round, compare: 0 } });
+  assert.equal(composition(none, none.level(2), { direct: true }).compare, 0);
+
+  // the round itself: ten, none twice, the groups as planned, every answer taken
+  for (const level of cfg.levels) for (let seed = 1; seed <= 40; seed++) {
+    const weak = seed % 3 === 0 ? ['compare', 'split'] : [];
+    const round = pickRound(cfg, level, mulberry32(seed * 17 + level.id), { direct: true, weak });
+    assert.equal(round.length, 10);
+    assert.equal(new Set(round.map(q => q.id)).size, 10);
+    assert.equal(round.filter(q => groupOf(q) === 'compare').length, weak.length ? 3 : 2);
+    assert.equal(round.filter(q => groupOf(q) === 'trap').length, level.traps);
+    for (const q of round) assert.equal(check(q, expected(q, cfg), cfg), true, solvedText(q, cfg));
+  }
+});
+
+test('the mixed level: questions of all three levels and of every kind', () => {
+  const level = cfg.level(4);
+  const rng = mulberry32(44);
+  let whole = 0, comma = 0;
+  const groups = new Set(), pairs = new Set();
+  for (let i = 0; i < 60; i++) for (const q of pickRound(cfg, level, rng, { direct: true })) {
+    groups.add(groupOf(q)); pairs.add(q.pair.join('>'));
+    if (/,/.test(`${fromText(q)} ${expected(q, cfg).join(' ')}`)) comma++; else whole++;
+    assert.equal(check(q, expected(q, cfg), cfg), true);
+  }
+  assert.deepEqual([...groups].sort(), [...GROUPS].sort());
+  assert.equal(pairs.size, 6);
+  assert.ok(whole > 100 && comma > 200, `${whole} whole, ${comma} with a comma`);
+});
+
+test('a Fehlerrunde: five questions of the level, only of the groups she missed, in turn', () => {
+  assert.equal(EXTRA_SIZE, 5);
+  const count = (qs, g) => qs.filter(q => groupOf(q) === g).length;
+  for (let seed = 1; seed <= 30; seed++) {
+    const rng = mulberry32(seed);
+    const a = pickExtra(cfg, cfg.level(3), ['trap'], rng);
+    assert.deepEqual([a.length, count(a, 'trap'), new Set(a.map(q => q.id)).size], [5, 5, 5]);
+    const b = pickExtra(cfg, cfg.level(2), ['compare', 'split'], rng);
+    assert.deepEqual([b.length, count(b, 'split'), count(b, 'compare')], [5, 3, 2]);
+    const c = pickExtra(cfg, cfg.level(4), ['single', 'join', 'trap'], rng);
+    assert.deepEqual([count(c, 'single'), count(c, 'join'), count(c, 'trap')], [2, 2, 1]);
+    for (const q of [...a, ...b, ...c]) assert.equal(check(q, expected(q, cfg), cfg), true);
+  }
+  assert.deepEqual(pickExtra(cfg, cfg.level(2), []), []);
+  assert.deepEqual(pickExtra(cfg, cfg.level(2), ['nothing']), []);
+  // a zero trap asked of a level without a comma becomes an ordinary question of that level
+  assert.ok(pickExtra(cfg, cfg.level(1), ['trap'], mulberry32(2)).every(q => q.kind === 'single' && !q.trap));
+});
+
+test('a round with a compare question: a wrong sign keeps it, it comes back once, it is counted as its own group; kept with x: 1 when it is a Fehlerrunde', () => {
+  const q = { ...compareQuestion(cfg.level(2), mulberry32(12)) };
+  const wrong = SIGNS.find(x => x !== q.sign);
+  const round = createRound({ questions: [q, makeQuestion('down', m, cm, 372)], cfg });
+  round.show(0);
+  assert.deepEqual(round.answer([wrong], 2000), { ok: false, tries: 1, expected: [q.sign] });
+  assert.deepEqual(round.answer([q.sign], 3000).ok, true);
+  round.next(); round.show(4000);
+  assert.equal(round.answer(['372'], 6000).ok, true);
+  assert.equal(round.next(), true);
+  assert.deepEqual([round.current().id, round.current().retry], [q.id, true]);
+  round.show(7000); round.answer([q.sign], 8000);
+  assert.equal(round.next(), false);
+  const result = round.result();
+  assert.deepEqual(result, { n: 2, first: 1, ms: 6000, groups: { compare: [0, 1], single: [1, 1] } });
+  assert.deepEqual(roundEntry(result, { ts: 5, day: '2026-12-09', mod: 'laengen', lv: 2, extra: true }), { ts: 5, day: '2026-12-09', mod: 'laengen', lv: 2, n: 2, first: 1, ms: 6000, g: result.groups, x: 1 });
+  assert.equal('x' in roundEntry(result, { ts: 5, day: '2026-12-09', mod: 'laengen', lv: 2 }), false);
+});
+
+const R = (ts, lv, first, more = {}) => ({ ts, day: '2026-12-09', mod: 'laengen', lv, n: 10, first, ms: 90000, g: {}, ...more });
+const X = (ts, lv, first, g = {}) => ({ ts, day: '2026-12-09', mod: 'laengen', lv, n: 5, first, ms: 30000, g, x: 1 });
+const newest = list => [...list].sort((a, b) => b.ts - a.ts);
+
+test('the next level: after two whole rounds in a row with 9 of 10 right at once, at this level, since the level was set; after the last level nothing', () => {
+  assert.deepEqual(LEVEL_UP, { rounds: 2, right: 9, of: 10 });
+  const L = id => cfg.level(id);
+  const after = (lv, list, since = 0) => levelAfter(cfg, L(lv), newest(list), since)?.id ?? null;
+  assert.equal(after(1, []), null);
+  assert.equal(after(1, [R(1, 1, 9)]), null);
+  assert.equal(after(1, [R(1, 1, 9), R(2, 1, 10)]), 2);
+  assert.equal(after(1, [R(1, 1, 10), R(2, 1, 8)]), null, 'the newest round was not good');
+  assert.equal(after(1, [R(1, 1, 10), R(2, 1, 8), R(3, 1, 9)]), null, 'not in a row');
+  assert.equal(after(1, [R(1, 1, 8), R(2, 1, 9), R(3, 1, 9)]), 2);
+  assert.equal(after(2, [R(1, 1, 10), R(2, 2, 10)]), null, 'a round of another level does not count');
+  assert.equal(after(2, [R(1, 2, 10), R(2, 3, 10), R(3, 2, 10)]), null, 'and it breaks the row');
+  // a Fehlerrunde neither counts nor breaks the row
+  assert.equal(after(1, [R(1, 1, 9), X(2, 1, 5), R(3, 1, 9)]), 2);
+  assert.equal(after(1, [R(1, 1, 9), X(2, 1, 5), X(3, 1, 5)]), null);
+  // rounds from before the level was set — by a parent or by the last step up — do not count again
+  assert.equal(after(2, [R(100, 2, 10), R(200, 2, 10)], 150), null);
+  assert.equal(after(2, [R(100, 2, 10), R(200, 2, 10), R(300, 2, 9)], 150), 3);
+  assert.equal(goodInARow(cfg, L(2), newest([R(100, 2, 10), R(200, 2, 10), R(300, 2, 9)]), 150), 2);
+  assert.equal(goodInARow(cfg, L(2), newest([R(100, 2, 10), R(200, 2, 10)]), 0), 2);
+  assert.equal(goodInARow(cfg, L(2), newest([R(100, 2, 10), R(200, 2, 8)]), 0), 0);
+  // level 3 leads to the mixed level; that is the last
+  assert.equal(after(3, [R(1, 3, 9), R(2, 3, 9)]), 4);
+  assert.equal(after(4, [R(1, 4, 10), R(2, 4, 10)]), null);
+  // a round of another size is no whole round of this module
+  assert.equal(after(1, [R(1, 1, 9), R(2, 1, 5, { n: 5 })]), null);
+});
+
+test('her best time: the quickest whole round at a level; a Fehlerrunde and other levels do not count', () => {
+  const list = newest([R(1, 2, 7, { ms: 95000 }), R(2, 2, 10, { ms: 81200 }), R(3, 3, 10, { ms: 60000 }), X(4, 2, 5), R(5, 2, 9, { ms: 0 })]);
+  assert.equal(bestTime(cfg, list, 2), 81200);
+  assert.equal(bestTime(cfg, list, 3), 60000);
+  assert.equal(bestTime(cfg, list, 1), null);
+  assert.equal(bestTime(cfg, [], 1), null);
+  assert.deepEqual([clock(47300), clock(59940), clock(60000), clock(102400), clock(605000)], ['47,3 s', '59,9 s', '1:00 min', '1:42 min', '10:05 min']);
+  // the start page and the tile speak of whole rounds
+  const stored = Object.fromEntries(list.map((r, i) => [`r${i}`, r]));
+  assert.deepEqual(fullRounds(stored, 'laengen', cfg).map(r => r.ts), [5, 3, 2, 1]);
+});
+
+test('a kind she missed stays weak until it comes up again and is all right; what did not come up keeps its last word', () => {
+  assert.deepEqual(weakGroups([]), []);
+  const r1 = R(1, 3, 7, { g: { single: [2, 2], split: [0, 1], trap: [4, 6], compare: [1, 2] } });
+  assert.deepEqual(weakGroups(newest([r1])), ['split', 'trap', 'compare']);
+  const r2 = R(2, 3, 9, { g: { single: [1, 2], trap: [6, 6], compare: [2, 2] } });        // no split in this round
+  assert.deepEqual(weakGroups(newest([r1, r2])), ['single', 'split']);
+  // a Fehlerrunde of the missed kinds, all right: nothing is weak any more
+  const x = X(3, 3, 5, { single: [3, 3], split: [2, 2] });
+  assert.deepEqual(weakGroups(newest([r1, r2, x])), []);
+  // rounds kept before the compare kind existed read as before
+  assert.deepEqual(weakGroups([{ ts: 1, day: '2026-12-08', mod: 'laengen', lv: 1, n: 10, first: 9, ms: 5, g: { single: [6, 6], join: [1, 2], split: [2, 2] } }, { n: 10 }, { g: 'x' }]), ['join']);
+});
+
+test('the setting of a child: the level and the way of playing, per module; changing one keeps the other', () => {
+  assert.equal(isDirect(null, 'laengen'), false);
+  assert.equal(isDirect({ updatedAt: 1, level: { laengen: 2 } }, 'laengen'), false, 'what was kept before the switch existed is the calm way');
+  let s = withSetting(null, 'laengen', { direct: true }, 10);
+  assert.deepEqual(s, { updatedAt: 10, level: {}, direct: { laengen: true } });
+  assert.equal(isDirect(s, 'laengen'), true);
+  assert.equal(isDirect(s, 'gewichte'), false);
+  s = withSetting(s, 'laengen', { level: 3 }, 20);
+  assert.deepEqual(s, { updatedAt: 20, level: { laengen: 3 }, direct: { laengen: true } });
+  s = withSetting(s, 'gewichte', { level: 2, direct: true }, 30);
+  assert.deepEqual(s, { updatedAt: 30, level: { laengen: 3, gewichte: 2 }, direct: { laengen: true, gewichte: true } });
+  s = withSetting(s, 'laengen', { direct: false }, 40);
+  assert.deepEqual(s, { updatedAt: 40, level: { laengen: 3, gewichte: 2 }, direct: { gewichte: true } });
+  assert.equal(levelFor(cfg, s, 'laengen').id, 3);
+  // a level set before the switch existed stays
+  assert.deepEqual(withSetting({ updatedAt: 1, level: { laengen: 2 } }, 'laengen', { direct: true }, 50), { updatedAt: 50, level: { laengen: 2 }, direct: { laengen: true } });
+  const before = { updatedAt: 1, level: { laengen: 2 } };
+  withSetting(before, 'laengen', { level: 3, direct: true }, 60);
+  assert.deepEqual(before, { updatedAt: 1, level: { laengen: 2 } }, 'nothing is changed in place');
+});
+
+test('what was kept before the direct way reads the same: rounds without x and without compare, a setting without direct', () => {
+  const old = { a: { ts: 1000, day: '2026-12-08', mod: 'laengen', lv: 1, n: 10, first: 9, ms: 80000, g: { single: [6, 6], join: [2, 2], split: [1, 2] } },
+    b: { ts: 2000, day: '2026-12-08', mod: 'laengen', lv: 1, n: 10, first: 10, ms: 70000, g: { single: [6, 6], join: [2, 2], split: [2, 2] } } };
+  assert.deepEqual(byDay(old, 'laengen'), [{ day: '2026-12-08', lv: 1, rounds: 2, n: 20, first: 19, ms: 150000, g: { single: [12, 12], join: [4, 4], split: [3, 4] } }]);
+  assert.deepEqual(fullRounds(old, 'laengen', cfg).map(r => r.ts), [2000, 1000]);
+  assert.equal(bestTime(cfg, roundsOf(old, 'laengen'), 1), 70000);
+  assert.equal(levelAfter(cfg, cfg.level(1), roundsOf(old, 'laengen'), 0).id, 2);
+  // a Fehlerrunde is counted for the parents with its day, like any round
+  const more = addRound(old, roundEntry({ n: 5, first: 4, ms: 30000, groups: { split: [2, 3], compare: [2, 2] } }, { ts: 3000, day: '2026-12-08', mod: 'laengen', lv: 1, extra: true }));
+  assert.deepEqual(byDay(more, 'laengen')[0], { day: '2026-12-08', lv: 1, rounds: 3, n: 25, first: 23, ms: 180000, g: { single: [12, 12], join: [4, 4], split: [5, 7], compare: [2, 2] } });
 });

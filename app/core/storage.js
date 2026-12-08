@@ -124,10 +124,10 @@ export const REGISTRY = [
   // ── converting units (Längen umrechnen), December 2026 ──────────────────
   { id: 'convRounds',     re: /^conv_rounds_(.+)$/, build: p => `conv_rounds_${p}`,
     sync: 'deepUnion', scope: 'profile', since: 2,
-    shape: '{roundId: {ts, day, mod, lv, n, first, ms, g}} — finished rounds of the convert modules: module id, level, questions, right at the first try, time in ms (shown to the parents only), g = {single|join|split|trap: [right at the first try, questions]}; the last 300' },
+    shape: '{roundId: {ts, day, mod, lv, n, first, ms, g, x?}} — finished rounds of the convert modules: module id, level, questions, right at the first try, time in ms (shown to the parents; to the child only in the direct way), g = {single|join|split|trap|compare: [right at the first try, questions]}, x: 1 = a short extra round of the missed kinds ("Fehlerrunde"); the last 300' },
   { id: 'convSet',        re: /^conv_set_(.+)$/, build: p => `conv_set_${p}`,
     sync: 'newest', scope: 'profile', since: 2,
-    shape: '{updatedAt, level: {<moduleId>: levelId}} — the level a parent chose for this child, per convert module; absent = the start level of the module' },
+    shape: '{updatedAt, level: {<moduleId>: levelId}, direct?: {<moduleId>: true}} — per convert module: the level of this child (chosen by a parent, or reached in the direct way; absent = the start level of the module) and whether she plays the direct way (absent = the calm way)' },
 ];
 
 const byId = Object.fromEntries(REGISTRY.map(e => [e.id, e]));

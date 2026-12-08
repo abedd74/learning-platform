@@ -690,3 +690,198 @@ test('Längen umrechnen (class 4): a calm round on the pad — a miss brings the
   assert.ok(seen.length >= 30);
   assert.deepEqual(errors, []);
 });
+
+test('Längen umrechnen, the direct way (a switch of the parents): compare questions on three signs, the time and the record at the end, a Fehlerrunde of the missed kind, the next level after two good rounds; switched off, it is calm again', async () => {
+  const CONV = convertConfig(JSON.parse(readFileSync(new URL('../../content/laengen/module.json', import.meta.url), 'utf8')));
+  const hash = () => page.evaluate(() => location.hash);
+  const stage = (sel = '.stage') => page.evaluate(q => document.querySelector(q)?.innerText || '', sel);
+  const setting = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('conv_set_Testkind')); return { level: s.level, direct: s.direct }; });
+  const rounds = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('conv_rounds_Testkind') || '{}')).sort((a, b) => a.ts - b.ts));
+  const key = k => page.locator(`.drill-key[data-key="${k}"]`).click();
+  const onward = at => page.waitForFunction(n => { const pad = document.querySelector('.drill-pad'); return !pad || (!pad.inert && parseInt(document.querySelector('.counter').textContent, 10) !== n); }, at, { timeout: 6000 });
+  /** The question on screen, solved with the app's own rules from what she reads. */
+  const task = async () => {
+    const sides = await page.evaluate(() => [...document.querySelectorAll('.conv-side')].map(x => x.textContent));
+    if (sides.length) {
+      assert.equal(sides.length, 2);
+      const [a, b] = sides.map(x => { const [n, u] = x.split(' '); return toBase(n, CONV.unit(u)); });
+      assert.ok(a > 0 && b > 0, sides.join(' ○ '));
+      return { cmp: true, sides, sign: a < b ? '<' : a > b ? '>' : '=' };
+    }
+    const from = (await page.textContent('.conv-from')).trim();
+    const to = await page.evaluate(() => [...document.querySelectorAll('.conv-unit')].map(u => u.textContent));
+    const parts = from.split(' ');
+    let base = 0;
+    for (let i = 0; i < parts.length; i += 2) base += toBase(parts[i], CONV.unit(parts[i + 1]));
+    return { cmp: false, from, right: expected({ base, to }, CONV) };
+  };
+  const view = () => page.evaluate(() => {
+    const q = document.querySelector('.conv-q'), same = document.querySelector('.conv-same');
+    return { almost: q.classList.contains('almost'), right: q.classList.contains('right'), note: document.querySelector('.drill-note').textContent,
+      pad: !document.querySelector('.conv-pad').hidden, signs: !document.querySelector('.conv-signs').hidden, answer: !document.querySelector('.conv-answer').hidden,
+      same: same.hidden ? null : same.innerText.replace(/\s+/g, ' ').trim(), lit: same.classList.contains('lit'),
+      slot: document.querySelector('.conv-task .conv-sign')?.textContent ?? null, counter: document.querySelector('.counter').textContent };
+  });
+  /** Play the round on screen; `missCompare`: the first compare question gets two wrong signs first; `keyboard`: the signs are typed. */
+  const playRound = async ({ missCompare = false, keyboard = false } = {}) => {
+    const seen = { n: 0, compare: 0, other: 0, missed: null };
+    while (await page.$('.drill-pad')) {
+      const q = await task();
+      const at = seen.n + 1;
+      const v0 = await view();
+      assert.deepEqual([v0.pad, v0.signs, v0.answer, v0.same, v0.almost], [!q.cmp, q.cmp, !q.cmp, null, false], 'a compare question has three signs and no number pad');
+      if (q.cmp) {
+        if (v0.note !== 'Noch einmal:') seen.compare++;
+        assert.equal(v0.slot, '', 'the place of the sign is empty');
+        if (missCompare && !seen.missed) {
+          seen.missed = q;
+          const wrong = ['<', '=', '>'].filter(x => x !== q.sign);
+          const unit = q.sides.map(x => x.split(' ')[1]).sort((a, b) => CONV.unit(a).base - CONV.unit(b).base)[0];
+          await key(wrong[0]);
+          await wait(250);
+          let v = await view();
+          assert.deepEqual([v.almost, v.right, v.lit, v.slot], [true, false, false, ''], 'not yet: no colour of a mistake');
+          assert.equal(v.note, `Fast! Schau dir beide in ${unit} an:`);
+          assert.match(v.same, new RegExp(`^\\d+ ${unit} \\d+ ${unit}$`), 'both lengths in the smaller unit, as whole numbers');
+          await key(wrong[1]);
+          await wait(250);
+          v = await view();
+          assert.deepEqual([v.almost, v.lit], [true, true]);
+          assert.match(v.note, new RegExp(`^Schau mal: \\d+ ${unit} ${q.sign} \\d+ ${unit}\\. Tippe das Zeichen\\.$`));
+          assert.match(v.same, new RegExp(`^\\d+ ${unit} ${q.sign} \\d+ ${unit}$`));
+          assert.deepEqual((await task()).sides, q.sides, 'the same question stays');
+        }
+        if (keyboard) await page.keyboard.type(q.sign); else await key(q.sign);
+        await wait(150);
+        const done = await view();
+        assert.deepEqual([done.right, done.note, done.slot], [true, 'Richtig!', q.sign], q.sides.join(' ○ '));
+      } else {
+        seen.other++;
+        for (const v of q.right) { for (const ch of v) await key(ch); await key('ok'); }
+        await wait(150);
+        assert.equal((await view()).right, true, q.from);
+      }
+      await onward(at);
+      seen.n++;
+      assert.ok(seen.n <= 12);
+    }
+    await wait(500);
+    return seen;
+  };
+
+  // the parents switch it on for this child and put her at level 2, where she has no round yet; the level she had stays until then
+  await reopen('Testkind');
+  const before = await rounds();
+  assert.equal(before.length, 2, 'the two calm rounds of the test before');
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(600);
+  await page.locator('.tabs button', { hasText: 'Einstellungen' }).click();
+  await wait(500);
+  const direct = page.locator('.conv-settings input[aria-label="Testkind: direkt"]');
+  assert.equal(await direct.isChecked(), false, 'calm until a parent says otherwise');
+  await direct.check();
+  await wait(200);
+  assert.deepEqual(await setting(), { level: { laengen: 3 }, direct: { laengen: true } });
+  await page.locator('.conv-settings input[aria-label="Testkind: Stufe 2"]').check();
+  await wait(200);
+  assert.deepEqual(await setting(), { level: { laengen: 2 }, direct: { laengen: true } });
+  assert.equal(await page.locator('.conv-settings input[aria-label="Testkind: direkt"]').isChecked(), true);
+
+  // the start page: her record at this level (none yet), and what leads to the next level
+  await page.evaluate(() => { location.hash = '#/module/laengen'; });
+  await wait(500);
+  let start = await stage();
+  assert.match(start, /Stufe 2 · Sprünge und Komma/i);
+  assert.match(start, /Noch kein Rekord auf Stufe 2/);
+  assert.match(start, /Zweimal hintereinander mindestens 9 von 10 gleich richtig – dann kommt Stufe 3\./);
+  assert.match(start, /am Ende siehst du deine Zeit und deinen Rekord/);
+
+  // round 1: two of the ten are compare questions; the first one missed twice comes back once
+  await page.click('.conv-go');
+  await wait(400);
+  const r1 = await playRound({ missCompare: true });
+  assert.deepEqual([r1.n, r1.compare, r1.other, !!r1.missed], [11, 2, 8, true]);
+  let end = await stage('.conv-end');
+  assert.match(end, /Geschafft, Testkind! Das ist dein erster Rekord\./);
+  assert.match(end, /9 von 10/);
+  assert.match(end, /\d s\s+Zeit/);
+  assert.match(end, /Dein Rekord – schlag ihn!/);
+  assert.match(end, /Vergleichen: 1 von 2/);
+  assert.match(end, /Noch eine Runde mit mindestens 9 von 10 gleich richtig, dann kommt Stufe 3!/);
+  let kept = await rounds();
+  assert.equal(kept.length, 3);
+  assert.deepEqual([kept[2].lv, kept[2].n, kept[2].first, kept[2].g.compare, 'x' in kept[2], kept[2].ms > 0], [2, 10, 9, [1, 2], false, true]);
+  assert.deepEqual(await setting(), { level: { laengen: 2 }, direct: { laengen: true } }, 'one good round is not two');
+
+  // the Fehlerrunde: five questions, only of the kind she missed; kept as its own short round; no time, no record
+  assert.equal(await page.locator('.conv-extra').count(), 1);
+  await page.click('.conv-extra');
+  await wait(400);
+  assert.equal(await hash(), '#/game/laengen');
+  assert.equal((await view()).counter, '1 / 5');
+  const x = await playRound();
+  assert.deepEqual([x.n, x.compare, x.other], [5, 5, 0]);
+  end = await stage('.conv-end');
+  assert.match(end, /Längen umrechnen · Fehlerrunde/i);
+  assert.match(end, /5 von 5/);
+  assert.doesNotMatch(end, /Zeit|Rekord/);
+  assert.deepEqual([await page.locator('.conv-times').count(), await page.locator('.conv-extra').count()], [0, 0]);
+  kept = await rounds();
+  assert.deepEqual([kept.length, kept[3].x, kept[3].n, kept[3].first, kept[3].g], [4, 1, 5, 5, { compare: [5, 5] }]);
+
+  // round 2, the signs typed on a keyboard, nothing missed: the second good round in a row — level 3, kept at once
+  await page.click('.conv-again');
+  await wait(400);
+  const r2 = await playRound({ keyboard: true });
+  assert.deepEqual([r2.n, r2.compare, r2.other], [10, 2, 8], 'the kind she missed is all right again: two compare questions, not three');
+  end = await stage('.conv-end');
+  assert.match(end, /10 von 10/);
+  assert.match(end, /\d s\s+Zeit/);
+  assert.match(end, /Rekord/);
+  assert.match(end, /Stufe 2 geschafft! Jetzt kommt Stufe 3: Nullen-Fallen\./);
+  assert.equal(await page.locator('.conv-extra').count(), 0, 'nothing missed, no Fehlerrunde');
+  assert.deepEqual(await setting(), { level: { laengen: 3 }, direct: { laengen: true } });
+  kept = await rounds();
+  assert.deepEqual([kept.length, kept[4].lv, kept[4].first, 'x' in kept[4]], [5, 2, 10, false]);
+  const best = Math.min(kept[2].ms, kept[4].ms);
+
+  // the next round is at level 3 — where the calm round of the test before is her time to beat; she leaves it, and nothing of it is kept
+  await page.click('.conv-again');
+  await wait(400);
+  await page.click('.topbar .icon-btn');
+  await wait(400);
+  start = await stage();
+  assert.match(start, /Stufe 3 · Nullen-Fallen/i);
+  assert.match(start, /Dein Rekord auf Stufe 3: \d/);
+  assert.match(start, /dann kommt Stufe 4/);
+  assert.equal((await rounds()).length, 5);
+  await page.evaluate(() => { location.hash = '#/home'; });
+  await wait(500);
+  assert.match(await stage('.tiles'), /Zuletzt 10 von 10/, 'the tile speaks of the last whole round');
+
+  // the parents: the level she reached, that she plays the direct way, and the compare questions in their own column
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(600);
+  await page.locator('.tabs button', { hasText: 'Testkind' }).click();
+  await wait(900);
+  const parents = await page.evaluate(() => document.querySelector('.conv-parents')?.innerText || '');
+  assert.match(parents, /Stufe 3 · Nullen-Fallen · direkt/);
+  assert.match(parents, /Vergleichen/i);
+  assert.match(parents, /8 von 9/, 'the compare questions of the round and of the Fehlerrunde, counted together for the day');
+  assert.match(parents, /Direkt ist an/);
+
+  // switched off again: the level stays, the start page is calm — no record, no time
+  await page.locator('.tabs button', { hasText: 'Einstellungen' }).click();
+  await wait(500);
+  assert.equal(await page.locator('.conv-settings input[aria-label="Testkind: Stufe 3"]').isChecked(), true);
+  await page.locator('.conv-settings input[aria-label="Testkind: direkt"]').uncheck();
+  await wait(200);
+  assert.deepEqual(await setting(), { level: { laengen: 3 }, direct: {} });
+  await page.evaluate(() => { location.hash = '#/module/laengen'; });
+  await wait(500);
+  start = await stage();
+  assert.match(start, /Zuletzt: 10 von 10 gleich richtig/);
+  assert.doesNotMatch(start, /Rekord|\bZeit\b|kommt Stufe/);
+  assert.ok(best > 0);
+  assert.deepEqual(errors, []);
+});
