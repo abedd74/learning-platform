@@ -563,8 +563,8 @@ test('Längen umrechnen (class 4): a calm round on the pad — a miss brings the
       await type(['9999']);
       await wait(250);
       const c = await card();
-      assert.deepEqual([c.almost, c.wrong, c.right, c.table, c.lit, c.heads], [true, false, false, true, false, 'm dm cm mm'], 'not yet: the table, no colour of a mistake');
-      assert.match(c.note, /^Fast! Lies in der Tafel bis zur Spalte (m|dm|cm|mm)\.$/);
+      assert.deepEqual([c.almost, c.wrong, c.right, c.table, c.lit, c.heads], [true, false, false, true, false, /km/.test(q.solved) ? 'km H Z E' : 'm dm cm mm'], 'not yet: the table, no colour of a mistake');
+      assert.match(c.note, /^Fast! Lies in der Tafel bis zur Spalte (km|m|dm|cm|mm)\.$/);
       assert.deepEqual(c.fields, ['?'], 'the field is empty again');
       assert.equal((await task()).from, q.from, 'the same question stays');
       await read('.conv');
@@ -885,3 +885,83 @@ test('Längen umrechnen, the direct way (a switch of the parents): compare quest
   assert.ok(best > 0);
   assert.deepEqual(errors, []);
 });
+
+test('km: a question with kilometres comes up at level 1 (km with m only, whole numbers); after a miss the table is km | H Z E of the metres', async () => {
+  const CONV = convertConfig(JSON.parse(readFileSync(new URL('../../content/laengen/module.json', import.meta.url), 'utf8')));
+  const key = k => page.locator(`.drill-key[data-key="${k}"]`).click();
+  const type = async values => { for (const v of values) { for (const ch of v) await key(ch); await key('ok'); } };
+  const onward = at => page.waitForFunction(n => { const pad = document.querySelector('.drill-pad'); return !pad || (!pad.inert && parseInt(document.querySelector('.counter').textContent, 10) !== n); }, at, { timeout: 6000 });
+  const task = async () => {
+    const from = (await page.textContent('.conv-from')).trim();
+    const to = await page.evaluate(() => [...document.querySelectorAll('.conv-unit')].map(u => u.textContent));
+    const parts = from.split(' ');
+    let base = 0;
+    for (let i = 0; i < parts.length; i += 2) base += toBase(parts[i], CONV.unit(parts[i + 1]));
+    return { from, to, base, units: [...parts.filter((_, i) => i % 2), ...to], right: expected({ base, to }, CONV) };
+  };
+  const table = () => page.evaluate(() => {
+    const t = document.querySelector('.conv-table');
+    return { shown: !t.hidden, lit: t.classList.contains('lit'), heads: [...t.querySelectorAll('.h')].map(h => h.textContent).join(' '),
+      groups: [...t.querySelectorAll('.conv-group')].map(g => `${g.textContent}:${g.style.gridColumn}`), digits: [...t.querySelectorAll('.d')].map(d => d.textContent).join('|'),
+      marked: t.querySelectorAll('.conv-col.ans').length, wide: t.scrollWidth > t.clientWidth + 1, note: document.querySelector('.drill-note').textContent };
+  });
+
+  // the parents put her back at level 1; she plays the calm way
+  await reopen('Testkind');
+  await page.evaluate(() => { location.hash = '#/eltern'; });
+  await wait(600);
+  await page.locator('.tabs button', { hasText: 'Einstellungen' }).click();
+  await wait(500);
+  await page.locator('.conv-settings input[aria-label="Testkind: Stufe 1"]').check();
+  await wait(200);
+  assert.deepEqual(await page.evaluate(() => { const x = JSON.parse(localStorage.getItem('conv_set_Testkind')); return [x.level, x.direct]; }), [{ laengen: 1 }, {}]);
+  await page.evaluate(() => { location.hash = '#/module/laengen'; });
+  await wait(500);
+  await page.click('.conv-go');
+  await wait(400);
+
+  // two of five pairs of level 1 are km with m: one comes up within a few rounds; the first is missed twice
+  let found = null, asked = 0, kmAsked = 0;
+  for (let round = 0; round < 6 && !found; round++) {
+    let n = 0;
+    while (await page.$('.drill-pad')) {
+      const q = await task();
+      asked++;
+      if (q.units.includes('km')) {
+        kmAsked++;
+        assert.deepEqual([...new Set(q.units)].sort(), ['km', 'm'], `km goes with m only: ${q.from}`);
+        assert.equal(q.to.length, 1, 'level 1 asks km in one unit');
+        assert.doesNotMatch(`${q.from} ${q.right.join(' ')}`, /,/, 'level 1 has whole numbers only');
+        assert.equal(q.base % CONV.unit('km').base, 0, `whole kilometres: ${q.from}`);
+        if (!found) {
+          found = q;
+          await type(['99999']);
+          await wait(250);
+          let t = await table();
+          assert.deepEqual([t.shown, t.lit, t.heads, t.groups, t.wide], [true, false, 'km H Z E', [':span 1', 'm:span 3'], false], 'km, then the hundreds, tens and ones of the metres');
+          assert.equal(t.note, `Fast! Lies in der Tafel bis zur Spalte ${q.to[0]}.`);
+          const metres = String(q.base / CONV.unit('m').base);
+          assert.equal(t.digits, [metres.slice(0, -3), ...metres.slice(-3)].join('|'), `${q.from}: the digits in their places`);
+          await type(['99998']);
+          await wait(250);
+          t = await table();
+          assert.deepEqual([t.shown, t.lit, t.marked], [true, true, q.to[0] === 'km' ? 1 : 4]);
+          assert.equal(t.note, `Schau mal: ${q.from} = ${q.right[0]} ${q.to[0]}. Tippe es ein.`);
+        }
+      }
+      await type(q.right);
+      await wait(150);
+      assert.equal(await page.evaluate(() => document.querySelector('.conv-q').classList.contains('right')), true, `${q.from} = ${q.right.join(' ')}`);
+      await onward(n + 1);
+      n++;
+      assert.ok(n <= 11);
+    }
+    await wait(500);
+    if (!found) { await page.click('.conv-again'); await wait(400); }
+  }
+  assert.ok(found, `a km question within six rounds (${asked} questions asked)`);
+  assert.ok(kmAsked >= 1);
+  assert.match(await page.evaluate(() => document.querySelector('.conv-end')?.innerText || ''), /von 10/);
+  assert.deepEqual(errors, []);
+});
+

@@ -139,9 +139,12 @@ export function createConvertModule(ctx, data, { tint = 'var(--card-tint)' } = {
     function paintTable(q, lit) {
       table.hidden = false;
       table.classList.toggle('lit', lit);
-      table.style.setProperty('--cols', String(placeTable(q, cfg).length));
-      mount(table, ...placeTable(q, cfg).map(c => el('div', { class: `conv-col${c.to ? ' to' : ''}${c.from ? ' from' : ''}${c.ans ? ' ans' : ''}${c.cut ? ' cut' : ''}` },
-        el('span', { class: 'h' }, c.unit), el('span', { class: 'd' }, c.digit, c.comma ? el('i', { class: 'comma', 'aria-hidden': 'true' }, ',') : null))));
+      const cols = placeTable(q, cfg);
+      table.style.setProperty('--cols', String(cols.length));
+      // a unit that heads several columns (km | H Z E of the metres) stands in a row of its own above them
+      const heads = cols.some(c => c.span > 1) ? cols.filter(c => c.span > 0).map((c, i) => el('div', { class: `conv-group${i ? '' : ' c0'}${c.span > 1 && q.to.includes(c.group) ? ' to' : ''}`, style: { gridColumn: `span ${c.span}` } }, c.span > 1 ? c.group : '')) : [];
+      mount(table, ...heads, ...cols.map((c, i) => el('div', { class: `conv-col${i ? '' : ' c0'}${c.to ? ' to' : ''}${c.from ? ' from' : ''}${c.ans ? ' ans' : ''}${c.cut ? ' cut' : ''}` },
+        el('span', { class: 'h' }, c.label), el('span', { class: 'd' }, c.digit, c.comma ? el('i', { class: 'comma', 'aria-hidden': 'true' }, ',') : null))));
     }
     /** A compare question after a miss: both lengths in the smaller unit; `lit` adds the sign (after a second miss). */
     function paintSame(q, lit) {

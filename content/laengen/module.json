@@ -6,15 +6,16 @@
   "grades": [4],
   "archive": false,
   "engine": "convert",
-  "about": "Converting lengths: the questions are worked out from the units and levels below, not written as cards. 'units' are the units with their size in the smallest one (1, 10, 100 …); to add km, add {\"id\": \"km\", \"base\": 1000000} and name it in the pairs of a level. A level names the pairs of units (the bigger unit first), whether numbers with a comma come up ('comma'), and how many questions of a round are zero traps ('traps': 3,05 m · 0,7 m · 60 mm). 'round' is the number of questions and how the three kinds are weighted: 'single' (3,72 m = ? cm), 'join' (3 m 72 cm = ? cm), 'split' (372 cm = ? m ? cm). A level with 'mix' instead of pairs takes every question from one of the levels it names, by chance. 'startLevel' is the level of a child for whom the parents chose none (Eltern → Einstellungen). The direct way of playing (a switch of the parents, per child) adds 'compare' questions to a round (3,05 m ○ 350 cm: <, = or >; 'round.compare' says how many), shows the time and the best time at the end, and moves the child to the next level after two rounds in a row with 9 of 10 right at the first try.",
-  "source": "Längenmaße der Klasse 4: m, dm, cm, mm (Dezember 2026)",
-  "units": [{"id": "m", "base": 1000}, {"id": "dm", "base": 100}, {"id": "cm", "base": 10}, {"id": "mm", "base": 1}],
+  "about": "Converting lengths: the questions are worked out from the units and levels below, not written as cards. 'units' are the units with their size in the smallest one (1, 10, 100 …). A level names the pairs of units (the bigger unit first; a third entry says how often the pair comes up beside the others: [\"km\", \"m\", 2] twice as often; km is paired with m only), whether numbers with a comma come up ('comma'), and how many questions of a round are zero traps ('traps': 3,05 m · 0,7 m · 60 mm). 'round' is the number of questions and how the three kinds are weighted: 'single' (3,72 m = ? cm), 'join' (3 m 72 cm = ? cm), 'split' (372 cm = ? m ? cm). A level with 'mix' instead of pairs takes every question from one of the levels it names, by chance. 'tables' are the place-value tables shown after a miss, each from a bigger unit to a smaller one; a question takes the first that holds its units (km | H Z E of the metres for km and m). 'startLevel' is the level of a child for whom the parents chose none (Eltern → Einstellungen). The direct way of playing (a switch of the parents, per child) adds 'compare' questions to a round (3,05 m ○ 350 cm: <, = or >; 'round.compare' says how many), shows the time and the best time at the end, and moves the child to the next level after two rounds in a row with 9 of 10 right at the first try.",
+  "source": "Längenmaße der Klasse 4: km, m, dm, cm, mm (Dezember 2026)",
+  "units": [{"id": "km", "base": 1000000}, {"id": "m", "base": 1000}, {"id": "dm", "base": 100}, {"id": "cm", "base": 10}, {"id": "mm", "base": 1}],
   "levels": [
-    {"id": 1, "name": {"de": "Nachbarn", "it": "Vicini"}, "pairs": [["m", "dm"], ["dm", "cm"], ["cm", "mm"]], "comma": false, "traps": 0},
-    {"id": 2, "name": {"de": "Sprünge und Komma", "it": "Salti e virgola"}, "pairs": [["m", "cm"], ["m", "mm"], ["dm", "mm"], ["m", "dm"], ["dm", "cm"], ["cm", "mm"]], "comma": true, "traps": 0},
-    {"id": 3, "name": {"de": "Nullen-Fallen", "it": "Trappole con lo zero"}, "pairs": [["m", "cm"], ["m", "mm"], ["dm", "mm"], ["m", "dm"], ["dm", "cm"], ["cm", "mm"]], "comma": true, "traps": 6},
+    {"id": 1, "name": {"de": "Nachbarn", "it": "Vicini"}, "pairs": [["m", "dm"], ["dm", "cm"], ["cm", "mm"], ["km", "m", 2]], "comma": false, "traps": 0},
+    {"id": 2, "name": {"de": "Sprünge und Komma", "it": "Salti e virgola"}, "pairs": [["m", "cm"], ["m", "mm"], ["dm", "mm"], ["m", "dm"], ["dm", "cm"], ["cm", "mm"], ["km", "m", 2]], "comma": true, "traps": 0},
+    {"id": 3, "name": {"de": "Nullen-Fallen", "it": "Trappole con lo zero"}, "pairs": [["m", "cm"], ["m", "mm"], ["dm", "mm"], ["m", "dm"], ["dm", "cm"], ["cm", "mm"], ["km", "m", 2]], "comma": true, "traps": 6},
     {"id": 4, "name": {"de": "Alles gemischt", "it": "Tutto insieme"}, "mix": [1, 2, 3], "traps": 3}
   ],
+  "tables": [["m", "mm"], ["km", "m"]],
   "startLevel": 1,
   "round": {"size": 10, "single": 6, "join": 2, "split": 2, "compare": 2}
 }

@@ -78,10 +78,14 @@ export function config(mod = {}) {
   for (const l of rawLevels) {
     if ('mix' in l) continue;
     if (!Array.isArray(l.pairs) || !l.pairs.length) throw new Error(`convert: level ${l.id} needs "pairs" of units`);
-    const pairs = l.pairs.map(p => {
-      if (!Array.isArray(p) || p.length !== 2 || !byUnit[p[0]] || !byUnit[p[1]]) throw new Error(`convert: level ${l.id}: a pair is two of the module's units`);
+    // a pair may say how often it comes up beside the others: ["km", "m", 2] is drawn twice as often
+    const pairs = l.pairs.flatMap(p => {
+      if (!Array.isArray(p) || p.length < 2 || p.length > 3 || !byUnit[p[0]] || !byUnit[p[1]]) throw new Error(`convert: level ${l.id}: a pair is two of the module's units`);
       if (byUnit[p[0]].base <= byUnit[p[1]].base) throw new Error(`convert: level ${l.id}: a pair names the bigger unit first ("${p[0]}", "${p[1]}")`);
-      return Object.freeze([byUnit[p[0]], byUnit[p[1]]]);
+      const often = p[2] ?? 1;
+      if (!Number.isInteger(often) || often < 1 || often > 9) throw new Error(`convert: level ${l.id}: the third entry of a pair says how often it comes up, a whole number from 1 to 9`);
+      const pair = Object.freeze([byUnit[p[0]], byUnit[p[1]]]);
+      return Array.from({ length: often }, () => pair);
     });
     const traps = trapsOf(l);
     if (traps > 0 && l.comma !== true) throw new Error(`convert: level ${l.id}: zero traps need numbers with a comma ("comma": true)`);
@@ -99,6 +103,14 @@ export function config(mod = {}) {
     for (const x of parts) for (const pr of x.pairs) if (!pairs.some(q => q[0] === pr[0] && q[1] === pr[1])) pairs.push(pr);
     return Object.freeze({ id: l.id, name: nameOf(l), pairs: Object.freeze(pairs), comma: parts.some(x => x.comma), traps, parts: Object.freeze(parts) });
   });
+  // the place-value tables shown after a miss: each runs from a bigger unit to a smaller one; a question takes the first that holds its units
+  const whole = Object.freeze([units[0], units[units.length - 1]]);
+  const rawTables = mod.tables ?? [[whole[0].id, whole[1].id]];
+  if (!Array.isArray(rawTables) || !rawTables.length) throw new Error('convert: "tables" needs at least one place-value table');
+  const tables = rawTables.map(tb => {
+    if (!Array.isArray(tb) || tb.length !== 2 || !byUnit[tb[0]] || !byUnit[tb[1]] || byUnit[tb[0]].base <= byUnit[tb[1]].base) throw new Error('convert: a place-value table runs from a bigger unit of the module to a smaller one (["km", "m"])');
+    return Object.freeze([byUnit[tb[0]], byUnit[tb[1]]]);
+  });
   const startLevel = mod.startLevel ?? levels[0].id;
   if (!levels.some(l => l.id === startLevel)) throw new Error('convert: "startLevel" must be the id of a level');
 
@@ -107,6 +119,8 @@ export function config(mod = {}) {
     levels: Object.freeze(levels), level: id => levels.find(l => l.id === id) || null,
     /** The level after this one (the next bigger id), or null after the last. */
     next: level => levels.filter(l => l.id > level.id).sort((a, b) => a.id - b.id)[0] || null,
+    /** The place-value table for units from `hi` down to `lo` (sizes): [biggest unit, smallest unit] of the first table that holds both; else all units. */
+    tableFor: (hi, lo) => tables.find(([a, b]) => a.base >= hi && b.base <= lo) || whole,
     size: r.size, weights: Object.freeze({ single: r.single, join: r.join, split: r.split }), compare: r.compare, startLevel,
   });
 }
@@ -192,23 +206,33 @@ function fullRest(rng, d) {
   for (;;) { const x = ri(rng, 10 ** (d - 1), 10 ** d - 1); if (x % 10 !== 0) return x; }
 }
 
+/** The part after the comma: every place filled (7 · 72) — and where there are three places, one, two or three of them (2,5 km · 1,75 km · 3,457 km). */
+function restOf(rng, d) {
+  if (d < 3) return fullRest(rng, d);
+  const places = ri(rng, 1, d);
+  return fullRest(rng, places) * 10 ** (d - places);
+}
+
 /** An ordinary question of a level (no zero trap). */
 export function plainQuestion(level, kind, rng = Math.random) {
   if (level.parts) level = pick(rng, level.parts);
-  const [B, S] = pick(rng, level.pairs);
-  const r = B.base / S.base;
+  let [B, S] = pick(rng, level.pairs);
+  let r = B.base / S.base;
   if (!level.comma) {
-    // whole numbers only: 7 dm = 70 cm · 80 cm = 8 dm · 3 dm 4 cm = 34 cm
+    // whole numbers only: 7 dm = 70 cm · 80 cm = 8 dm · 3 km = 3000 m
     if (kind === 'single') return makeQuestion(rng() < 0.5 ? 'down' : 'up', B, S, (rng() < 0.7 ? ri(rng, 2, 20) : 10 * ri(rng, 2, 9)) * r);
-    return makeQuestion(kind === 'join' ? 'joinS' : 'splitS', B, S, ri(rng, 1, 9) * r + ri(rng, 1, r - 1));
+    // two units: with neighbours (3 dm 4 cm = 34 cm) where the level has them; a wider pair never leaves a place to fill with a zero (3 km 450 m, not 3 km 45 m)
+    const near = level.pairs.filter(([b, s]) => b.base / s.base === 10);
+    if (r > 10 && near.length) { [B, S] = pick(rng, near); r = 10; }
+    return makeQuestion(kind === 'join' ? 'joinS' : 'splitS', B, S, ri(rng, 1, 9) * r + ri(rng, r / 10, r - 1));
   }
   const d = digitsOf(r);
   if (kind === 'single') {
     // a quarter whole (7 dm = 700 mm), the rest with a comma and every digit after it (3,72 m = 372 cm)
-    const k = rng() < 0.25 ? ri(rng, 2, 12) * r : ri(rng, 1, 9) * r + fullRest(rng, d);
+    const k = rng() < 0.25 ? ri(rng, 2, 12) * r : ri(rng, 1, 9) * r + restOf(rng, d);
     return makeQuestion(rng() < 0.5 ? 'down' : 'up', B, S, k);
   }
-  const k = ri(rng, 1, 9) * r + fullRest(rng, d);
+  const k = ri(rng, 1, 9) * r + restOf(rng, d);
   if (kind === 'join') return makeQuestion(rng() < 0.6 ? 'joinS' : 'joinB', B, S, k);
   return makeQuestion(rng() < 0.7 ? 'splitS' : 'splitB', B, S, k);
 }
@@ -361,20 +385,33 @@ export function solvedText(q, cfg) {
   return `${fromText(q)} = ${q.to.map((u, i) => `${e[i]} ${u}`).join(' ')}`;
 }
 
+const PLACES = ['E', 'Z', 'H', 'T', 'ZT', 'HT'];   // ones, tens, hundreds … of a unit that heads more than one column
+
 /**
- * The place-value table of a question: one column for every power of ten from the biggest unit to the
- * smallest, the digits of the length in their places. A place is filled from the biggest unit or digit
- * in play down to the smallest; the rest stays empty. `from`/`to` mark the units of the question and of
- * the answer; `comma` is true on the column after which the comma of a one-unit answer stands; `ans`
- * marks the places the answer is read from; `cut` the column after which a two-unit answer parts.
+ * The place-value table of a question: one column for every power of ten from the biggest unit of its
+ * table (see `tables` in config) to the smallest, the digits of the length in their places. A place is
+ * filled from the biggest unit or digit in play down to the smallest; the rest stays empty. `from`/`to`
+ * mark the units of the question and of the answer; `comma` is true on the column after which the comma
+ * of a one-unit answer stands; `ans` marks the places the answer is read from; `cut` the column after
+ * which a two-unit answer parts.
+ * Columns between two units have no unit of their own (km · · m): they belong to the unit below them.
+ * `group` is that unit, `label` what stands over the column — the unit, or H, Z, E where a unit heads
+ * several columns — and `span` on the first column of a group says how many columns it heads (else 0).
  */
 export function placeTable(q, cfg) {
-  const top = cfg.units[0].base;
-  const cols = [];
-  for (let b = top; b >= 1; b /= 10) cols.push({ base: b, unit: cfg.units.find(u => u.base === b)?.id || '' });
-  const s = String(q.base).padStart(cols.length, '0');
-  const digits = [s.slice(0, s.length - (cols.length - 1)), ...s.slice(s.length - (cols.length - 1))];
   const inPlay = [...q.from.map(p => p.unit), ...q.to].map(id => cfg.unit(id).base);
+  let [top, bottom] = cfg.tableFor(Math.max(...inPlay), Math.min(...inPlay));
+  if (q.base % bottom.base !== 0) [top, bottom] = [cfg.units[0], cfg.units[cfg.units.length - 1]];
+  const cols = [];
+  for (let b = top.base; b >= bottom.base; b /= 10) cols.push({ base: b, unit: cfg.units.find(u => u.base === b)?.id || '' });
+  let start = 0;
+  cols.forEach((c, i) => {
+    if (!c.unit) return;
+    for (let j = start; j <= i; j++) Object.assign(cols[j], { group: c.unit, label: i === start ? c.unit : PLACES[i - j] || '', span: j === start ? i - start + 1 : 0 });
+    start = i + 1;
+  });
+  const s = String(q.base / bottom.base).padStart(cols.length, '0');
+  const digits = [s.slice(0, s.length - (cols.length - 1)), ...s.slice(s.length - (cols.length - 1))];
   const filled = cols.filter((c, i) => Number(digits[i]) > 0).map(c => c.base);
   const hi = Math.max(...inPlay, ...filled), lo = Math.min(...inPlay, ...filled);
   const target = q.to.length === 1 ? cfg.unit(q.to[0]).base : null;
@@ -382,7 +419,7 @@ export function placeTable(q, cfg) {
   return cols.map((c, i) => {
     const digit = c.base <= hi && c.base >= lo ? digits[i] : '';
     return {
-      unit: c.unit, digit,
+      unit: c.unit, group: c.group, label: c.label, span: c.span, digit,
       from: q.from.some(p => p.unit === c.unit), to: q.to.includes(c.unit),
       comma: target !== null && c.base === target && q.base % target !== 0,
       // the places that make up the answer: up to the target unit, and past it when the answer has a comma

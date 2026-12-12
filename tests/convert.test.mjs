@@ -17,30 +17,42 @@ function mulberry32(seed) {
 }
 const FILE = JSON.parse(readFileSync(new URL('../content/laengen/module.json', import.meta.url), 'utf8'));
 const cfg = config(FILE);
-const [m, dm, cm, mm] = ['m', 'dm', 'cm', 'mm'].map(cfg.unit);
+const [km, m, dm, cm, mm] = ['km', 'm', 'dm', 'cm', 'mm'].map(cfg.unit);
 
-test('the module file of the app is a valid convert module: m, dm, cm, mm; three levels and a mixed one, a child starts at the first; rounds of ten', () => {
+test('the module file of the app is a valid convert module: km, m, dm, cm, mm; three levels and a mixed one, a child starts at the first; rounds of ten', () => {
   assert.equal(FILE.engine, 'convert');
-  assert.deepEqual(cfg.units.map(u => [u.id, u.base]), [['m', 1000], ['dm', 100], ['cm', 10], ['mm', 1]]);
-  assert.deepEqual(cfg.levels.map(l => [l.id, l.comma, l.traps, l.pairs.length]), [[1, false, 0, 3], [2, true, 0, 6], [3, true, 6, 6], [4, true, 3, 6]]);
+  assert.deepEqual(cfg.units.map(u => [u.id, u.base]), [['km', 1000000], ['m', 1000], ['dm', 100], ['cm', 10], ['mm', 1]]);
+  assert.deepEqual(cfg.levels.map(l => [l.id, l.comma, l.traps, l.pairs.length]), [[1, false, 0, 5], [2, true, 0, 8], [3, true, 6, 8], [4, true, 3, 7]]);
+  // km goes with m only, in every level, and is drawn twice as often as another pair: about a quarter of the questions
+  for (const l of cfg.levels) {
+    const withKm = l.pairs.filter(([B, S]) => B.id === 'km' || S.id === 'km');
+    assert.ok(withKm.length > 0 && withKm.every(([B, S]) => B.id === 'km' && S.id === 'm'), `level ${l.id}`);
+    if (!l.parts) assert.equal(withKm.length, 2);
+  }
+  // two place-value tables: m to mm, and km to m
+  assert.deepEqual([cfg.tableFor(1000, 10), cfg.tableFor(1000, 1), cfg.tableFor(100, 1), cfg.tableFor(1000000, 1000), cfg.tableFor(1000000, 1)].map(t => t.map(u => u.id).join('–')), ['m–mm', 'm–mm', 'm–mm', 'km–m', 'km–mm']);
   // the last level takes its questions from the three before it
   assert.deepEqual(cfg.levels.map(l => l.parts && l.parts.map(x => x.id)), [null, null, null, [1, 2, 3]]);
   assert.deepEqual([1, 2, 3, 4].map(id => cfg.next(cfg.level(id))?.id ?? null), [2, 3, 4, null]);
   assert.equal(cfg.compare, 2);
-  // the first level stays with neighbours: every pair is one step of ten
-  for (const [B, S] of cfg.level(1).pairs) assert.equal(B.base / S.base, 10);
+  // the first level stays with neighbours: every pair is one step of ten — and km with m, the next unit she knows
+  for (const [B, S] of cfg.level(1).pairs) assert.ok(B.base / S.base === 10 || (B.id === 'km' && S.id === 'm'));
   assert.deepEqual([cfg.size, cfg.weights, cfg.startLevel], [10, { single: 6, join: 2, split: 2 }, 1]);
   assert.deepEqual(DEFAULTS, { size: 10, single: 6, join: 2, split: 2, compare: 2 });
-  assert.doesNotMatch(JSON.stringify(FILE), /"km"/, 'km comes later, by data');
+  assert.doesNotMatch(JSON.stringify(FILE), /"(hm|dam)"/, 'no hm and no dam');
   const index = JSON.parse(readFileSync(new URL('../content/index.json', import.meta.url), 'utf8'));
   assert.ok(index.modules.some(x => x.id === 'laengen' && x.kind === 'convert'), 'listed in content/index.json');
 });
 
-test('a module with km works by data alone', () => {
-  const c = config({ ...FILE, units: [...FILE.units.map(u => ({ ...u })), { id: 'km', base: 1000000 }], levels: [{ id: 1, name: { de: 'Weit' }, pairs: [['km', 'm']], comma: true }] });
-  const q = makeQuestion('down', c.unit('km'), c.unit('m'), 3250);
-  assert.equal(solvedText(q, c), '3,25 km = 3250 m');
-  assert.deepEqual(placeTable(q, c).map(x => x.unit), ['km', '', '', 'm', 'dm', 'cm', 'mm']);
+test('another kind of unit works by data alone: its own units, its own place-value table', () => {
+  const { tables, ...rest } = FILE;
+  const c = config({ ...rest, units: [{ id: 'kg', base: 1000 }, { id: 'g', base: 1 }], levels: [{ id: 1, name: { de: 'Gewichte' }, pairs: [['kg', 'g']], comma: true }] });
+  const q = makeQuestion('down', c.unit('kg'), c.unit('g'), 3250);
+  assert.equal(solvedText(q, c), '3,25 kg = 3250 g');
+  assert.deepEqual(placeTable(q, c).map(x => [x.unit, x.label, x.digit]), [['kg', 'kg', '3'], ['', 'H', '2'], ['', 'Z', '5'], ['g', 'E', '0']]);
+  // a module that names no tables has one, from its biggest unit to its smallest
+  const wide = config({ ...rest, units: [...FILE.units.map(u => ({ ...u })), { id: 'Mm', base: 1000000000 }] });
+  assert.deepEqual(placeTable(makeQuestion('down', wide.unit('m'), wide.unit('cm'), 372), wide).map(x => x.unit), ['Mm', '', '', 'km', '', '', 'm', 'dm', 'cm', 'mm']);
 });
 
 test('data that cannot work is refused, with a sentence that says what is wrong', () => {
@@ -51,7 +63,12 @@ test('data that cannot work is refused, with a sentence that says what is wrong'
   bad({ units: [{ id: 'm', base: 10 }, { id: 'm', base: 1 }] }, /its own "id"/);
   bad({ levels: [] }, /at least one level/);
   bad({ levels: [{ id: 1, name: { de: 'A' }, pairs: [['cm', 'm']] }] }, /bigger unit first/);
-  bad({ levels: [{ id: 1, name: { de: 'A' }, pairs: [['m', 'km']] }] }, /two of the module's units/);
+  bad({ levels: [{ id: 1, name: { de: 'A' }, pairs: [['m', 'hm']] }] }, /two of the module's units/);
+  bad({ levels: [{ id: 1, name: { de: 'A' }, pairs: [['m', 'cm', 0]] }] }, /how often it comes up/);
+  bad({ levels: [{ id: 1, name: { de: 'A' }, pairs: [['m', 'cm', 2, 1]] }] }, /two of the module's units/);
+  bad({ tables: [] }, /at least one place-value table/);
+  bad({ tables: [['m', 'km']] }, /a place-value table runs from a bigger unit/);
+  bad({ tables: [['km', 'hm']] }, /a place-value table runs from a bigger unit/);
   bad({ levels: [{ id: 1, name: { de: 'A' }, pairs: [['m', 'cm']], traps: 3 }] }, /zero traps need numbers with a comma/);
   bad({ levels: [{ id: 1, name: { de: 'A' }, pairs: [['m', 'cm']], comma: true, traps: 11 }] }, /"traps" must be a whole number from 0 to round\.size/);
   bad({ levels: [{ id: 1, name: {}, pairs: [['m', 'cm']] }] }, /needs a name/);
@@ -361,7 +378,7 @@ test('compare questions: two lengths in two units of the level, the sign is righ
         assert.equal(toBase(side.n, cfg.unit(side.unit)), side.base, text);
         assert.ok(side.base > 0 && /^\d+(,\d*[1-9])?$/.test(side.n), text);
       }
-      assert.match(text, /^\S+ (m|dm|cm) ○ \S+ (dm|cm|mm)$|^\S+ (dm|cm|mm) ○ \S+ (m|dm|cm)$/);
+      assert.match(text, /^\S+ (km|m|dm|cm) ○ \S+ (m|dm|cm|mm)$|^\S+ (m|dm|cm|mm) ○ \S+ (km|m|dm|cm)$/);
       const sign = q.left.base < q.right.base ? '<' : q.left.base > q.right.base ? '>' : '=';
       assert.equal(q.sign, sign, text);
       assert.deepEqual(expected(q, cfg), [sign]);
@@ -447,7 +464,7 @@ test('the mixed level: questions of all three levels and of every kind', () => {
     assert.equal(check(q, expected(q, cfg), cfg), true);
   }
   assert.deepEqual([...groups].sort(), [...GROUPS].sort());
-  assert.equal(pairs.size, 6);
+  assert.equal(pairs.size, 7);
   assert.ok(whole > 100 && comma > 200, `${whole} whole, ${comma} with a comma`);
 });
 
@@ -577,4 +594,140 @@ test('what was kept before the direct way reads the same: rounds without x and w
   // a Fehlerrunde is counted for the parents with its day, like any round
   const more = addRound(old, roundEntry({ n: 5, first: 4, ms: 30000, groups: { split: [2, 3], compare: [2, 2] } }, { ts: 3000, day: '2026-12-08', mod: 'laengen', lv: 1, extra: true }));
   assert.deepEqual(byDay(more, 'laengen')[0], { day: '2026-12-08', lv: 1, rounds: 3, n: 25, first: 23, ms: 180000, g: { single: [12, 12], join: [4, 4], split: [5, 7], compare: [2, 2] } });
+});
+
+// ── km ─────────────────────────────────────────────────────────────────────
+
+test('km goes with m only, in about a quarter of the questions of every level; level 1 asks whole kilometres, one unit into the other', () => {
+  const isKm = q => q.pair[0] === 'km';
+  for (const level of cfg.levels) {
+    const rng = mulberry32(900 + level.id);
+    let n = 0, withKm = 0;
+    for (let i = 0; i < 300; i++) for (const q of pickRound(cfg, level, rng, { direct: i % 2 === 0 })) {
+      n++;
+      const units = q.kind === 'compare' ? [q.left.unit, q.right.unit] : [...q.from.map(p => p.unit), ...q.to];
+      if (units.includes('km')) {
+        withKm++;
+        assert.ok(isKm(q) && units.every(u => u === 'km' || u === 'm'), `km with m only: ${fromText(q)}`);
+        assert.equal(check(q, expected(q, cfg), cfg), true, solvedText(q, cfg));
+        if (level.id === 1) {
+          assert.ok(q.kind === 'single' || q.kind === 'compare', `level 1: ${fromText(q)}`);
+          assert.doesNotMatch(`${fromText(q)} ${expected(q, cfg).join(' ')}`, /,/);
+          if (q.kind === 'single') assert.equal(q.base % km.base, 0, `whole kilometres: ${solvedText(q, cfg)}`);
+        }
+      } else assert.ok(!isKm(q));
+    }
+    const share = withKm / n;
+    assert.ok(share > 0.17 && share < 0.34, `level ${level.id}: ${(share * 10).toFixed(1)} of 10 with km`);
+  }
+});
+
+test('km at levels 2 and 3: the forms of the school book come up — 2,5 km, 1750 m = 1,75 km, 3 km 450 m, 2,05 km, 0,5 km, 3 km 5 m, 7080 m = 7 km 80 m', () => {
+  const seen = new Set();
+  const note = q => {
+    if (q.pair[0] !== 'km' || q.kind === 'compare') return;
+    const text = solvedText(q, cfg);
+    assert.match(text, /^(\d+(,\d{1,3})? km|\d+ m|\d+ km \d+ m) = (\d+(,\d{1,3})? km|\d+ m|\d+ km \d+ m)$/, text);
+    const rest = (q.base % km.base) / m.base;                 // the metres beside the whole kilometres
+    const whole = q.base >= km.base;
+    seen.add(`${q.trap ? 'trap' : 'plain'}:${q.form}:${!whole ? 'lead' : rest === 0 ? 'whole' : rest < 100 ? 'gap' : rest % 100 === 0 ? 'one' : rest % 10 === 0 ? 'two' : 'three'}`);
+    // a plain question never has a place to fill with a zero; that is what the zero traps are for
+    if (!q.trap) assert.ok(whole && (rest === 0 || rest >= 100), text);
+  };
+  const rng = mulberry32(77);
+  for (let i = 0; i < 6000; i++) { note(plainQuestion(cfg.level(2), KINDS[i % 3], rng)); note(trapQuestion(cfg.level(3), rng)); }
+  for (const want of [
+    'plain:down:one',     // 2,5 km = 2500 m
+    'plain:up:two',       // 1750 m = 1,75 km
+    'plain:down:three',   // 3,457 km = 3457 m
+    'plain:down:whole',   // 7 km = 7000 m
+    'plain:joinS:two',    // 3 km 450 m = 3450 m
+    'plain:splitS:two',   // 3450 m = 3 km 450 m
+    'trap:down:gap',      // 2,05 km = 2050 m · 1,005 km = 1005 m
+    'trap:joinS:gap',     // 4 km 50 m = 4050 m · 3 km 5 m = 3005 m
+    'trap:splitS:gap',    // 7080 m = 7 km 80 m
+    'trap:down:lead',     // 0,5 km = 500 m
+    'trap:up:lead',       // 500 m = 0,5 km
+  ]) assert.ok(seen.has(want), `${want} comes up (seen: ${[...seen].sort().join(' ')})`);
+  // the examples themselves
+  const solved = (form, k, c = cfg) => solvedText(makeQuestion(form, km, m, k), c);
+  assert.deepEqual([solved('down', 2500), solved('up', 1750), solved('joinS', 3450), solved('splitS', 3450), solved('down', 2050), solved('down', 500), solved('joinS', 4050), solved('joinS', 3005), solved('down', 1005), solved('splitS', 7080), solved('up', 4000)],
+    ['2,5 km = 2500 m', '1750 m = 1,75 km', '3 km 450 m = 3450 m', '3450 m = 3 km 450 m', '2,05 km = 2050 m', '0,5 km = 500 m', '4 km 50 m = 4050 m', '3 km 5 m = 3005 m', '1,005 km = 1005 m', '7080 m = 7 km 80 m', '4000 m = 4 km']);
+  for (const [form, k, typed, ok] of [['down', 2050, ['2050'], true], ['down', 2050, ['2500'], false], ['up', 1750, ['1,75'], true], ['up', 1750, ['1,750'], true], ['up', 1750, ['17,5'], false],
+    ['splitS', 7080, ['7', '80'], true], ['splitS', 7080, ['7', '8'], false], ['splitS', 7080, ['70', '80'], false], ['joinS', 3005, ['3005'], true], ['joinS', 3005, ['305'], false]]) {
+    assert.equal(check(makeQuestion(form, km, m, k), typed, cfg), ok, `${solved(form, k)} — typed ${typed.join(' | ')}`);
+  }
+});
+
+test('comparing with km: 2,5 km ○ 2050 m, 0,8 km ○ 80 m — and at level 1 whole kilometres', () => {
+  const seen = new Set();
+  const rng = mulberry32(31);
+  for (let i = 0; i < 6000; i++) {
+    const level = cfg.level(1 + (i % 3));
+    const q = compareQuestion(level, rng);
+    if (q.pair[0] !== 'km') continue;
+    const [big, small] = q.left.unit === 'km' ? [q.left, q.right] : [q.right, q.left];
+    assert.deepEqual([big.unit, small.unit, sameUnit(q, cfg).unit], ['km', 'm', 'm']);
+    assert.match(small.n, /^\d+$/);
+    if (level.id === 1) assert.match(big.n, /^\d+$/, fromText(q));
+    const kmM = big.base / m.base, other = small.base / m.base;
+    if (level.id === 3 && /^\d,0\d?[1-9]$/.test(big.n) && other !== kmM) seen.add('zero moved or dropped');
+    if (level.id === 3 && /^0,[1-9]$/.test(big.n)) seen.add(other === kmM ? 'lead same' : other === kmM / 10 ? 'lead ÷10' : 'lead ×10');
+    if (level.id === 2 && /^\d,[1-9]$/.test(big.n)) seen.add('one place');
+    if (level.id === 1) seen.add(other === kmM ? 'whole same' : 'whole other');
+  }
+  assert.deepEqual([...seen].sort(), ['lead same', 'lead ×10', 'lead ÷10', 'one place', 'whole other', 'whole same', 'zero moved or dropped']);
+});
+
+test('the place-value table of a km question: km, then H, Z, E of the metres — no hm, no dam, nothing below the metre; the other questions keep m, dm, cm, mm', () => {
+  const t = q => placeTable(q, cfg);
+  const row = q => t(q).map(c => `${c.digit}${c.comma ? ',' : ''}${c.cut ? '|' : ''}`);
+  const heads = q => t(q).map(c => c.label).join(' ');
+  const a = makeQuestion('down', km, m, 2050);              // 2,05 km = 2050 m
+  assert.equal(heads(a), 'km H Z E');
+  assert.deepEqual(t(a).map(c => [c.unit, c.group, c.span]), [['km', 'km', 1], ['', 'm', 3], ['', 'm', 0], ['m', 'm', 0]]);
+  assert.deepEqual(row(a), ['2', '0', '5', '0']);
+  assert.deepEqual([t(a).filter(c => c.from).map(c => c.unit), t(a).filter(c => c.to).map(c => c.unit), t(a).every(c => c.ans)], [['km'], ['m'], true]);
+
+  const b = makeQuestion('up', km, m, 1750);                // 1750 m = 1,75 km: the comma after km, the zero at the end is not part of the answer
+  assert.deepEqual(row(b), ['1,', '7', '5', '0']);
+  assert.deepEqual(t(b).map(c => c.ans), [true, true, true, true]);
+  const b2 = makeQuestion('up', km, m, 4000);               // 4000 m = 4 km
+  assert.deepEqual([row(b2), t(b2).map(c => c.ans)], [['4', '0', '0', '0'], [true, false, false, false]]);
+
+  const c = makeQuestion('up', km, m, 500);                 // 500 m = 0,5 km: the zero in front is there to see
+  assert.deepEqual(row(c), ['0,', '5', '0', '0']);
+  const c2 = makeQuestion('up', km, m, 37);                 // 37 m = 0,037 km
+  assert.deepEqual(row(c2), ['0,', '0', '3', '7']);
+
+  const d = makeQuestion('splitS', km, m, 7080);            // 7080 m = 7 km 80 m: the line after km parts the two numbers
+  assert.deepEqual(row(d), ['7|', '0', '8', '0']);
+  const e = makeQuestion('joinS', km, m, 3005);             // 3 km 5 m = 3005 m
+  assert.deepEqual([row(e), heads(e)], [['3', '0', '0', '5'], 'km H Z E']);
+  const f = makeQuestion('down', km, m, 12000);             // 12 km = 12000 m: what is more than nine stays in the biggest place
+  assert.deepEqual(row(f), ['12', '0', '0', '0']);
+
+  // every other question: the table it always had, with no column for km
+  const g = makeQuestion('down', m, cm, 372);
+  assert.deepEqual([heads(g), t(g).map(c => c.span), t(g).map(c => c.group)], ['m dm cm mm', [1, 1, 1, 1], ['m', 'dm', 'cm', 'mm']]);
+  assert.deepEqual(row(makeQuestion('up', m, dm, 120)), ['12', '0', '', '']);
+
+  // whatever the km question: the marked places, read with the comma, are the answer
+  const rng = mulberry32(8);
+  let n = 0;
+  for (let i = 0; i < 4000; i++) {
+    const q = i % 2 ? trapQuestion(cfg.level(3), rng) : plainQuestion(cfg.level(1 + (i % 4 < 2 ? 0 : 1)), KINDS[i % 3], rng);
+    if (q.pair[0] !== 'km') { assert.equal(heads(q), 'm dm cm mm'); continue; }
+    n++;
+    assert.equal(heads(q), 'km H Z E');
+    if (q.to.length === 1) {
+      const read = t(q).filter(x => x.ans).map(x => x.digit + (x.comma ? ',' : '')).join('');
+      assert.equal(toBase(read, cfg.unit(q.to[0])), q.base, `${solvedText(q, cfg)} — read "${read}"`);
+    } else {
+      const at = t(q).findIndex(x => x.cut);
+      const [big, small] = [t(q).slice(0, at + 1), t(q).slice(at + 1)].map(part => part.filter(x => x.ans).map(x => x.digit).join(''));
+      assert.deepEqual([String(Number(big)), String(Number(small))], expected(q, cfg), solvedText(q, cfg));
+    }
+  }
+  assert.ok(n > 600);
 });
